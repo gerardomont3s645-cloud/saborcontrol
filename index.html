@@ -82,10 +82,12 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 /* ===== REPARTIDOR / RASTREO ===== */
 .leaflet-container{font-family:inherit;background:#e5e7eb}
 .leaflet-container img{max-width:none!important;max-height:none!important}
-.rider-pin{position:relative;width:48px;height:48px;border-radius:9999px;background:#fff;border:3px solid #0099ff;box-shadow:0 6px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
-.rider-pin::after{content:"";position:absolute;inset:-9px;border-radius:9999px;border:2px solid rgba(0,153,255,.55);animation:riderPulse 1.8s ease-out infinite}
-@keyframes riderPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
-.me-pin{width:34px;height:34px;border-radius:9999px;background:#7c3aed;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+.rider-pin{position:relative;width:50px;height:50px;border-radius:9999px;background:#fff;border:4px solid var(--c,#0099ff);box-shadow:0 8px 18px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1}
+.rider-pin::after{content:"";position:absolute;inset:-10px;border-radius:9999px;border:3px solid var(--c,#0099ff);opacity:.6;animation:riderPulse 1.8s ease-out infinite}
+@keyframes riderPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.dest-pin{width:42px;height:42px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#f43f5e,#fb923c);border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.dest-pin span{transform:rotate(45deg);font-size:20px;line-height:1}
+.leaflet-tooltip{font-weight:800;font-size:11px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){.rider-pin::after{animation:none}}
 </style>
 </head>
@@ -136,6 +138,12 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
 <div class="flex justify-between items-center"><span class="font-bold text-slate-700">📍 Entregar en:</span><button @click="openAddressModal()" class="text-brand-600 font-bold underline">Cambiar</button></div>
 <p class="text-slate-600" x-text="cust && cust.address ? cust.address : 'Sin dirección guardada'"></p>
+</div>
+<div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs space-y-2">
+<p class="font-bold text-sky-800">📡 Tu ubicación GPS para el repartidor</p>
+<p class="text-slate-600" x-text="custGps ? '✅ Ubicación compartida (±' + Math.round(custGps.acc || 0) + ' m). El repartidor llegará exacto a tu puerta y podrás ver su recorrido en el mapa.' : 'Compártela para que el repartidor te encuentre fácil y puedas seguir su recorrido en el mapa.'"></p>
+<button type="button" @click="custGetGps()" class="w-full bg-sky-600 text-white font-bold py-2 rounded-lg active:scale-95 transition" x-text="custGps ? '🔄 Actualizar mi ubicación' : '📍 Compartir mi ubicación GPS'"></button>
+<p x-show="custGpsMsg" class="text-rose-600" x-text="custGpsMsg"></p>
 </div>
 <div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3"><span class="text-sm text-brand-800">Total a pagar</span><strong class="text-brand-700" x-text="formatMoney(cartTotal)"></strong></div>
 <div class="grid grid-cols-2 gap-2">
@@ -279,7 +287,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <template x-if="authView === 'home'"><div class="space-y-3">
 <button @click="goAuth('custLogin')" style="--d:.15s" class="fl-btn w-full bg-white text-brand-700 font-bold py-3.5 rounded-2xl">🛒 Soy cliente</button>
 <button @click="goAuth('sellerLogin')" style="--d:.3s" class="fl-btn w-full bg-amber-400 text-slate-900 font-bold py-3.5 rounded-2xl">🧑‍🍳 Soy vendedora</button>
-<button @click="goAuth('riderLogin')" style="--d:.375s" class="fl-btn w-full bg-emerald-400 text-slate-900 font-bold py-3.5 rounded-2xl">🏍️ Soy repartidor</button>
+<button @click="goAuth('riderLogin'); riderLoadDev()" style="--d:.375s" class="fl-btn w-full bg-emerald-400 text-slate-900 font-bold py-3.5 rounded-2xl">🏍️ Soy repartidor</button>
 <button @click="goAuth('adminLogin')" style="--d:.45s;background:rgba(15,10,40,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)" class="fl-btn fl-soft w-full text-white/75 font-semibold py-2.5 rounded-2xl text-sm border border-white/15">🔐 Administrador</button>
 <!-- QR PARA DESCARGAR LA APK (reemplaza el sartén) -->
 <div class="fl-btn qr-wrap" style="--d:.6s;box-shadow:none;">
@@ -327,11 +335,27 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div></template>
 <template x-if="authView === 'riderLogin'"><div class="space-y-3">
 <p class="text-sm text-center">Acceso de repartidores</p>
-<input type="text" x-model="authName" placeholder="Tu nombre" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="password" x-model="authPass" @keydown.enter="riderEnter()" placeholder="Clave" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<template x-if="riderDev && (riderDev.credId || riderDev.pinHash)"><div class="space-y-2 bg-white/10 rounded-2xl p-3">
+<p class="text-xs text-center text-brand-100" x-text="'Hola, ' + riderDev.name"></p>
+<button x-show="riderDev.credId && webauthnOk" @click="riderLoginBio()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">👆 Entrar con huella / patrón</button>
+<template x-if="riderDev.pinHash"><div class="flex gap-2"><input type="password" inputmode="numeric" maxlength="6" x-model="riderPin" @keydown.enter="riderLoginPin()" placeholder="Tu código (PIN)" class="flex-1 min-w-0 text-base p-3 rounded-xl text-slate-800 focus:outline-none"><button @click="riderLoginPin()" class="bg-white text-brand-700 font-bold px-4 rounded-xl">Entrar</button></div></template>
+</div></template>
+<p class="text-xs text-center text-brand-100">Usuario y contraseña que te dio el administrador</p>
+<input type="text" x-model="riderUser" autocapitalize="off" placeholder="Número de usuario" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="password" x-model="authPass" @keydown.enter="riderEnter()" placeholder="Contraseña" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <button @click="riderEnter()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Entrar</button>
+<p class="text-[11px] text-center text-brand-100">¿Olvidaste tu contraseña? Pide una clave temporal al administrador.</p>
 <p class="text-xs text-amber-200 text-center" x-text="authError"></p>
 <button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
+</div></template>
+<template x-if="authView === 'riderChange'"><div class="space-y-3">
+<p class="text-sm text-center">Crea tu contraseña personal</p>
+<p class="text-xs text-center text-brand-100">Entraste con una clave temporal. Elige una nueva (mínimo 6 caracteres).</p>
+<input type="password" x-model="riderNew1" placeholder="Nueva contraseña" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="password" x-model="riderNew2" @keydown.enter="riderChangeFirst()" placeholder="Repite la contraseña" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<button @click="riderChangeFirst()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Guardar y entrar</button>
+<p class="text-xs text-amber-200 text-center" x-text="authError"></p>
+<button @click="goAuth('riderLogin')" class="w-full text-xs text-brand-100 underline">Cancelar</button>
 </div></template>
 <template x-if="authView === 'adminLogin'"><div class="space-y-3">
 <p class="text-sm text-center">Acceso de administrador</p>
@@ -423,7 +447,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div x-show="custTab === 'status'" class="p-5 space-y-4 flex-1">
 <h2 class="font-bold text-slate-800 text-base">Estado de tu Pedido</h2>
 <template x-if="trackableOrder"><div class="bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-4 space-y-2 shadow-sm">
-<div class="flex items-center gap-3"><span class="text-3xl" x-text="vehicleOf(trackableOrder).icon"></span><div class="min-w-0"><p class="font-extrabold text-slate-800 text-sm">¡Tu pedido va en camino!</p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + ' ' + vehicleOf(trackableOrder).verb"></p></div></div>
+<div class="flex items-center gap-3"><span class="text-3xl" x-text="vehIcon(trackableOrder)"></span><div class="min-w-0"><p class="font-extrabold text-slate-800 text-sm" x-text="trackableOrder.status === 'on_the_way' ? '¡Tu pedido va en camino!' : 'Tu pedido ya tiene repartidor'"></p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + ' · ' + (trackableOrder.status === 'on_the_way' ? vehVerb(trackableOrder) : 'saldrá en cuanto acepte la entrega')"></p></div></div>
 <button @click="openTrack(trackableOrder)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📍 Rastrear pedido</button>
 </div></template>
 <template x-if="!currentOrder"><div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2"><span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p><p class="text-xs text-slate-400">Pide tu desayuno desde la pestaña Menú</p><button @click="custTab = 'menu'" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button></div></template>
@@ -486,7 +510,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white p-4 sticky top-0 z-30 shadow-md space-y-2">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-3"><div class="bg-white/20 rounded-2xl w-12 h-12 flex items-center justify-center text-2xl" x-text="vehicleByKey(riderVehicle).icon"></div>
-<div><h1 class="font-extrabold text-base leading-tight">Repartidor</h1><p class="text-xs text-emerald-100" x-text="riderName"></p></div></div>
+<div><h1 class="font-extrabold text-base leading-tight">Repartidor</h1><p class="text-xs text-emerald-100" x-text="riderName + ' · #' + riderId"></p></div></div>
 <button @click="riderLogout()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition">Salir</button>
 </div>
 <div class="bg-black/20 rounded-xl px-3 py-2 text-xs flex items-center justify-between">
@@ -506,17 +530,19 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 
 <div class="flex space-x-1 bg-slate-200/60 p-1 rounded-xl text-xs font-medium">
-<button @click="riderTab = 'avail'" :class="riderTab === 'avail' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="flex-1 py-2 rounded-lg text-center transition" x-text="'Disponibles (' + riderAvailable.length + ')'"></button>
+<button @click="riderTab = 'avail'" :class="riderTab === 'avail' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="flex-1 py-2 rounded-lg text-center transition" x-text="'Por entregar (' + riderQueue.length + ')'"></button>
 <button @click="riderTab = 'mine'" :class="riderTab === 'mine' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="flex-1 py-2 rounded-lg text-center transition" x-text="'En camino (' + riderMine.length + ')'"></button>
 </div>
 
-<!-- DISPONIBLES -->
+<!-- POR ENTREGAR: asignados a mí + sin asignar -->
 <div x-show="riderTab === 'avail'" class="space-y-3">
-<template x-if="riderAvailable.length === 0"><p class="text-center py-10 text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">No hay pedidos confirmados esperando repartidor.<br>Te avisamos cuando llegue uno. 🛵</p></template>
-<template x-for="o in riderAvailable" :key="o.id">
-<div class="bg-white border border-emerald-200 rounded-2xl p-4 space-y-2 shadow-sm">
+<template x-if="riderQueue.length === 0"><p class="text-center py-10 text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">No hay pedidos para entregar por ahora.<br>Te avisamos cuando la vendedora despache uno. 🛵</p></template>
+<template x-for="o in riderQueue" :key="o.id">
+<div :class="o.riderId ? 'border-sky-400 ring-2 ring-sky-200' : 'border-emerald-200'" class="bg-white border rounded-2xl p-4 space-y-2 shadow-sm">
+<span :class="o.riderId ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="o.riderId ? '📌 Asignado a ti por la vendedora' : 'Sin asignar · puedes tomarlo'"></span>
 <div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
+<p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 El cliente compartió su GPS (verás el punto exacto en el mapa)' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
@@ -525,46 +551,84 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </template>
 </div>
 
-<!-- EN CAMINO (mis entregas) -->
+<!-- EN CAMINO -->
 <div x-show="riderTab === 'mine'" class="space-y-3">
 <template x-if="riderMine.length === 0"><p class="text-center py-10 text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">No tienes entregas en curso.</p></template>
 <template x-for="o in riderMine" :key="o.id">
 <div class="bg-white border border-sky-200 rounded-2xl p-4 space-y-2 shadow-sm">
 <div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
+<p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 GPS del cliente disponible' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
+<button @click="openRiderMap(o)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">🗺️ Abrir mapa y ruta al cliente</button>
 <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
 <a :href="'tel:' + o.phone" class="bg-slate-100 text-slate-700 rounded-lg py-2">📞 Llamar</a>
-<a :href="'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(o.address || '')" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">🗺️ Maps</a>
-<a :href="'https://waze.com/ul?q=' + encodeURIComponent(o.address || '') + '&navigate=yes'" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">🚘 Waze</a>
+<a :href="navUrl(o)" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">🗺️ Maps</a>
+<a :href="wazeUrl(o)" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">🚘 Waze</a>
 </div>
 <button @click="riderDeliver(o)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Marcar entregado</button>
 </div>
 </template>
-<p x-show="riderMine.length > 0" class="text-[11px] text-slate-400 text-center">Mantén esta pantalla abierta: el GPS se comparte mientras la app esté visible.</p>
+<p x-show="riderMine.length > 0" class="text-[11px] text-slate-400 text-center">Usa el mapa de la app para no salir de ella: si abres Maps o Waze, el GPS compartido puede pausarse.</p>
+</div>
+
+<!-- MI ACCESO Y SEGURIDAD -->
+<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+<button @click="showRiderSec = !showRiderSec" class="w-full flex justify-between items-center text-xs font-bold text-slate-700"><span>🔐 Mi acceso y seguridad</span><span x-text="showRiderSec ? '▲' : '▼'"></span></button>
+<div x-show="showRiderSec" class="space-y-3 pt-2 border-t border-slate-100">
+<div x-show="webauthnOk" class="space-y-1">
+<p class="text-[11px] font-bold text-slate-600">Huella / patrón del teléfono</p>
+<button @click="riderEnableBio()" class="w-full bg-emerald-100 text-emerald-700 font-bold py-2 rounded-lg text-xs" x-text="riderDev && riderDev.credId ? '👆 Huella / patrón activado (toca para volver a registrar)' : '👆 Activar huella / patrón'"></button>
+</div>
+<div class="space-y-1">
+<p class="text-[11px] font-bold text-slate-600" x-text="riderDev && riderDev.pinHash ? 'Código (PIN) activado. Puedes cambiarlo:' : 'Código (PIN) de 4 a 6 dígitos'"></p>
+<div class="flex gap-2"><input type="password" inputmode="numeric" maxlength="6" x-model="riderPinNew" placeholder="Nuevo código" class="flex-1 min-w-0 text-base p-2 border border-slate-300 rounded-lg"><button @click="riderSavePin()" class="bg-brand-600 text-white font-bold px-3 rounded-lg text-xs">Guardar</button></div>
+</div>
+<div class="space-y-1">
+<p class="text-[11px] font-bold text-slate-600">Cambiar contraseña</p>
+<input type="password" x-model="riderOld" placeholder="Contraseña actual" class="w-full text-base p-2 border border-slate-300 rounded-lg">
+<input type="password" x-model="riderNew1" placeholder="Nueva contraseña (mín. 6)" class="w-full text-base p-2 border border-slate-300 rounded-lg">
+<input type="password" x-model="riderNew2" placeholder="Repite la nueva contraseña" class="w-full text-base p-2 border border-slate-300 rounded-lg">
+<button @click="riderChangePass()" class="w-full bg-slate-800 text-white font-bold py-2 rounded-lg text-xs">Cambiar contraseña</button>
+</div>
+<button @click="riderForget()" class="w-full text-[11px] text-rose-600 underline">Quitar huella y código de este teléfono</button>
+<p x-show="riderSecMsg" class="text-xs text-center text-slate-600" x-text="riderSecMsg"></p>
+</div>
 </div>
 </div>
 </div>
 
-<!-- RASTREO DE PEDIDO (CLIENTE) -->
+<!-- MAPA DE RASTREO (cliente y repartidor) -->
 <div x-show="showTrack" x-cloak class="fixed inset-0 z-[60] bg-white flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl">
-<div class="bg-gradient-to-r from-brand-800 to-indigo-700 text-white px-4 pb-3 flex items-center justify-between shrink-0" style="padding-top:calc(.75rem + env(safe-area-inset-top,0px))">
-<div><p class="font-extrabold text-sm">📍 Rastreando tu pedido</p><p class="text-[11px] text-brand-100" x-text="trackStatusText"></p></div>
+<div class="bg-gradient-to-r from-brand-800 via-indigo-700 to-sky-600 text-white px-4 pb-3 flex items-center justify-between shrink-0" style="padding-top:calc(.75rem + env(safe-area-inset-top,0px))">
+<div><p class="font-extrabold text-sm" x-text="trackMode === 'rider' ? '🗺️ Ruta al cliente' : '📍 Rastreando tu pedido'"></p><p class="text-[11px] text-brand-100" x-text="trackStatusText"></p></div>
 <button @click="closeTrack()" aria-label="Cerrar mapa" class="bg-white/20 hover:bg-white/30 w-9 h-9 rounded-xl font-bold active:scale-95 transition">✕</button>
 </div>
 <div class="relative flex-1 min-h-0">
 <div id="trkMap" class="absolute inset-0" style="isolation:isolate"></div>
-<div x-show="!trackHasPos" class="absolute left-3 right-3 top-3 z-10 bg-white/95 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 shadow-lg text-center">📡 Esperando la señal GPS del repartidor...</div>
-<button x-show="!trackFollow && trackHasPos" @click="trackRecenter()" class="absolute right-3 bottom-3 z-10 bg-white text-sky-700 font-bold text-xs px-3 py-2 rounded-xl shadow-lg border border-slate-200 active:scale-95 transition">🎯 Seguir repartidor</button>
+<div x-show="!trackHasPos" class="absolute left-3 right-14 top-3 z-10 bg-white/95 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 shadow-lg text-center" x-text="trackWaitText"></div>
+<button x-show="!trackFollow && trackHasPos" @click="trackRecenter()" class="absolute right-3 bottom-3 z-10 bg-white text-sky-700 font-bold text-xs px-3 py-2 rounded-xl shadow-lg border border-slate-200 active:scale-95 transition" x-text="trackMode === 'rider' ? '🎯 Seguirme' : '🎯 Seguir repartidor'"></button>
 </div>
-<div class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+<!-- tarjeta inferior: cliente -->
+<div x-show="trackMode !== 'rider'" class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
 <div class="flex items-center gap-3">
-<div class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="trackVehicle.icon"></div>
+<div class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="vehIcon(trackOrder)"></div>
 <div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800" x-text="trackRiderLine"></p><p class="text-xs text-slate-500" x-text="trackSubLine"></p></div>
+<a x-show="trackOrder && trackOrder.riderPhone" :href="'tel:' + (trackOrder ? trackOrder.riderPhone : '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
 </div>
 <p x-show="trackOrder && trackOrder.address" class="text-[11px] text-slate-500 truncate" x-text="'📍 Entrega en: ' + (trackOrder ? trackOrder.address : '')"></p>
+</div>
+<!-- tarjeta inferior: repartidor -->
+<div x-show="trackMode === 'rider'" class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-2xl shrink-0">🏠</div>
+<div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800" x-text="trackOrder ? trackOrder.customerName : ''"></p><p class="text-xs text-slate-500" x-text="trackClientSub"></p></div>
+<a x-show="trackOrder" :href="'tel:' + (trackOrder ? trackOrder.phone : '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
+</div>
+<p x-show="trackOrder && trackOrder.address" class="text-[11px] text-slate-500" x-text="'📍 ' + (trackOrder ? trackOrder.address : '')"></p>
+<button @click="riderDeliverFromMap()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Marcar entregado</button>
 </div>
 </div>
 
@@ -577,7 +641,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
-<div class="flex items-center space-x-2"><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
+<div class="flex items-center space-x-2"><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
 <button @click="openSearch()" aria-label="Buscar" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
 <button @click="openQuickSaleModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center shadow-md active:scale-95 transition"><i class="fa-solid fa-bolt mr-1 text-sm"></i> Venta Rápida</button></div>
 </div>
@@ -822,6 +886,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
 <div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone + ' · ' + formatDateTime(new Date(o.createdAt).toISOString())"></p></div><span class="font-extrabold text-brand-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-white border border-amber-200 rounded-lg p-2">📍 Dirección: <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
+<a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 El cliente compartió su GPS · ver en mapa</a>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-white border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <template x-if="o.payMethod === 'cash'"><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-xs"><span class="font-bold text-emerald-800">💵 Pago en Efectivo</span><br><span x-text="'Llevar cambio de: ' + formatMoney(o.change) + ' (Paga con: ' + formatMoney(o.paidWith) + ')'"></span></div></template>
@@ -836,8 +901,18 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <template x-for="o in confirmedToday" :key="o.id">
 <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
 <div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-xs" x-text="o.customerName"></p><p class="text-[11px] text-slate-500" x-text="itemsText(o)"></p><p class="text-[10px] text-slate-400" x-text="payLabel(o) + ' · ' + statusLabel(o.status)"></p></div><span class="font-extrabold text-emerald-600 text-xs" x-text="'+ ' + formatMoney(o.total)"></span></div>
-<p x-show="o.riderName" class="text-[11px] font-bold text-sky-700" x-text="'🛵 ' + o.riderName + ' · ' + vehicleOf(o).label + (o.status === 'on_the_way' ? ' · en camino' : '')"></p>
+<p x-show="o.riderName" class="text-[11px] font-bold text-sky-700" x-text="'🛵 ' + o.riderName + (o.vehicle ? ' · ' + vehicleOf(o).label : '') + (o.status === 'on_the_way' ? ' · en camino' : ' · asignado, esperando que acepte')"></p>
+<a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 GPS del cliente · ver en mapa</a>
 <template x-if="o.status === 'confirmed' || o.status === 'on_the_way'"><div class="space-y-2">
+<template x-if="o.status === 'confirmed'"><div class="bg-sky-50 border border-sky-200 rounded-xl p-2 space-y-1.5">
+<p class="text-[11px] font-bold text-sky-800" x-text="o.riderId ? '🛵 Despachado con ' + o.riderName : '🛵 Despachar con un repartidor'"></p>
+<template x-if="!o.riderId"><div class="flex gap-2">
+<select x-model="assignSel[o.id]" class="flex-1 min-w-0 text-base p-1.5 border border-slate-300 rounded-lg bg-white"><option value="">Elige repartidor...</option><template x-for="r in activeRiders" :key="r.id"><option :value="r.id" x-text="r.name + ' (' + riderBusyCount(r.id) + ' en curso)'"></option></template></select>
+<button @click="assignRider(o)" class="bg-sky-600 text-white font-bold px-3 rounded-lg text-xs active:scale-95 transition">Asignar</button>
+</div></template>
+<template x-if="o.riderId"><button @click="unassignRider(o)" class="text-[11px] text-rose-600 underline">Quitar asignación</button></template>
+<p x-show="activeRiders.length === 0" class="text-[11px] text-slate-400">No hay repartidores registrados. El administrador los crea con el botón 🛵.</p>
+</div></template>
 <div class="flex items-center space-x-2"><label class="text-[11px] font-bold text-slate-600">Minutos</label><input type="number" inputmode="numeric" min="1" :value="o.prepMinutes || 15" @input="etaInputs[o.id] = $event.target.value" class="w-16 text-base p-1.5 border border-slate-300 rounded-lg text-center"><button @click="updateEta(o)" class="flex-1 bg-brand-600 text-white font-bold py-1.5 rounded-lg text-xs">Actualizar tiempo</button></div>
 <button @click="markDelivered(o)" class="w-full bg-emerald-600 text-white font-bold py-1.5 rounded-lg text-xs">📦 Marcar entregado</button>
 </div></template>
@@ -849,6 +924,38 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div class="flex justify-between text-slate-600"><span>Pedidos en línea confirmados</span><strong x-text="formatMoney(liquidation.online)"></strong></div>
 <div class="flex justify-between text-emerald-800 text-sm border-t border-emerald-200 pt-1.5"><span class="font-bold">Total a liquidar</span><strong x-text="formatMoney(liquidation.total)"></strong></div>
 </div>
+</div>
+
+<!-- REPARTIDORES (ADMIN) -->
+<div x-show="activeTab === 'riders' && role === 'admin'" x-cloak class="space-y-4">
+<div><h2 class="font-bold text-slate-800 text-base">🛵 Repartidores</h2><p class="text-xs text-slate-500">Crea el usuario y una clave temporal. El repartidor la cambia al entrar y luego puede usar huella, patrón o un código.</p></div>
+<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
+<p class="text-xs font-bold text-slate-700">Nuevo repartidor</p>
+<input type="text" x-model="riderForm.name" placeholder="Nombre completo" class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+<input type="tel" inputmode="numeric" x-model="riderForm.phone" placeholder="Celular (opcional, el cliente podrá llamarlo)" class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+<div class="flex gap-2"><input type="text" x-model="riderForm.id" autocapitalize="off" placeholder="Número de usuario (ej. 1001)" class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"><button type="button" @click="riderForm.id = nextRiderId()" class="bg-slate-100 text-slate-700 font-bold px-3 rounded-xl text-xs">Auto</button></div>
+<div class="flex gap-2"><input type="text" x-model="riderForm.pass" placeholder="Clave temporal (mín. 4)" class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"><button type="button" @click="riderForm.pass = genPass()" class="bg-slate-100 text-slate-700 font-bold px-3 rounded-xl text-xs">🎲 Generar</button></div>
+<button @click="createRider()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md active:scale-95 transition">➕ Crear repartidor</button>
+<p x-show="riderMsg" class="text-xs text-rose-600 text-center" x-text="riderMsg"></p>
+</div>
+<template x-if="riderCreated"><div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 space-y-2">
+<p class="text-sm font-extrabold text-emerald-800">✅ Entrégale estos datos a <span x-text="riderCreated.name"></span></p>
+<div class="bg-white rounded-xl border border-emerald-200 p-3 text-sm space-y-1"><p>Usuario: <b x-text="riderCreated.id"></b></p><p>Clave temporal: <b x-text="riderCreated.pass"></b></p></div>
+<p class="text-[11px] text-slate-500">Esta clave solo se muestra ahora. Al entrar por primera vez, el repartidor deberá crear la suya.</p>
+<div class="flex gap-2"><a :href="'https://wa.me/?text=' + encodeURIComponent(riderShareText(riderCreated))" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button @click="riderCreated = null" class="px-3 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-xs">Cerrar</button></div>
+</div></template>
+<template x-if="riders.length === 0"><p class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay repartidores registrados.</p></template>
+<template x-for="r in riders" :key="r.id">
+<div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
+<div class="flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-bold text-slate-800 text-sm truncate" x-text="r.name"></p><p class="text-[11px] text-slate-500" x-text="'Usuario: ' + r.id + (r.phone ? ' · 📞 ' + r.phone : '')"></p></div><span :class="r.active === false ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" x-text="r.active === false ? 'Desactivado' : 'Activo'"></span></div>
+<p class="text-[11px] text-slate-400" x-text="riderBusyCount(r.id) + ' pedido(s) en curso'"></p>
+<div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+<button @click="resetRiderPass(r)" class="bg-amber-100 text-amber-800 rounded-lg py-2">🔑 Clave temporal</button>
+<button @click="toggleRider(r)" class="bg-slate-100 text-slate-700 rounded-lg py-2" x-text="r.active === false ? 'Activar' : 'Desactivar'"></button>
+<button @click="removeRider(r)" class="bg-rose-100 text-rose-700 rounded-lg py-2">🗑️ Eliminar</button>
+</div>
+</div>
+</template>
 </div>
 
 <!-- HISTORIAL -->
@@ -1097,13 +1204,13 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <script>
 // ===== Repartidor / Rastreo: objetos que NO deben ser reactivos (Leaflet, GPS) =====
 const VEHICLE_LIST = [
-  { key: 'moto',  icon: '🏍️', label: 'Moto',      verb: 'va en moto',   kmh: 25 },
-  { key: 'carro', icon: '🚗', label: 'Carro',     verb: 'va en carro',  kmh: 22 },
-  { key: 'bici',  icon: '🚲', label: 'Bici',      verb: 'va en bici',   kmh: 12 },
-  { key: 'pie',   icon: '🚶', label: 'Caminando', verb: 'va caminando', kmh: 4.5 }
+  { key: 'moto',  icon: '🏍️', label: 'Moto',      verb: 'va en moto',   kmh: 25,  color: '#f97316' },
+  { key: 'carro', icon: '🚗', label: 'Carro',     verb: 'va en carro',  kmh: 22,  color: '#ef4444' },
+  { key: 'bici',  icon: '🚲', label: 'Bici',      verb: 'va en bici',   kmh: 12,  color: '#22c55e' },
+  { key: 'pie',   icon: '🚶', label: 'Caminando', verb: 'va caminando', kmh: 4.5, color: '#a855f7' }
 ];
-const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, visBound: false };
-const TRK = { map: null, marker: null, trail: null, me: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
+const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, visBound: false, devKey: 'golosa_rider_dev' };
+const TRK = { map: null, marker: null, trail: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
 function appData() {
 return {
 activeTab: 'orders',
@@ -1339,39 +1446,166 @@ async markDelivered(o) {
 try { await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt: Date.now() }); this.showNotification('Pedido entregado'); } catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
 },
 // ===================== REPARTIDOR =====================
-RIDER_HASH: 'e85978062768502c68bfd953d2d3793cf799b6abe697543512d8bc41bc60e210', // SHA-256 de la clave (rider123)
 VEHICLE_LIST: VEHICLE_LIST,
-riderId: '', riderName: '', riderVehicle: 'moto', riderTab: 'avail', riderBusy: false, riderPos: null, riderGpsErr: '',
-showTrack: false, trackOrder: null, trackMe: null, trackFollow: true,
+riders: [], riderForm: { name: '', phone: '', id: '', pass: '' }, riderCreated: null, riderMsg: '', assignSel: {},
+riderUser: '', riderDev: null, riderPin: '', riderPinTries: 0, riderPending: null, riderNew1: '', riderNew2: '', riderOld: '', riderPinNew: '', riderSecMsg: '', showRiderSec: false,
+riderId: '', riderName: '', riderPhone: '', riderVehicle: 'moto', riderTab: 'avail', riderBusy: false, riderPos: null, riderGpsErr: '',
+custGps: null, custGpsMsg: '',
+showTrack: false, trackMode: 'customer', trackOrder: null, trackMe: null, trackFollow: true, trackRoute: null,
 vehicleByKey(k) { return VEHICLE_LIST.find(v => v.key === k) || VEHICLE_LIST[0]; },
 vehicleOf(o) { return this.vehicleByKey(o && o.vehicle); },
-async riderEnter() {
-if (!this.authName.trim()) { this.authError = 'Escribe tu nombre'; return; }
-if (await this.sha(this.authPass) !== this.RIDER_HASH) { this.authError = 'Clave incorrecta'; return; }
-this.riderName = this.authName.trim(); this.role = 'rider'; this.authError = ''; this.riderTab = 'avail'; this.startRider();
-},
-startRider() {
+vehIcon(o) { return o && o.vehicle ? this.vehicleByKey(o.vehicle).icon : '🛵'; },
+vehVerb(o) { return o && o.vehicle ? this.vehicleByKey(o.vehicle).verb : 'va en camino'; },
+
+// ---------- ADMIN: gestión de repartidores ----------
+riderNorm(x) { return String(x || '').trim().toLowerCase(); },
+riderHash(id, pass) { return this.sha('rider:' + id + ':' + pass); },
+nextRiderId() { const n = this.riders.map(r => parseInt(r.id)).filter(x => !isNaN(x)); return String(Math.max(1000, ...n) + 1); },
+genPass() { return String(Math.floor(100000 + Math.random() * 900000)); },
+riderShareText(c) { return 'Hola ' + c.name + ', este es tu acceso de repartidor de Golosa. Usuario: ' + c.id + ' · Clave temporal: ' + c.pass + '. Al entrar por primera vez te pedirá crear tu propia contraseña.'; },
+async createRider() {
+const f = this.riderForm, name = f.name.trim(), id = this.riderNorm(f.id) || this.nextRiderId(), pass = String(f.pass || '').trim() || this.genPass();
+if (!name) { this.riderMsg = 'Escribe el nombre del repartidor'; return; }
+if (!/^[a-z0-9_-]{3,20}$/.test(id)) { this.riderMsg = 'El usuario debe tener 3 a 20 letras o números, sin espacios'; return; }
+if (pass.length < 4) { this.riderMsg = 'La clave temporal debe tener al menos 4 caracteres'; return; }
 try {
-this.riderId = localStorage.getItem('golosa_rider_id') || '';
-if (!this.riderId) { this.riderId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('golosa_rider_id', this.riderId); }
-this.riderVehicle = localStorage.getItem('golosa_rider_vehicle') || 'moto';
-} catch (e) { if (!this.riderId) this.riderId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+const now = Date.now();
+await window.FB.addRider({ id: id, name: name, phone: f.phone.trim(), active: true, createdAt: now, createdBy: this.sellerName }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
+this.riderCreated = { id: id, name: name, pass: pass }; this.riderForm = { name: '', phone: '', id: '', pass: '' }; this.riderMsg = '';
+this.showNotification('Repartidor creado');
+} catch (e) { this.riderMsg = e && e.message === 'existe' ? 'Ese número de usuario ya existe' : 'No se pudo guardar. Revisa Internet'; }
+},
+async resetRiderPass(r) {
+const pass = this.genPass();
+try { await window.FB.updateRiderAuth(r.id, { hash: await this.riderHash(r.id, pass), mustChange: true, resetAt: Date.now() }); this.riderCreated = { id: r.id, name: r.name, pass: pass }; this.showNotification('Clave temporal generada'); }
+catch (e) { this.showNotification('No se pudo generar. Revisa Internet'); }
+},
+async toggleRider(r) { try { await window.FB.updateRider(r.id, { active: r.active === false }); } catch (e) { this.showNotification('No se pudo cambiar. Revisa Internet'); } },
+async removeRider(r) {
+if (!window.confirm('¿Eliminar a ' + r.name + '? Ya no podrá entrar a la app.')) return;
+try { await window.FB.deleteRider(r.id); this.showNotification('Repartidor eliminado'); } catch (e) { this.showNotification('No se pudo eliminar. Revisa Internet'); }
+},
+
+// ---------- VENDEDORA: despachar ----------
+get activeRiders() { return this.riders.filter(r => r.active !== false); },
+riderBusyCount(id) { return this.orders.filter(o => o.riderId === id && (o.status === 'confirmed' || o.status === 'on_the_way')).length; },
+async assignRider(o) {
+const r = this.riders.find(x => x.id === this.assignSel[o.id]);
+if (!r) { this.showNotification('Elige un repartidor'); return; }
+try { await window.FB.updateOrder(o.id, { riderId: r.id, riderName: r.name, riderPhone: r.phone || '', assignedAt: Date.now(), assignedBy: this.sellerName }); this.showNotification('Pedido asignado a ' + r.name); }
+catch (e) { this.showNotification('No se pudo asignar. Revisa Internet'); }
+},
+async unassignRider(o) {
+try { await window.FB.updateOrder(o.id, { riderId: null, riderName: null, riderPhone: null, assignedAt: null }); this.showNotification('Asignación quitada'); }
+catch (e) { this.showNotification('No se pudo quitar. Revisa Internet'); }
+},
+
+// ---------- REPARTIDOR: acceso ----------
+riderLoadDev() {
+try { this.riderDev = JSON.parse(localStorage.getItem(RIDER.devKey) || 'null'); } catch (e) { this.riderDev = null; }
+this.riderUser = this.riderDev ? this.riderDev.id : ''; this.riderPin = ''; this.riderPinTries = 0;
+},
+riderDevSave(f) { this.riderDev = Object.assign({}, this.riderDev || {}, f); try { localStorage.setItem(RIDER.devKey, JSON.stringify(this.riderDev)); } catch (e) {} },
+async riderEnter() {
+const id = this.riderNorm(this.riderUser), pass = this.authPass;
+if (!id || !pass) { this.authError = 'Escribe tu número de usuario y tu contraseña'; return; }
+this.authError = '';
+let prof, au;
+try { [prof, au] = await Promise.all([window.FB.getRider(id), window.FB.getRiderAuth(id)]); }
+catch (e) { this.authError = 'No se pudo conectar. Revisa Internet'; return; }
+if (!prof || !au || au.hash !== await this.riderHash(id, pass)) { this.authError = 'Usuario o contraseña incorrectos'; return; }
+if (prof.active === false) { this.authError = 'Tu usuario está desactivado. Habla con el administrador'; return; }
+if (au.mustChange) { this.riderPending = { id: id, prof: prof }; this.riderNew1 = ''; this.riderNew2 = ''; this.authView = 'riderChange'; this.authError = ''; return; }
+this.riderStartSession(prof);
+},
+async riderChangeFirst() {
+const p = this.riderPending; if (!p) { this.goAuth('riderLogin'); return; }
+if (this.riderNew1.length < 6) { this.authError = 'La contraseña debe tener al menos 6 caracteres'; return; }
+if (this.riderNew1 !== this.riderNew2) { this.authError = 'Las contraseñas no coinciden'; return; }
+try { await window.FB.updateRiderAuth(p.id, { hash: await this.riderHash(p.id, this.riderNew1), mustChange: false, changedAt: Date.now() }); }
+catch (e) { this.authError = 'No se pudo guardar. Revisa Internet'; return; }
+this.riderPending = null; this.riderNew1 = ''; this.riderNew2 = '';
+this.riderStartSession(p.prof);
+},
+async riderResume(id) {
+let prof; try { prof = await window.FB.getRider(id); } catch (e) { this.authError = 'No se pudo conectar. Revisa Internet'; return; }
+if (!prof || prof.active === false) { this.authError = 'Tu usuario ya no está activo. Habla con el administrador'; return; }
+this.riderStartSession(prof);
+},
+async riderLoginPin() {
+const d = this.riderDev; if (!d || !d.pinHash) return;
+if (this.riderPinTries >= 5) { this.authError = 'Demasiados intentos. Entra con tu contraseña.'; return; }
+if (await this.sha('pin:' + d.id + ':' + this.riderPin) !== d.pinHash) { this.riderPinTries++; this.authError = 'Código incorrecto'; return; }
+this.authError = ''; await this.riderResume(d.id);
+},
+async riderLoginBio() {
+const d = this.riderDev; if (!d || !d.credId) return;
+try {
+await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id: this.unb64(d.credId) }], userVerification: 'required', timeout: 60000 } });
+} catch (e) { this.authError = 'No se pudo verificar. Usa tu código o contraseña.'; return; }
+this.authError = ''; await this.riderResume(d.id);
+},
+riderStartSession(prof) {
+this.riderId = prof.id; this.riderName = prof.name; this.riderPhone = prof.phone || '';
+const same = this.riderDev && this.riderDev.id === prof.id;
+this.riderDevSave({ id: prof.id, name: prof.name, credId: same ? (this.riderDev.credId || '') : '', pinHash: same ? (this.riderDev.pinHash || '') : '' });
+this.showRiderSec = !(this.riderDev.credId || this.riderDev.pinHash);
+this.role = 'rider'; this.authError = ''; this.authPass = ''; this.riderTab = 'avail'; this.riderSecMsg = '';
+this.startRider();
+},
+async riderEnableBio() {
+try {
+const cred = await navigator.credentials.create({ publicKey: {
+challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'Golosa' },
+user: { id: new TextEncoder().encode('rider-' + this.riderId), name: 'rider-' + this.riderId, displayName: this.riderName },
+pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
+this.riderDevSave({ credId: this.b64(cred.rawId) }); this.riderSecMsg = '✅ Huella / patrón activado en este teléfono';
+} catch (e) { this.riderSecMsg = 'No se pudo activar. El teléfono debe tener huella o patrón configurado'; }
+},
+async riderSavePin() {
+if (!/^\d{4,6}$/.test(this.riderPinNew)) { this.riderSecMsg = 'El código debe tener de 4 a 6 números'; return; }
+this.riderDevSave({ pinHash: await this.sha('pin:' + this.riderId + ':' + this.riderPinNew) });
+this.riderPinNew = ''; this.riderSecMsg = '✅ Código guardado. Ya puedes entrar con él en este teléfono';
+},
+async riderChangePass() {
+let au; try { au = await window.FB.getRiderAuth(this.riderId); } catch (e) { this.riderSecMsg = 'No se pudo conectar. Revisa Internet'; return; }
+if (!au || au.hash !== await this.riderHash(this.riderId, this.riderOld)) { this.riderSecMsg = 'La contraseña actual es incorrecta'; return; }
+if (this.riderNew1.length < 6) { this.riderSecMsg = 'La nueva contraseña debe tener al menos 6 caracteres'; return; }
+if (this.riderNew1 !== this.riderNew2) { this.riderSecMsg = 'Las contraseñas nuevas no coinciden'; return; }
+try { await window.FB.updateRiderAuth(this.riderId, { hash: await this.riderHash(this.riderId, this.riderNew1), mustChange: false, changedAt: Date.now() }); }
+catch (e) { this.riderSecMsg = 'No se pudo guardar. Revisa Internet'; return; }
+this.riderOld = ''; this.riderNew1 = ''; this.riderNew2 = ''; this.riderSecMsg = '✅ Contraseña cambiada';
+},
+riderForget() { try { localStorage.removeItem(RIDER.devKey); } catch (e) {} this.riderDev = { id: this.riderId, name: this.riderName, credId: '', pinHash: '' }; this.riderSecMsg = 'Se quitaron la huella y el código de este teléfono'; },
+
+// ---------- REPARTIDOR: pedidos y GPS ----------
+startRider() {
+try { this.riderVehicle = localStorage.getItem('golosa_rider_vehicle') || 'moto'; } catch (e) {}
 if (!VEHICLE_LIST.some(v => v.key === this.riderVehicle)) this.riderVehicle = 'moto';
 try { this.audioCtx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)(); this.audioCtx.resume(); } catch (e) {}
 RIDER.seen = null;
+if (window.FB) this.unsubs.push(window.FB.watchRider(this.riderId, p => {
+if (!p || p.active === false) { this.showNotification('El administrador desactivó tu usuario'); this.logout(); }
+}));
 if (window.FB) this.unsubs.push(window.FB.watchOrders(list => {
 this.orders = list;
-const ids = new Set(this.riderAvailable.map(o => o.id));
+const ids = new Set(this.riderQueue.map(o => o.id + ':' + (o.riderId || '')));
 if (RIDER.seen) {
-const fresh = [...ids].filter(id => !RIDER.seen.has(id));
-if (fresh.length) { this.showNotification('🛵 Nuevo pedido disponible para entregar'); this.playTone(); try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {} }
+const fresh = this.riderQueue.filter(o => !RIDER.seen.has(o.id + ':' + (o.riderId || '')));
+if (fresh.length) {
+this.showNotification(fresh.some(o => o.riderId) ? '📌 La vendedora te asignó un pedido' : '🛵 Nuevo pedido disponible');
+this.playTone(); try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+}
 }
 RIDER.seen = ids;
-// El GPS sigue a las entregas en curso (también si ya tenía una al volver a entrar)
 if (this.riderMine.length > 0) this.riderStartGps(); else this.riderStopGps();
+if (this.showTrack && this.trackMode === 'rider') this.riderMapPush();
 }));
 },
+get riderAssigned() { return this.orders.filter(o => o.status === 'confirmed' && o.riderId && o.riderId === this.riderId).sort((a, b) => (a.assignedAt || 0) - (b.assignedAt || 0)); },
 get riderAvailable() { return this.orders.filter(o => o.status === 'confirmed' && !o.riderId).sort((a, b) => (a.confirmedAt || a.createdAt) - (b.confirmedAt || b.createdAt)); },
+get riderQueue() { return this.riderAssigned.concat(this.riderAvailable); },
 get riderMine() { return this.orders.filter(o => o.status === 'on_the_way' && o.riderId && o.riderId === this.riderId).sort((a, b) => (a.acceptedAt || 0) - (b.acceptedAt || 0)); },
 get riderDoneToday() { const t = new Date().toDateString(); return this.orders.filter(o => o.status === 'delivered' && o.riderId && o.riderId === this.riderId && new Date(o.deliveredAt || o.createdAt).toDateString() === t).length; },
 riderPayText(o) {
@@ -1379,10 +1613,11 @@ if (o.payMethod === 'cash') return '💵 Cobrar en efectivo: ' + this.formatMone
 if (o.payMethod === 'transfer') return '🏦 Pagado por transferencia (no cobrar)';
 return 'Método de pago no indicado';
 },
+navUrl(o) { return o && o.custLat ? 'https://www.google.com/maps/dir/?api=1&destination=' + o.custLat + ',' + o.custLng : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent((o && o.address) || ''); },
+wazeUrl(o) { return o && o.custLat ? 'https://waze.com/ul?ll=' + o.custLat + ',' + o.custLng + '&navigate=yes' : 'https://waze.com/ul?q=' + encodeURIComponent((o && o.address) || '') + '&navigate=yes'; },
 riderSetVehicle(k) {
 this.riderVehicle = k;
 try { localStorage.setItem('golosa_rider_vehicle', k); } catch (e) {}
-// si ya lleva entregas, el cliente ve el ícono nuevo al instante
 this.riderMine.forEach(o => { window.FB.updateOrder(o.id, { vehicle: k }).catch(() => {}); });
 },
 riderGetPos() {
@@ -1400,14 +1635,13 @@ try { pos = await this.riderGetPos(); }
 catch (e) {
 if (e && e.code === 0) { this.showNotification('Este dispositivo no tiene GPS disponible'); return; }
 if (e && e.code === 1) { this.showNotification('Activa el permiso de ubicación (GPS) para aceptar entregas'); return; }
-// timeout / señal débil: se acepta igual y el GPS seguirá intentando
 }
 const now = Date.now();
-const f = { status: 'on_the_way', riderId: this.riderId, riderName: this.riderName, vehicle: this.riderVehicle, acceptedAt: now };
+const f = { status: 'on_the_way', riderId: this.riderId, riderName: this.riderName, riderPhone: this.riderPhone, vehicle: this.riderVehicle, acceptedAt: now };
 if (pos) { f.riderLat = pos.coords.latitude; f.riderLng = pos.coords.longitude; f.riderAcc = pos.coords.accuracy || null; f.riderHeading = Number.isFinite(pos.coords.heading) ? pos.coords.heading : null; f.riderUpdatedAt = now; this.riderPos = { lat: f.riderLat, lng: f.riderLng, acc: f.riderAcc, ts: now }; }
 try { await window.FB.acceptOrder(o.id, f); }
 catch (e) {
-if (e && e.message === 'tomado') this.showNotification('Otro repartidor ya tomó este pedido');
+if (e && e.message === 'tomado') this.showNotification('Este pedido ya fue tomado o asignado a otro repartidor');
 else this.showNotification('No se pudo aceptar. Revisa Internet');
 return;
 }
@@ -1441,11 +1675,12 @@ riderOnPos(p) {
 const c = p.coords, now = Date.now();
 this.riderGpsErr = '';
 this.riderPos = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, ts: now };
+if (this.showTrack && this.trackMode === 'rider') this.riderMapPush();
 const last = RIDER.last;
 if (last) {
 const dt = now - last.ts, moved = this.distM(last.lat, last.lng, c.latitude, c.longitude);
-if (dt < 2000) return;                 // máx. 1 escritura cada 2 s
-if (dt < 10000 && moved < 8) return;   // parado: solo cada 10 s
+if (dt < 2000) return;
+if (dt < 10000 && moved < 8) return;
 }
 RIDER.last = { lat: c.latitude, lng: c.longitude, ts: now };
 const f = { riderLat: c.latitude, riderLng: c.longitude, riderAcc: c.accuracy || null, riderHeading: Number.isFinite(c.heading) ? c.heading : null, riderSpeed: Number.isFinite(c.speed) ? c.speed : null, riderUpdatedAt: now };
@@ -1455,50 +1690,86 @@ async riderDeliver(o) {
 try { await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt: Date.now(), deliveredBy: this.riderName }); this.showNotification('Pedido entregado ✅'); }
 catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
 },
+async riderDeliverFromMap() { const o = this.trackOrder; if (!o) return; await this.riderDeliver(o); this.closeTrack(); },
 riderLogout() {
 if (this.riderMine.length > 0 && !window.confirm('Tienes entregas en curso. Si sales, dejarás de compartir tu ubicación. ¿Salir de todos modos?')) return;
 this.logout();
 },
-riderCleanup() { this.riderStopGps(); RIDER.seen = null; RIDER.cprev = null; this.riderGpsErr = ''; this.riderTab = 'avail'; },
+riderCleanup() { this.riderStopGps(); RIDER.seen = null; RIDER.cprev = null; this.riderGpsErr = ''; this.riderTab = 'avail'; this.riderPending = null; this.riderPin = ''; this.riderOld = ''; this.riderNew1 = ''; this.riderNew2 = ''; this.riderSecMsg = ''; this.riderId = ''; },
 distM(la1, lo1, la2, lo2) {
 const R = 6371000, r = x => x * Math.PI / 180, dLa = r(la2 - la1), dLo = r(lo2 - lo1);
 const a = Math.sin(dLa / 2) ** 2 + Math.cos(r(la1)) * Math.cos(r(la2)) * Math.sin(dLo / 2) ** 2;
 return 2 * R * Math.asin(Math.sqrt(a));
 },
 
-// ===================== CLIENTE: RASTREO =====================
-get trackableOrder() { return this.myOrders.find(o => o.status === 'on_the_way') || null; },
+// ---------- CLIENTE: GPS y rastreo ----------
+custGetGps() {
+this.custGpsMsg = '';
+if (!navigator.geolocation) { this.custGpsMsg = 'Este dispositivo no tiene GPS'; return; }
+navigator.geolocation.getCurrentPosition(
+p => { this.custGps = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; this.custGpsMsg = ''; },
+e => { this.custGps = null; this.custGpsMsg = e && e.code === 1 ? 'Permiso de ubicación denegado. Actívalo en los ajustes para que el repartidor te encuentre.' : 'No se pudo obtener tu ubicación. Intenta de nuevo.'; },
+{ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+},
+get trackableOrder() { return this.myOrders.find(o => o.status === 'on_the_way' || (o.status === 'confirmed' && o.riderId)) || null; },
 custNotifyRider(list) {
 const prev = RIDER.cprev;
-if (prev) list.forEach(o => { if (o.status === 'on_the_way' && prev[o.id] && prev[o.id] !== 'on_the_way') { this.showNotification('🛵 ¡Tu pedido va en camino! Toca "Rastrear pedido"'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} } });
-RIDER.cprev = {}; list.forEach(o => { RIDER.cprev[o.id] = o.status; });
+if (prev) list.forEach(o => {
+const b = prev[o.id]; if (!b) return;
+if (o.status === 'on_the_way' && b.s !== 'on_the_way') { this.showNotification('🛵 ¡Tu pedido va en camino! Toca "Rastrear pedido"'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
+else if (o.status === 'confirmed' && o.riderId && !b.r) { this.showNotification('🛵 ' + (o.riderName || 'Un repartidor') + ' será tu repartidor'); }
+});
+RIDER.cprev = {}; list.forEach(o => { RIDER.cprev[o.id] = { s: o.status, r: o.riderId || '' }; });
 },
 get trackVehicle() { return this.vehicleOf(this.trackOrder); },
 get trackHasPos() { const o = this.trackOrder; return !!o && Number.isFinite(o.riderLat) && Number.isFinite(o.riderLng); },
-get trackStatusText() { const o = this.trackOrder; if (!o) return ''; return o.status === 'delivered' ? '🎉 ¡Entregado!' : (o.status === 'on_the_way' ? '🛵 En camino' : this.statusLabel(o.status)); },
-get trackRiderLine() { const o = this.trackOrder; if (!o) return ''; if (o.status === 'delivered') return '¡Tu pedido fue entregado!'; return (o.riderName || 'Tu repartidor') + ' ' + this.trackVehicle.verb; },
+get trackWaitText() {
+if (this.trackMode === 'rider') return '📡 Esperando tu señal GPS...';
+const o = this.trackOrder; return o && o.status === 'confirmed' ? '⏳ El repartidor aún no sale. Verás su recorrido aquí.' : '📡 Esperando la señal GPS del repartidor...';
+},
+get trackStatusText() { const o = this.trackOrder; if (!o) return ''; if (this.trackMode === 'rider') return o.status === 'delivered' ? '🎉 Entregado' : 'Entrega en curso'; return o.status === 'delivered' ? '🎉 ¡Entregado!' : (o.status === 'on_the_way' ? '🛵 En camino' : (o.riderId ? '📌 Repartidor asignado' : this.statusLabel(o.status))); },
+get trackRiderLine() { const o = this.trackOrder; if (!o) return ''; if (o.status === 'delivered') return '¡Tu pedido fue entregado!'; return (o.riderName || 'Tu repartidor') + (o.vehicle ? ' ' + this.vehVerb(o) : ' · asignado'); },
+trackDestLL(o) {
+if (o && Number.isFinite(o.custLat) && Number.isFinite(o.custLng)) return [o.custLat, o.custLng];
+if (this.trackMode === 'customer' && this.trackMe) return [this.trackMe.lat, this.trackMe.lng];
+return null;
+},
+trackEtaInfo() {
+const o = this.trackOrder, d = this.trackDestLL(o);
+if (!o || !d || !this.trackHasPos) return null;
+const v = this.vehicleByKey(o.vehicle); let km, mins;
+if (this.trackRoute) { km = this.trackRoute.km; mins = (v.key === 'moto' || v.key === 'carro') ? this.trackRoute.min : Math.max(1, Math.ceil(km / v.kmh * 60)); }
+else { km = this.distM(o.riderLat, o.riderLng, d[0], d[1]) / 1000 * 1.3; mins = Math.max(1, Math.ceil(km / v.kmh * 60)); }
+return { km: km, mins: mins };
+},
+fmtKm(km) { return km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km'; },
 get trackSubLine() {
 const o = this.trackOrder; if (!o) return '';
 if (o.status === 'delivered') return '¡Buen provecho! 🍽️';
+if (o.status !== 'on_the_way') return 'Saldrá en cuanto acepte la entrega';
 if (!this.trackHasPos) return 'Esperando ubicación...';
 const secs = Math.max(0, Math.round((this.nowTs - (o.riderUpdatedAt || this.nowTs)) / 1000));
 let t = secs < 5 ? 'Ubicación en vivo' : 'Actualizado hace ' + (secs < 60 ? secs + ' s' : Math.round(secs / 60) + ' min');
-if (this.trackMe) {
-const km = this.distM(o.riderLat, o.riderLng, this.trackMe.lat, this.trackMe.lng) / 1000;
-const mins = Math.max(1, Math.ceil(km / this.trackVehicle.kmh * 60));
-t += ' · a ' + (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km') + ' de ti (~' + mins + ' min)';
-}
+const e = this.trackEtaInfo(); if (e) t += ' · a ' + this.fmtKm(e.km) + ' de ti (~' + e.mins + ' min)';
 return t;
+},
+get trackClientSub() {
+const o = this.trackOrder; if (!o) return '';
+const d = this.trackDestLL(o);
+if (!d) return 'El cliente no compartió su GPS: guíate por la dirección escrita';
+const e = this.trackEtaInfo(); if (!e) return 'Esperando tu GPS...';
+return 'A ' + this.fmtKm(e.km) + ' · ~' + e.mins + ' min';
 },
 riderIcon(k) {
 const v = this.vehicleByKey(k);
-return L.divIcon({ className: '', html: '<div class="rider-pin"><span>' + v.icon + '</span></div>', iconSize: [48, 48], iconAnchor: [24, 24] });
+return L.divIcon({ className: '', html: '<div class="rider-pin" style="--c:' + v.color + '"><span>' + v.icon + '</span></div>', iconSize: [50, 50], iconAnchor: [25, 25] });
 },
+destIcon() { return L.divIcon({ className: '', html: '<div class="dest-pin"><span>🏠</span></div>', iconSize: [42, 42], iconAnchor: [21, 50] }); },
 openTrack(o) {
 if (!o) return;
 if (!window.L) { this.showNotification('El mapa no cargó. Revisa tu Internet'); return; }
 if (this.showTrack) this.closeTrack();
-this.trackOrder = o; this.trackFollow = true; this.trackMe = null; this.showTrack = true;
+this.trackMode = 'customer'; this.trackOrder = o; this.trackFollow = true; this.trackMe = null; this.trackRoute = null; this.showTrack = true;
 this.nowTs = Date.now();
 TRK.timer = setInterval(() => { this.nowTs = Date.now(); }, 1000);
 setTimeout(() => {
@@ -1509,40 +1780,97 @@ this.trackLocateMe();
 if (window.FB) TRK.unsub = window.FB.watchOrder(o.id, d => this.trackApply(d));
 }, 80);
 },
+openRiderMap(o) {
+if (!o) return;
+if (!window.L) { this.showNotification('El mapa no cargó. Revisa tu Internet'); return; }
+if (this.showTrack) this.closeTrack();
+this.trackMode = 'rider'; this.trackOrder = Object.assign({}, o); this.trackFollow = true; this.trackMe = null; this.trackRoute = null; this.showTrack = true;
+this.nowTs = Date.now();
+TRK.timer = setInterval(() => { this.nowTs = Date.now(); }, 1000);
+setTimeout(() => { if (!this.showTrack) return; this.trackBuildMap(); this.riderMapPush(); }, 80);
+},
+riderMapPush() {
+if (!this.showTrack || this.trackMode !== 'rider' || !this.trackOrder) return;
+const base = this.riderMine.find(x => x.id === this.trackOrder.id);
+if (!base) { this.closeTrack(); return; }
+const o = Object.assign({}, base, { vehicle: this.riderVehicle });
+const p = this.riderPos; if (p) { o.riderLat = p.lat; o.riderLng = p.lng; o.riderUpdatedAt = p.ts; }
+this.trackApply(o);
+},
 trackBuildMap() {
 const el = document.getElementById('trkMap'); if (!el) return;
 TRK.map = L.map(el, { zoomControl: false, attributionControl: true }).setView([14.0723, -87.1921], 13);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(TRK.map);
-L.control.zoom({ position: 'topright' }).addTo(TRK.map);
-TRK.trail = L.polyline([], { color: '#0099ff', weight: 6, opacity: .75, lineCap: 'round', lineJoin: 'round' }).addTo(TRK.map);
+const base = {
+'🌈 Colorido': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }),
+'🌙 Nocturno': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }),
+'🛰️ Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' })
+};
+base['🌈 Colorido'].addTo(TRK.map);
+L.control.layers(base, null, { position: 'topright', collapsed: true }).addTo(TRK.map);
+L.control.zoom({ position: 'bottomleft' }).addTo(TRK.map);
+TRK.routeCase = L.polyline([], { color: '#ffffff', weight: 12, opacity: .95, lineCap: 'round', lineJoin: 'round' }).addTo(TRK.map);
+TRK.routeLine = L.polyline([], { color: '#0a84ff', weight: 7, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(TRK.map);
+TRK.trail = L.polyline([], { color: '#f97316', weight: 4, opacity: .85, dashArray: '2 9', lineCap: 'round' }).addTo(TRK.map);
 TRK.map.on('dragstart', () => { TRK.follow = false; this.trackFollow = false; });
-TRK.follow = true; TRK.fitted = false;
+TRK.follow = true; TRK.fitted = false; TRK.routeAt = 0; TRK.routeFrom = null;
 setTimeout(() => { if (TRK.map) TRK.map.invalidateSize(); }, 150);
 },
 trackApply(o) {
 if (!o) return;
 const prevStatus = this.trackOrder ? this.trackOrder.status : null;
 this.trackOrder = o;
-if (o.status === 'delivered' && prevStatus && prevStatus !== 'delivered') { this.showNotification('🎉 ¡Tu pedido fue entregado!'); }
-if (!TRK.map || !Number.isFinite(o.riderLat) || !Number.isFinite(o.riderLng)) return;
-const ll = [o.riderLat, o.riderLng];
+if (this.trackMode === 'customer' && o.status === 'delivered' && prevStatus && prevStatus !== 'delivered') { this.showNotification('🎉 ¡Tu pedido fue entregado!'); }
+if (!TRK.map) return;
+this.trackSyncDest(o);
+if (!Number.isFinite(o.riderLat) || !Number.isFinite(o.riderLng)) { this.trackFitOnce(null); return; }
+const ll = [o.riderLat, o.riderLng], v = this.vehicleByKey(o.vehicle);
 if (!TRK.marker) {
 TRK.marker = L.marker(ll, { icon: this.riderIcon(o.vehicle), zIndexOffset: 1000, keyboard: false }).addTo(TRK.map);
-TRK.vehicle = o.vehicle; TRK.pts = [ll]; TRK.trail.setLatLngs(TRK.pts);
-this.trackFit(ll);
+TRK.vehicle = o.vehicle; TRK.pts = [ll]; TRK.trail.setLatLngs(TRK.pts); TRK.trail.setStyle({ color: v.color });
+if (!this.trackFitOnce(ll)) TRK.map.setView(ll, 16);
 } else {
-if (TRK.vehicle !== o.vehicle) { TRK.marker.setIcon(this.riderIcon(o.vehicle)); TRK.vehicle = o.vehicle; }
+if (TRK.vehicle !== o.vehicle) { TRK.marker.setIcon(this.riderIcon(o.vehicle)); TRK.vehicle = o.vehicle; TRK.trail.setStyle({ color: v.color }); }
 const last = TRK.pts[TRK.pts.length - 1];
 if (!last || last[0] !== ll[0] || last[1] !== ll[1]) {
 TRK.pts.push(ll); if (TRK.pts.length > 300) TRK.pts.shift(); TRK.trail.setLatLngs(TRK.pts);
 this.trackMove(ll);
 }
 }
+this.trackFetchRoute(o);
 },
-trackFit(ll) {
-if (!TRK.map) return;
-if (this.trackMe && !TRK.fitted) { TRK.fitted = true; TRK.map.fitBounds(L.latLngBounds([ll, [this.trackMe.lat, this.trackMe.lng]]), { padding: [70, 70], maxZoom: 17 }); }
-else TRK.map.setView(ll, 16);
+trackSyncDest(o) {
+const d = this.trackDestLL(o);
+if (!d || !TRK.map) return;
+if (!TRK.dest) { TRK.dest = L.marker(d, { icon: this.destIcon(), keyboard: false, zIndexOffset: 500 }).addTo(TRK.map).bindTooltip(this.trackMode === 'rider' ? 'Cliente' : 'Aquí te entregamos', { permanent: true, direction: 'top', offset: [0, -48] }); }
+else TRK.dest.setLatLng(d);
+},
+trackFitOnce(ll) {
+if (!TRK.map || TRK.fitted) return false;
+const d = TRK.dest ? TRK.dest.getLatLng() : null;
+if (ll && d) { TRK.fitted = true; TRK.map.fitBounds(L.latLngBounds([ll, [d.lat, d.lng]]), { padding: [80, 80], maxZoom: 17 }); return true; }
+if (!ll && d) { TRK.map.setView([d.lat, d.lng], 15); }
+return false;
+},
+async trackFetchRoute(o) {
+const d = this.trackDestLL(o);
+if (!d || !TRK.map || !TRK.routeLine || TRK.routeBusy) return;
+const from = [o.riderLat, o.riderLng], now = Date.now();
+if (TRK.routeFrom && now - TRK.routeAt < 12000 && this.distM(TRK.routeFrom[0], TRK.routeFrom[1], from[0], from[1]) < 60) return;
+TRK.routeBusy = true; TRK.routeAt = now; TRK.routeFrom = from;
+try {
+const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 7000);
+const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + from[1] + ',' + from[0] + ';' + d[1] + ',' + d[0] + '?overview=full&geometries=geojson', { signal: ctrl.signal });
+clearTimeout(tm);
+const j = await r.json();
+if (!(j.code === 'Ok' && j.routes && j.routes[0])) throw new Error('sin ruta');
+const rt = j.routes[0], pts = rt.geometry.coordinates.map(c => [c[1], c[0]]);
+if (TRK.routeLine) { TRK.routeLine.setLatLngs(pts); TRK.routeCase.setLatLngs(pts); }
+this.trackRoute = { km: rt.distance / 1000, min: Math.max(1, Math.ceil(rt.duration / 60)) };
+} catch (e) {
+if (TRK.routeLine) { TRK.routeLine.setLatLngs([from, d]); TRK.routeCase.setLatLngs([from, d]); }
+this.trackRoute = null;
+}
+TRK.routeBusy = false;
 },
 trackMove(to) {
 const m = TRK.marker; if (!m || !TRK.map) return;
@@ -1564,19 +1892,20 @@ if (TRK.marker && TRK.map) TRK.map.setView(TRK.marker.getLatLng(), Math.max(TRK.
 trackLocateMe() {
 if (!navigator.geolocation) return;
 navigator.geolocation.getCurrentPosition(p => {
-if (!TRK.map) return;
+if (!TRK.map || this.trackMode !== 'customer') return;
 this.trackMe = { lat: p.coords.latitude, lng: p.coords.longitude };
-TRK.me = L.marker([this.trackMe.lat, this.trackMe.lng], { icon: L.divIcon({ className: '', html: '<div class="me-pin">🏠</div>', iconSize: [34, 34], iconAnchor: [17, 17] }), keyboard: false }).addTo(TRK.map);
-if (TRK.marker) this.trackFit(TRK.marker.getLatLng()); else { TRK.map.setView([this.trackMe.lat, this.trackMe.lng], 15); }
-}, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+const o = this.trackOrder;
+if (o && o.id && window.FB && (o.status === 'confirmed' || o.status === 'on_the_way')) window.FB.updateOrder(o.id, { custLat: p.coords.latitude, custLng: p.coords.longitude, custAcc: p.coords.accuracy || null, custGpsAt: Date.now() }).catch(() => {});
+if (o) this.trackApply(Object.assign({}, o));
+}, e => { if (e && e.code === 1) this.showNotification('Activa tu GPS para que el repartidor te ubique mejor'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
 },
 closeTrack() {
 try { if (TRK.unsub) TRK.unsub(); } catch (e) {} TRK.unsub = null;
 if (TRK.timer) { clearInterval(TRK.timer); TRK.timer = null; }
 if (TRK.anim) { cancelAnimationFrame(TRK.anim); TRK.anim = null; }
 try { if (TRK.map) TRK.map.remove(); } catch (e) {}
-TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.me = null; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true;
-this.showTrack = false; this.trackOrder = null; this.trackMe = null; this.trackFollow = true;
+TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.dest = null; TRK.routeLine = null; TRK.routeCase = null; TRK.routeBusy = false; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true;
+this.showTrack = false; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer';
 },
 // =================== FIN REPARTIDOR ===================
 build: { price: 60, options: [] }, menuBuild: { price: 60, options: [] }, newOpt: { name: '', cat: 'Proteína' },
@@ -1687,6 +2016,7 @@ if (window.FB) this.unsubs.push(window.FB.watchOrders((list, added) => {
 this.orders = list;
 added.filter(o => o.status === 'pending').forEach(o => this.notifyOrder(o));
 }));
+if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
 if (this.role === 'admin' && window.FB) this.unsubs.push(window.FB.watchReferrals((l, ch) => {
 this.referrals = l;
 ch.forEach(r => {
@@ -1737,6 +2067,7 @@ openCheckout() {
 this.orderMsg = '';
 if (this.cartItems.length === 0) { this.orderMsg = 'Agrega al menos un plato o arma tu desayuno'; return; }
 this.payMethod = ''; this.paidWith = ''; this.proofData = ''; this.proofName = ''; this.checkoutMsg = ''; this.showCheckout = true;
+this.custGps = null; this.custGetGps();
 },
 get changeDue() { return (Number(this.paidWith) || 0) - this.cartTotal; },
 get checkoutValid() {
@@ -1774,6 +2105,7 @@ this.busy = true; this.checkoutMsg = '';
 const now = Date.now();
 const order = { customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
 if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.cartTotal; }
+if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
 await window.FB.addOrder(order);
@@ -2078,7 +2410,7 @@ todayDateFormatted() { return new Date().toLocaleDateString('es-HN', { weekday: 
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyD8-tWvD-AhoWDrCUcqsyphpaCVtE6QMkI",
   authDomain: "saborcontrol-30cbd.firebaseapp.com",
@@ -2106,12 +2438,21 @@ window.FB = {
   }, err); },
   updateOrder: (id, f) => updateDoc(doc(db, "orders", id), f),
   // --- Repartidor / rastreo ---
+  // --- Repartidores (administrados por el admin) ---
+  getRider: async id => { const s = await getDoc(doc(db, "riders", id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
+  getRiderAuth: async id => { const s = await getDoc(doc(db, "riderAuth", id)); return s.exists() ? s.data() : null; },
+  addRider: async (r, auth) => { const ref = doc(db, "riders", r.id); const s = await getDoc(ref); if (s.exists()) throw new Error("existe"); await setDoc(doc(db, "riderAuth", r.id), auth); await setDoc(ref, r); },
+  updateRider: (id, f) => updateDoc(doc(db, "riders", id), f),
+  updateRiderAuth: (id, f) => updateDoc(doc(db, "riderAuth", id), f),
+  deleteRider: async id => { await deleteDoc(doc(db, "riders", id)); await deleteDoc(doc(db, "riderAuth", id)); },
+  watchRiders: cb => onSnapshot(collection(db, "riders"), s => cb(toList(s)), err),
+  watchRider: (id, cb) => onSnapshot(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
   watchOrder: (id, cb) => onSnapshot(doc(db, "orders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
   acceptOrder: (id, f) => runTransaction(db, async tx => {
     const ref = doc(db, "orders", id), s = await tx.get(ref);
     if (!s.exists()) throw new Error("no-existe");
     const d = s.data();
-    if (d.status !== "confirmed" || d.riderId) throw new Error("tomado");
+    if (d.status !== "confirmed" || (d.riderId && d.riderId !== f.riderId)) throw new Error("tomado");
     tx.update(ref, f);
   }),
   addProof: async (data, name) => (await addDoc(collection(db, "proofs"), { data, name, createdAt: Date.now() })).id,
