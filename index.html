@@ -183,7 +183,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <button type="button" @click="custGetGps()" class="w-full bg-sky-600 text-white font-bold py-2 rounded-lg active:scale-95 transition" x-text="custGps ? '🔄 Actualizar mi ubicación' : '📍 Compartir mi ubicación GPS'"></button>
 <p x-show="custGpsMsg" class="text-rose-600" x-text="custGpsMsg"></p>
 </div>
-<div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3"><span class="text-sm text-brand-800">Total a pagar</span><strong class="text-brand-700" x-text="formatMoney(cartTotal)"></strong></div>
+<div class="bg-brand-50 border border-brand-100 rounded-xl p-3 space-y-1"><div class="flex justify-between text-xs text-slate-600"><span>Productos</span><span x-text="formatMoney(cartTotal)"></span></div><div class="flex justify-between text-xs text-slate-600"><span>🛵 Envío a domicilio</span><span x-text="formatMoney(shipFee)"></span></div><div class="flex justify-between items-center border-t border-brand-100 pt-1"><span class="text-sm text-brand-800">Total a pagar</span><strong class="text-brand-700" x-text="formatMoney(grandTotal)"></strong></div></div>
 <div class="grid grid-cols-2 gap-2">
 <button type="button" @click="payMethod = 'cash'" :class="payMethod === 'cash' ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-700'" class="border-2 rounded-xl p-3 text-center font-bold text-xs"><span class="block text-3xl">💵</span>Efectivo</button>
 <button type="button" @click="payMethod = 'transfer'" :class="payMethod === 'transfer' ? 'border-sky-500 bg-sky-50 text-sky-800' : 'border-slate-200 bg-slate-50 text-slate-700'" class="border-2 rounded-xl p-3 text-center font-bold text-xs"><span class="block text-3xl">🏦</span>Transferencia bancaria</button>
@@ -192,7 +192,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <label class="block text-xs font-bold text-slate-700">¿Con cuánto vas a pagar? / ¿Ocupas cambio?</label>
 <input type="number" inputmode="decimal" min="0" x-model="paidWith" placeholder="Ej: 100" class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
 <div class="flex flex-wrap gap-1.5"><template x-for="m in [50, 100, 200, 500]" :key="m"><button type="button" @click="paidWith = m" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700" x-text="'Lps. ' + m"></button></template></div>
-<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm font-bold" :class="String(paidWith) !== '' && changeDue < 0 ? 'text-rose-600' : 'text-emerald-800'" x-text="String(paidWith) === '' ? 'Escribe el monto con el que vas a pagar' : (changeDue >= 0 ? 'Tu cambio será de: ' + formatMoney(changeDue) : 'El monto no cubre el total (' + formatMoney(cartTotal) + ')')"></div>
+<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm font-bold" :class="String(paidWith) !== '' && changeDue < 0 ? 'text-rose-600' : 'text-emerald-800'" x-text="String(paidWith) === '' ? 'Escribe el monto con el que vas a pagar' : (changeDue >= 0 ? 'Tu cambio será de: ' + formatMoney(changeDue) : 'El monto no cubre el total (' + formatMoney(grandTotal) + ')')"></div>
 </div></template>
 <template x-if="payMethod === 'transfer'"><div class="space-y-3">
 <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
@@ -628,9 +628,11 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 </div>
 
-<div class="flex space-x-1 bg-slate-200/60 p-1 rounded-xl text-xs font-medium">
-<button @click="riderTab = 'avail'" :class="riderTab === 'avail' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="flex-1 py-2 rounded-lg text-center transition" x-text="'Por entregar (' + riderQueue.length + ')'"></button>
-<button @click="riderTab = 'mine'" :class="riderTab === 'mine' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="flex-1 py-2 rounded-lg text-center transition" x-text="'En camino (' + riderMine.length + ')'"></button>
+<div class="grid grid-cols-4 gap-1 bg-slate-200/60 p-1 rounded-xl text-[11px] font-medium">
+<button @click="riderTab = 'avail'" :class="riderTab === 'avail' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="py-2 rounded-lg text-center transition" x-text="'📦 Pedidos (' + riderQueue.length + ')'"></button>
+<button @click="riderTab = 'mine'" :class="riderTab === 'mine' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="py-2 rounded-lg text-center transition" x-text="'🛵 En camino (' + riderMine.length + ')'"></button>
+<button @click="riderTab = 'earn'" :class="riderTab === 'earn' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="py-2 rounded-lg text-center transition">💰 Ganancias</button>
+<button @click="riderTab = 'set'; showRiderSec = true; riderEditLoad()" :class="riderTab === 'set' ? 'bg-white text-emerald-700 shadow-sm font-bold' : 'text-slate-600'" class="py-2 rounded-lg text-center transition">⚙️ Ajustes</button>
 </div>
 
 <!-- POR ENTREGAR: asignados a mí + sin asignar -->
@@ -673,8 +675,27 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <p x-show="riderMine.length > 0" class="text-[11px] text-slate-400 text-center">Usa el mapa de la app para no salir de ella: si abres Maps o Waze, el GPS compartido puede pausarse.</p>
 </div>
 
+<!-- GANANCIAS -->
+<div x-show="riderTab === 'earn'" class="space-y-3">
+<div class="rounded-2xl bg-emerald-500 text-white p-4 shadow"><p class="text-xs font-bold opacity-90">Ganancia de hoy</p><p class="text-3xl font-black" x-text="formatMoney(riderStats.today)"></p><p class="text-[11px] opacity-90" x-text="riderStats.todayCount + ' entrega(s) · se descuenta del efectivo que cobras'"></p></div>
+<div class="rounded-2xl bg-rose-500 text-white p-4 shadow"><p class="text-xs font-bold opacity-90">Pendiente de pago (transferencias · se paga cada semana)</p><p class="text-3xl font-black" x-text="formatMoney(riderStats.sellerOwes)"></p><p class="text-[11px] opacity-90" x-text="'Generado esta semana: ' + formatMoney(riderStats.weekPending)"></p></div>
+<div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 space-y-2"><p class="text-xs font-bold text-amber-900">💵 Efectivo que debes entregar a la vendedora</p><p class="text-2xl font-black text-amber-900" x-text="formatMoney(riderStats.owesSeller)"></p>
+<input type="number" inputmode="decimal" x-model="riderRemit.amount" placeholder="Cantidad en números (L.)" class="w-full text-base p-2 border border-slate-300 rounded-lg"><label class="block text-[11px] font-bold text-slate-600">📎 Recibo de pago (foto)<input type="file" accept="image/*" @change="pickReceipt($event, riderRemit)" class="block w-full text-xs mt-1"></label><img x-show="riderRemit.receipt" :src="riderRemit.receipt" class="h-24 rounded-lg border border-slate-200 object-cover" alt="Recibo">
+<button @click="riderRemitSend()" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-lg text-sm">Registrar entrega de efectivo</button><p x-show="riderRemit.msg" class="text-xs text-rose-600 text-center" x-text="riderRemit.msg"></p></div>
+<template x-if="(cfg.sellerAccounts || []).length"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1"><p class="text-xs font-bold text-slate-700">Cuentas de la vendedora</p><template x-for="(a, i) in cfg.sellerAccounts" :key="i"><p class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p></template></div></template>
+<div class="space-y-1"><p class="text-xs font-bold text-slate-700">Mis pagos</p><template x-for="p in payments.slice().sort((a, b) => b.at - a.at).slice(0, 10)" :key="p.id"><div class="flex justify-between bg-white border border-slate-200 rounded-xl p-2 text-[11px]"><span x-text="(p.type === 'seller_to_rider' ? 'Recibí pago · ' : 'Entregué efectivo · ') + new Date(p.at).toLocaleDateString('es-HN')"></span><b x-text="formatMoney(p.amount)"></b></div></template></div>
+</div>
+<!-- AJUSTES DEL REPARTIDOR -->
+<div x-show="riderTab === 'set'" class="space-y-3">
+<div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">Mi perfil</p>
+<div class="flex items-center gap-3"><img x-show="riderEdit.photo" :src="riderEdit.photo" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-400" alt="Mi foto"><div x-show="!riderEdit.photo" class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-2xl">🛵</div><label class="text-[11px] font-bold text-emerald-700">📷 Cambiar foto<input type="file" accept="image/*" @change="riderPhotoPick($event)" class="block text-xs mt-1 w-40"></label></div>
+<input type="text" x-model="riderEdit.name" placeholder="Nombre" class="w-full text-base p-2 border border-slate-300 rounded-lg"><input type="tel" x-model="riderEdit.phone" placeholder="Celular" class="w-full text-base p-2 border border-slate-300 rounded-lg">
+<button @click="riderSaveProfile()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">Guardar perfil</button><p class="text-[10px] text-slate-400">Tu foto, nombre y celular los ve el cliente que atiendes y la vendedora.</p></div>
+<div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">Mis cuentas bancarias (máx. 5)</p><p class="text-[10px] text-slate-400">Solo las ven la vendedora y el administrador.</p>
+<template x-for="(a, i) in ((riderDoc && riderDoc.accounts) || [])" :key="i"><div class="flex justify-between items-center text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><span class="min-w-0"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></span><button @click="riderRemoveAcct(i)" class="text-rose-600 font-bold px-1">✕</button></div></template><div class="space-y-1"><input type="text" x-model="riderAcct.bank" placeholder="Banco" class="w-full text-base p-2 border border-slate-300 rounded-lg"><input type="text" x-model="riderAcct.holder" placeholder="Nombre del titular" class="w-full text-base p-2 border border-slate-300 rounded-lg"><input type="text" x-model="riderAcct.number" placeholder="Número de cuenta" class="w-full text-base p-2 border border-slate-300 rounded-lg"><button @click="riderAddAcct()" class="w-full bg-slate-800 text-white font-bold py-2 rounded-lg text-xs">➕ Agregar cuenta (máx. 5)</button></div><p x-show="riderAcct.msg" class="text-xs text-rose-600" x-text="riderAcct.msg"></p></div>
+</div>
 <!-- MI ACCESO Y SEGURIDAD -->
-<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+<div x-show="riderTab === 'set'" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
 <button @click="showRiderSec = !showRiderSec" class="w-full flex justify-between items-center text-xs font-bold text-slate-700"><span>🔐 Mi acceso y seguridad</span><span x-text="showRiderSec ? '▲' : '▼'"></span></button>
 <div x-show="showRiderSec" class="space-y-3 pt-2 border-t border-slate-100">
 <div x-show="webauthnOk" class="space-y-1">
@@ -713,7 +734,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <!-- tarjeta inferior: cliente -->
 <div x-show="trackMode !== 'rider'" class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
 <div class="flex items-center gap-3">
-<div class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="vehIcon(trackOrder)"></div>
+<img x-show="trackOrder && trackOrder.riderPhoto" :src="trackOrder ? trackOrder.riderPhoto : ''" class="w-12 h-12 rounded-full object-cover border-2 border-sky-400 shrink-0" alt="Repartidor"><div x-show="!(trackOrder && trackOrder.riderPhoto)" class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="vehIcon(trackOrder)"></div>
 <div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800" x-text="trackRiderLine"></p><p class="text-xs text-slate-500" x-text="trackSubLine"></p></div>
 <a x-show="trackOrder && trackOrder.riderPhone" :href="'tel:' + (trackOrder ? trackOrder.riderPhone : '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
 </div>
@@ -979,6 +1000,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 
 <!-- PEDIDOS EN LINEA -->
 <div x-show="activeTab === 'orders'" x-cloak class="space-y-4">
+<div class="grid grid-cols-2 gap-2"><button @click="openWallet()" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs shadow active:scale-95 transition">💼 Cartera y pagos</button><button @click="activeTab = 'done'" class="bg-brand-600 text-white font-bold py-2.5 rounded-xl text-xs shadow active:scale-95 transition">📜 Pedidos realizados</button></div>
 <div><h2 class="font-bold text-slate-800 text-base">Pedidos en línea</h2><p class="text-xs text-slate-500">Pedidos nuevos de clientes por confirmar</p></div>
 <template x-if="pendingOrders.length === 0"><p class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">No hay pedidos pendientes.</p></template>
 <template x-for="o in pendingOrders" :key="o.id">
@@ -1005,6 +1027,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <template x-if="o.status === 'confirmed' || o.status === 'on_the_way'"><div class="space-y-2">
 <template x-if="o.status === 'confirmed'"><div class="bg-sky-50 border border-sky-200 rounded-xl p-2 space-y-1.5">
 <p class="text-[11px] font-bold text-sky-800" x-text="o.riderId ? '🛵 Despachado con ' + o.riderName : '🛵 Despachar con un repartidor'"></p>
+<div class="flex items-center gap-2 text-[11px] text-slate-600"><span>Pago al repartidor: L.</span><input type="number" min="0" :value="riderPayOf(o)" @change="setRiderPay(o, $event.target.value)" class="w-20 text-base p-1 border border-slate-300 rounded-lg bg-white"><span x-text="'(envío cliente: ' + formatMoney(o.shipFee || 0) + ')'"></span></div>
 <template x-if="!o.riderId"><div class="flex gap-2">
 <select x-model="assignSel[o.id]" class="flex-1 min-w-0 text-base p-1.5 border border-slate-300 rounded-lg bg-white"><option value="">Elige repartidor...</option><template x-for="r in activeRiders" :key="r.id"><option :value="r.id" x-text="r.name + ' (' + riderBusyCount(r.id) + ' en curso)'"></option></template></select>
 <button @click="assignRider(o)" class="bg-sky-600 text-white font-bold px-3 rounded-lg text-xs active:scale-95 transition">Asignar</button>
@@ -1025,6 +1048,35 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 </div>
 
+<!-- CARTERA Y PEDIDOS REALIZADOS (vendedora/admin) -->
+<div x-show="activeTab === 'wallet'" x-cloak class="space-y-4">
+<h2 class="font-bold text-slate-800 text-base">💼 Cartera y pagos</h2>
+<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">Costos de envío</p>
+<label class="block text-[11px] text-slate-600">Lo que paga el cliente por el envío (L.)<input type="number" min="0" x-model="cfgForm.shipFee" class="w-full text-base p-2 border border-slate-300 rounded-lg mt-1"></label>
+<label class="block text-[11px] text-slate-600">Pago al repartidor por entrega (L.) · puedes cambiarlo en cada pedido<input type="number" min="0" x-model="cfgForm.riderPay" class="w-full text-base p-2 border border-slate-300 rounded-lg mt-1"></label>
+<button @click="saveCfg()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">Guardar costos</button></div>
+<template x-for="r in riders" :key="r.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
+<p class="font-bold text-sm text-slate-800" x-text="'🛵 ' + r.name + ' · #' + r.id"></p>
+<div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold"><div class="rounded-lg bg-emerald-100 text-emerald-800 p-2"><p>Ganó hoy</p><p class="text-sm" x-text="formatMoney(riderBal(r.id).today)"></p></div><div class="rounded-lg bg-rose-100 text-rose-700 p-2"><p>Le debes</p><p class="text-sm" x-text="formatMoney(riderBal(r.id).sellerOwes)"></p></div><div class="rounded-lg bg-amber-100 text-amber-800 p-2"><p>Te debe (efectivo)</p><p class="text-sm" x-text="formatMoney(riderBal(r.id).owesSeller)"></p></div></div>
+<template x-if="(r.accounts || []).length"><div class="space-y-1"><p class="text-[11px] font-bold text-slate-600">Cuentas del repartidor</p><template x-for="(a, i) in r.accounts" :key="i"><p class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p></template></div></template>
+</div></template>
+<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">Registrar un pago</p>
+<select x-model="payForm.riderId" class="w-full text-base p-2 border border-slate-300 rounded-lg bg-white"><option value="">Elige repartidor...</option><template x-for="r in riders" :key="r.id"><option :value="r.id" x-text="r.name"></option></template></select>
+<select x-model="payForm.type" class="w-full text-base p-2 border border-slate-300 rounded-lg bg-white"><option value="seller_to_rider">Le pago al repartidor</option><option value="rider_to_seller">Recibo efectivo del repartidor</option></select>
+<input type="number" inputmode="decimal" x-model="payForm.amount" placeholder="Cantidad en números (L.)" class="w-full text-base p-2 border border-slate-300 rounded-lg"><label class="block text-[11px] font-bold text-slate-600">📎 Recibo de pago (foto)<input type="file" accept="image/*" @change="pickReceipt($event, payForm)" class="block w-full text-xs mt-1"></label><img x-show="payForm.receipt" :src="payForm.receipt" class="h-24 rounded-lg border border-slate-200 object-cover" alt="Recibo">
+<button @click="sellerPay()" class="w-full bg-brand-600 text-white font-bold py-2.5 rounded-lg text-sm">Registrar pago</button><p x-show="payForm.msg" class="text-xs text-rose-600 text-center" x-text="payForm.msg"></p></div>
+<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">Mis cuentas para que el repartidor me pague</p>
+<template x-for="(a, i) in (cfg.sellerAccounts || [])" :key="i"><div class="flex justify-between items-center text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><span class="min-w-0"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></span><button @click="removeSellerAcct(i)" class="text-rose-600 font-bold px-1">✕</button></div></template><div class="space-y-1"><input type="text" x-model="acctForm.bank" placeholder="Banco" class="w-full text-base p-2 border border-slate-300 rounded-lg"><input type="text" x-model="acctForm.holder" placeholder="Nombre del titular" class="w-full text-base p-2 border border-slate-300 rounded-lg"><input type="text" x-model="acctForm.number" placeholder="Número de cuenta" class="w-full text-base p-2 border border-slate-300 rounded-lg"><button @click="addSellerAcct()" class="w-full bg-slate-800 text-white font-bold py-2 rounded-lg text-xs">➕ Agregar cuenta (máx. 5)</button></div><p x-show="acctMsg" class="text-xs text-rose-600" x-text="acctMsg"></p></div>
+<div class="space-y-2"><p class="text-xs font-bold text-slate-700">Últimos pagos</p>
+<template x-for="p in payments.slice().sort((a, b) => b.at - a.at).slice(0, 15)" :key="p.id"><div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2 text-[11px]"><img x-show="p.receipt" :src="p.receipt" @click="payView = p.receipt" class="h-10 w-10 rounded object-cover" alt="Recibo"><div class="flex-1 min-w-0"><p class="font-bold" x-text="(p.type === 'seller_to_rider' ? 'Pago a ' : 'Efectivo de ') + p.riderName"></p><p class="text-slate-400" x-text="new Date(p.at).toLocaleString('es-HN')"></p></div><b x-text="formatMoney(p.amount)"></b></div></template></div>
+</div>
+<div x-show="activeTab === 'done'" x-cloak class="space-y-3">
+<h2 class="font-bold text-slate-800 text-base">📜 Pedidos realizados</h2>
+<div class="bg-brand-50 border border-brand-100 rounded-2xl p-3 text-xs space-y-1"><p class="font-bold text-brand-800" x-text="'Ciclo de 60 días · día ' + cycleDay + ' de 60'"></p><p class="text-slate-600" x-text="doneOrders.length + ' pedido(s) · Productos ' + formatMoney(doneOrders.reduce((a, o) => a + o.total, 0)) + ' · Envíos ' + formatMoney(doneOrders.reduce((a, o) => a + (o.shipFee || 0), 0))"></p><p class="text-[11px] text-slate-400">Al cumplirse los 60 días el conteo vuelve a cero (los registros no se borran).</p></div>
+<template x-if="doneOrders.length === 0"><p class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay pedidos entregados en este ciclo.</p></template>
+<template x-for="o in doneOrders" :key="o.id"><div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-0.5 shadow-sm"><div class="flex justify-between"><b x-text="o.customerName"></b><b class="text-emerald-700" x-text="formatMoney(gt(o))"></b></div><p class="text-slate-600" x-text="itemsText(o)"></p><p class="text-slate-400" x-text="new Date(o.deliveredAt || o.createdAt).toLocaleString('es-HN') + (o.riderName ? ' · 🛵 ' + o.riderName : '') + ' · ' + (o.payMethod === 'cash' ? 'Efectivo' : 'Transferencia')"></p></div></template>
+</div>
+<div x-show="payView" x-cloak @click="payView = null" class="fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-4"><img :src="payView" class="max-h-full max-w-full rounded-xl" alt="Recibo"></div>
 <!-- REPARTIDORES (ADMIN) -->
 <div x-show="activeTab === 'riders' && role === 'admin'" x-cloak class="space-y-4">
 <div><h2 class="font-bold text-slate-800 text-base">🛵 Repartidores</h2><p class="text-xs text-slate-500">Crea el usuario y una clave temporal. El repartidor la cambia al entrar y luego puede usar huella, patrón o un código.</p></div>
@@ -1545,6 +1597,78 @@ async markDelivered(o) {
 try { await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt: Date.now() }); this.showNotification('Pedido entregado'); } catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
 },
 // ===================== REPARTIDOR =====================
+// ===== Dinero: envío, ganancias, cartera =====
+cfg: { shipFee: 0, riderPay: 0, cycleStart: 0, sellerAccounts: [] }, cfgForm: { shipFee: 0, riderPay: 0 }, payments: [], payView: null,
+payForm: { riderId: '', type: 'seller_to_rider', amount: '', receipt: '', msg: '' }, riderRemit: { amount: '', receipt: '', msg: '' },
+acctForm: { bank: '', holder: '', number: '' }, acctMsg: '', riderAcct: { bank: '', holder: '', number: '', msg: '' },
+riderDoc: null, riderEdit: { name: '', phone: '', photo: '' },
+startConfig() {
+if (!window.FB) return;
+this.unsubs.push(window.FB.watchConfig(c => {
+this.cfg = Object.assign({ shipFee: 0, riderPay: 0, cycleStart: 0, sellerAccounts: [] }, c || {});
+if ((this.role === 'seller' || this.role === 'admin') && (!this.cfg.cycleStart || Date.now() - this.cfg.cycleStart >= 60 * 86400000)) window.FB.setConfig({ cycleStart: Date.now() }).catch(() => {});
+}));
+},
+get shipFee() { return Number(this.cfg.shipFee) || 0; },
+get grandTotal() { return this.cartTotal + this.shipFee; },
+gt(o) { return o.grandTotal != null ? o.grandTotal : (o.total || 0); },
+riderPayOf(o) { return o.riderPay != null ? Number(o.riderPay) : (Number(this.cfg.riderPay) || 0); },
+riderBal(id) {
+const del = this.orders.filter(o => o.status === 'delivered' && o.riderId === id), pays = this.payments.filter(p => p.riderId === id);
+const sum = (l, f) => l.reduce((a, x) => a + f(x), 0), td = new Date().toDateString();
+const d0 = new Date(); d0.setHours(0, 0, 0, 0); const mon = d0.getTime() - ((d0.getDay() + 6) % 7) * 86400000;
+const when = o => o.deliveredAt || o.createdAt, tr = del.filter(o => o.payMethod !== 'cash'), cash = del.filter(o => o.payMethod === 'cash');
+const today = del.filter(o => new Date(when(o)).toDateString() === td);
+return {
+today: sum(today, o => this.riderPayOf(o)), todayCount: today.length,
+sellerOwes: Math.max(0, sum(tr, o => this.riderPayOf(o)) - sum(pays.filter(p => p.type === 'seller_to_rider'), p => p.amount)),
+owesSeller: Math.max(0, sum(cash, o => this.gt(o) - this.riderPayOf(o)) - sum(pays.filter(p => p.type === 'rider_to_seller'), p => p.amount)),
+weekPending: sum(tr.filter(o => when(o) >= mon), o => this.riderPayOf(o))
+};
+},
+get riderStats() { return this.riderBal(this.riderId); },
+get cycleDay() { return this.cfg.cycleStart ? Math.min(60, Math.floor((Date.now() - this.cfg.cycleStart) / 86400000) + 1) : 1; },
+get doneOrders() { return this.orders.filter(o => o.status === 'delivered' && (o.deliveredAt || o.createdAt) >= (this.cfg.cycleStart || 0)).sort((a, b) => (b.deliveredAt || b.createdAt) - (a.deliveredAt || a.createdAt)); },
+openWallet() { this.cfgForm = { shipFee: this.cfg.shipFee || 0, riderPay: this.cfg.riderPay || 0 }; this.activeTab = 'wallet'; },
+async saveCfg() { try { await window.FB.setConfig({ shipFee: Math.max(0, Number(this.cfgForm.shipFee) || 0), riderPay: Math.max(0, Number(this.cfgForm.riderPay) || 0) }); this.showNotification('Costos guardados'); } catch (e) { this.showNotification('No se pudo guardar. Revisa Internet'); } },
+async setRiderPay(o, v) { try { await window.FB.updateOrder(o.id, { riderPay: Math.max(0, Number(v) || 0) }); this.showNotification('Pago del repartidor actualizado'); } catch (e) { this.showNotification('No se pudo cambiar'); } },
+imgData(file, max, q) {
+return new Promise(res => { const r = new FileReader(); r.onerror = () => res(''); r.onload = () => { const im = new Image(); im.onerror = () => res(''); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.src = r.result; }; r.readAsDataURL(file); });
+},
+async pickReceipt(ev, target) { const f = ev.target.files && ev.target.files[0]; if (f) target.receipt = await this.imgData(f, 900, .6); },
+async savePayment(rid, rname, type, form) {
+const amount = Number(form.amount);
+if (!(amount > 0)) { form.msg = 'Escribe la cantidad en números'; return false; }
+if (!form.receipt) { form.msg = 'Adjunta la foto del recibo de pago'; return false; }
+try { await window.FB.addPayment({ riderId: rid, riderName: rname, type: type, amount: amount, receipt: form.receipt, at: Date.now(), by: this.role === 'rider' ? this.riderName : (this.sellerName || 'Vendedora') }); form.amount = ''; form.receipt = ''; form.msg = ''; this.showNotification('Pago registrado ✅'); return true; }
+catch (e) { form.msg = 'No se pudo guardar. Revisa Internet'; return false; }
+},
+async sellerPay() { const r = this.riders.find(x => x.id === this.payForm.riderId); if (!r) { this.payForm.msg = 'Elige un repartidor'; return; } await this.savePayment(r.id, r.name, this.payForm.type, this.payForm); },
+async riderRemitSend() { await this.savePayment(this.riderId, this.riderName, 'rider_to_seller', this.riderRemit); },
+async addSellerAcct() {
+const a = this.acctForm, l = (this.cfg.sellerAccounts || []).slice();
+if (!a.bank.trim() || !a.holder.trim() || !a.number.trim()) { this.acctMsg = 'Completa banco, titular y número'; return; }
+if (l.length >= 5) { this.acctMsg = 'Máximo 5 cuentas'; return; }
+l.push({ bank: a.bank.trim(), holder: a.holder.trim(), number: a.number.trim() });
+try { await window.FB.setConfig({ sellerAccounts: l }); this.acctForm = { bank: '', holder: '', number: '' }; this.acctMsg = ''; } catch (e) { this.acctMsg = 'No se pudo guardar'; }
+},
+async removeSellerAcct(i) { const l = (this.cfg.sellerAccounts || []).slice(); l.splice(i, 1); try { await window.FB.setConfig({ sellerAccounts: l }); } catch (e) {} },
+async riderAddAcct() {
+const a = this.riderAcct, l = ((this.riderDoc && this.riderDoc.accounts) || []).slice();
+if (!a.bank.trim() || !a.holder.trim() || !a.number.trim()) { a.msg = 'Completa banco, titular y número'; return; }
+if (l.length >= 5) { a.msg = 'Máximo 5 cuentas'; return; }
+l.push({ bank: a.bank.trim(), holder: a.holder.trim(), number: a.number.trim() });
+try { await window.FB.updateRider(this.riderId, { accounts: l }); this.riderAcct = { bank: '', holder: '', number: '', msg: '' }; } catch (e) { a.msg = 'No se pudo guardar'; }
+},
+async riderRemoveAcct(i) { const l = ((this.riderDoc && this.riderDoc.accounts) || []).slice(); l.splice(i, 1); try { await window.FB.updateRider(this.riderId, { accounts: l }); } catch (e) {} },
+riderEditLoad() { const d = this.riderDoc || {}; this.riderEdit = { name: d.name || this.riderName, phone: d.phone || this.riderPhone, photo: d.photo || '' }; },
+async riderPhotoPick(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.riderEdit.photo = await this.imgData(f, 160, .7); },
+async riderSaveProfile() {
+const e = this.riderEdit; if (!e.name.trim()) { this.showNotification('Escribe tu nombre'); return; }
+try { await window.FB.updateRider(this.riderId, { name: e.name.trim(), phone: e.phone.trim(), photo: e.photo || '' }); this.riderName = e.name.trim(); this.riderPhone = e.phone.trim(); this.showNotification('Perfil guardado ✅'); }
+catch (er) { this.showNotification('No se pudo guardar. Revisa Internet'); }
+},
+// ===== fin dinero =====
 VEHICLE_LIST: VEHICLE_LIST,
 intro: true, qrOpen: false,
 riders: [], riderForm: { name: '', phone: '', id: '', pass: '' }, riderCreated: null, riderMsg: '', assignSel: {},
@@ -1686,8 +1810,10 @@ if (!VEHICLE_LIST.some(v => v.key === this.riderVehicle)) this.riderVehicle = 'm
 try { this.audioCtx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)(); this.audioCtx.resume(); } catch (e) {}
 RIDER.seen = null;
 if (window.FB) this.unsubs.push(window.FB.watchRider(this.riderId, p => {
+this.riderDoc = p || null;
 if (!p || p.active === false) { this.showNotification('El administrador desactivó tu usuario'); this.logout(); }
 }));
+this.startConfig(); if (window.FB) this.unsubs.push(window.FB.watchPayments(this.riderId, l => { this.payments = l; }));
 if (window.FB) this.unsubs.push(window.FB.watchOrders(list => {
 this.orders = list;
 const ids = new Set(this.riderQueue.map(o => o.id + ':' + (o.riderId || '')));
@@ -1709,8 +1835,8 @@ get riderQueue() { return this.riderAssigned.concat(this.riderAvailable); },
 get riderMine() { return this.orders.filter(o => o.status === 'on_the_way' && o.riderId && o.riderId === this.riderId).sort((a, b) => (a.acceptedAt || 0) - (b.acceptedAt || 0)); },
 get riderDoneToday() { const t = new Date().toDateString(); return this.orders.filter(o => o.status === 'delivered' && o.riderId && o.riderId === this.riderId && new Date(o.deliveredAt || o.createdAt).toDateString() === t).length; },
 riderPayText(o) {
-if (o.payMethod === 'cash') return '💵 Cobrar en efectivo: ' + this.formatMoney(o.total) + ' · Paga con ' + this.formatMoney(o.paidWith) + ' · Cambio: ' + this.formatMoney(o.change);
-if (o.payMethod === 'transfer') return '🏦 Pagado por transferencia (no cobrar)';
+if (o.payMethod === 'cash') return '💵 Cobrar al cliente: ' + this.formatMoney(this.gt(o)) + ' (productos ' + this.formatMoney(o.total) + ' + envío ' + this.formatMoney(o.shipFee || 0) + ') · Paga con ' + this.formatMoney(o.paidWith) + ' · Cambio: ' + this.formatMoney(o.change) + ' · Tu pago: ' + this.formatMoney(this.riderPayOf(o)) + ' (te lo quedas del cobro)';
+if (o.payMethod === 'transfer') return '🏦 Ya pagado por transferencia, no cobres. Tu pago: ' + this.formatMoney(this.riderPayOf(o)) + ' (pendiente, se paga cada semana)';
 return 'Método de pago no indicado';
 },
 navUrl(o) { return o && o.custLat ? 'https://www.google.com/maps/dir/?api=1&destination=' + o.custLat + ',' + o.custLng : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent((o && o.address) || ''); },
@@ -1737,7 +1863,7 @@ if (e && e.code === 0) { this.showNotification('Este dispositivo no tiene GPS di
 if (e && e.code === 1) { this.showNotification('Activa el permiso de ubicación (GPS) para aceptar entregas'); return; }
 }
 const now = Date.now();
-const f = { status: 'on_the_way', riderId: this.riderId, riderName: this.riderName, riderPhone: this.riderPhone, vehicle: this.riderVehicle, acceptedAt: now };
+const f = { status: 'on_the_way', riderId: this.riderId, riderName: this.riderName, riderPhone: this.riderPhone, vehicle: this.riderVehicle, acceptedAt: now, riderPay: this.riderPayOf(o), riderPhoto: (this.riderDoc && this.riderDoc.photo) || '' };
 if (pos) { f.riderLat = pos.coords.latitude; f.riderLng = pos.coords.longitude; f.riderAcc = pos.coords.accuracy || null; f.riderHeading = Number.isFinite(pos.coords.heading) ? pos.coords.heading : null; f.riderUpdatedAt = now; this.riderPos = { lat: f.riderLat, lng: f.riderLng, acc: f.riderAcc, ts: now }; }
 try { await window.FB.acceptOrder(o.id, f); }
 catch (e) {
@@ -2094,6 +2220,7 @@ this.startCustomer();
 startCustomer() {
 this.role = 'customer'; this.authError = '';
 if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; }));
+this.startConfig();
 try { this.offersSeen = JSON.parse(localStorage.getItem('sabor_offers_seen_' + this.cust.phone) || '[]'); } catch (e) { this.offersSeen = []; }
 if (window.FB) this.unsubs.push(window.FB.watchOffers(this.cust.phone, (l, added) => {
 this.offers = l;
@@ -2117,6 +2244,7 @@ this.orders = list;
 added.filter(o => o.status === 'pending').forEach(o => this.notifyOrder(o));
 }));
 if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
+this.startConfig(); if (window.FB) this.unsubs.push(window.FB.watchPayments(null, l => { this.payments = l; }));
 if (this.role === 'admin' && window.FB) this.unsubs.push(window.FB.watchReferrals((l, ch) => {
 this.referrals = l;
 ch.forEach(r => {
@@ -2169,9 +2297,9 @@ if (this.cartItems.length === 0) { this.orderMsg = 'Agrega al menos un plato o a
 this.payMethod = ''; this.paidWith = ''; this.proofData = ''; this.proofName = ''; this.checkoutMsg = ''; this.showCheckout = true;
 this.custGps = null; this.custGetGps();
 },
-get changeDue() { return (Number(this.paidWith) || 0) - this.cartTotal; },
+get changeDue() { return (Number(this.paidWith) || 0) - this.grandTotal; },
 get checkoutValid() {
-if (this.payMethod === 'cash') return String(this.paidWith) !== '' && Number(this.paidWith) >= this.cartTotal && this.cartTotal > 0;
+if (this.payMethod === 'cash') return String(this.paidWith) !== '' && Number(this.paidWith) >= this.grandTotal && this.cartTotal > 0;
 if (this.payMethod === 'transfer') return !!this.proofData;
 return false;
 },
@@ -2204,7 +2332,8 @@ if (!this.checkoutValid) return;
 this.busy = true; this.checkoutMsg = '';
 const now = Date.now();
 const order = { customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
-if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.cartTotal; }
+if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.grandTotal; }
+order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee;
 if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
@@ -2547,6 +2676,11 @@ window.FB = {
   deleteRider: async id => { await deleteDoc(doc(db, "riders", id)); await deleteDoc(doc(db, "riderAuth", id)); },
   watchRiders: cb => onSnapshot(collection(db, "riders"), s => cb(toList(s)), err),
   watchRider: (id, cb) => onSnapshot(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
+  // --- Costos, pagos ---
+  watchConfig: cb => onSnapshot(doc(db, "config", "shipping"), s => cb(s.exists() ? s.data() : null), err),
+  setConfig: f => setDoc(doc(db, "config", "shipping"), f, { merge: true }),
+  addPayment: p => addDoc(collection(db, "payments"), p),
+  watchPayments: (rid, cb) => onSnapshot(rid ? query(collection(db, "payments"), where("riderId", "==", rid)) : collection(db, "payments"), s => cb(toList(s)), err),
   watchOrder: (id, cb) => onSnapshot(doc(db, "orders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
   acceptOrder: (id, f) => runTransaction(db, async tx => {
     const ref = doc(db, "orders", id), s = await tx.get(ref);
