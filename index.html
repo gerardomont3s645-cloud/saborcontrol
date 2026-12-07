@@ -7,7 +7,7 @@
 <title>Golosa - Desayunos &amp; Comidas Rápidas</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-tailwind.config={theme:{extend:{colors:{brand:{50:'#f5f3ff',100:'#ede9fe',200:'#ddd6fe',400:'#a78bfa',500:'#8b5cf6',600:'#7c3aed',700:'#6d28d9',800:'#5b21b6',900:'#4c1d95'}}}}}
+tailwind.config={theme:{extend:{colors:{brand:{50:'#f5f3ff',100:'#ede9fe',200:'#ddd6fe',400:'#a78bfa',500:'#8b5cf6',600:'#6324ab',700:'#401472',800:'#5b21b6',900:'#4c1d95'},orange:'#ff7633',ink:'#1c1528',mutedink:'#685e73',canvas:'#fcfafc',line:'#ebe5ef',rosepromo:'#a42e55'}}}}
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <!-- Mapa del rastreo (Leaflet + OpenStreetMap/CARTO) -->
@@ -127,6 +127,23 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .admin-chef{width:46px;height:46px;border-radius:9999px;background:rgba(15,10,40,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:24px;animation:floatY 3.6s ease-in-out infinite;box-shadow:0 8px 16px rgba(15,10,40,.4)}
 .admin-chef .ck{position:absolute;right:-2px;bottom:-2px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* ===== Cliente UI referencia (sin tocar lógica) ===== */
+.cust-shell{background:#fcfafc;color:#1c1528}
+.cust-top{background:#fff;border-bottom:1px solid #ebe5ef}
+.cust-search{background:#f4f0f7;border:1px solid #ebe5ef;border-radius:16px}
+.banner-orange{background:linear-gradient(135deg,#ff7633 0%,#ff8f55 55%,#ffb347 100%);border-radius:24px;overflow:hidden;box-shadow:0 12px 28px -12px rgba(255,118,51,.45)}
+.card-food{background:#fff;border-radius:20px;border:1px solid #ebe5ef;box-shadow:0 8px 20px -10px rgba(28,21,40,.1);overflow:hidden}
+.card-food:active{transform:scale(.98)}
+.btn-add{width:36px;height:36px;border-radius:9999px;background:#6324ab;color:#fff;font-weight:800;box-shadow:0 6px 14px -4px rgba(99,36,171,.45)}
+.btn-orange{background:#ff7633;color:#fff;font-weight:800;border-radius:16px;box-shadow:0 10px 20px -8px rgba(255,118,51,.45)}
+.nav-cust{background:#fff;border-top:1px solid #ebe5ef;box-shadow:0 -8px 24px -8px rgba(28,21,40,.12)}
+.nav-cust .nav-item{min-width:52px;min-height:48px}
+.nav-cust .nav-item.active{color:#6324ab}
+.nav-cust .nav-center{width:52px;height:52px;border-radius:9999px;background:#ff7633;color:#fff;box-shadow:0 8px 18px -6px rgba(255,118,51,.55);margin-top:-18px;border:4px solid #fff}
+.chip-soft{background:#f5f0fa;color:#6324ab;font-weight:700;font-size:11px;border-radius:9999px;padding:4px 10px}
+.text-ink{color:#1c1528}.text-muted-ink{color:#685e73}
+
 </style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" x-data="appData()" x-init="initApp()">
@@ -303,65 +320,17 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 
 <!-- ACCESO -->
-<div x-show="intro && !role" x-cloak x-init="setTimeout(() => intro = false, 13400)" x-transition:leave="transition duration-700" x-transition:leave-end="opacity-0" class="intro home-font" role="img" aria-label="Animación de bienvenida de Golosa">
-<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="inHn" x1="0" y1="0" x2="0" y2="1"><stop offset=".33" stop-color="#1f6fe0"/><stop offset=".33" stop-color="#fff"/><stop offset=".67" stop-color="#fff"/><stop offset=".67" stop-color="#1f6fe0"/></linearGradient>
-<linearGradient id="inPant" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset=".5" stop-color="#d946ef"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
-</defs>
-<g class="in-a">
-<circle cx="300" cy="90" r="34" fill="#fde68a" opacity=".9"/><circle cx="300" cy="90" r="50" fill="#fde68a" opacity=".18"/>
-<g transform="translate(55,424)" opacity=".9"><path d="M-36,-46Q0,-82 36,-46Z" fill="#fbbf24"/><rect x="-1.5" y="-48" width="3" height="48" fill="#4c1d95"/><rect x="-32" y="-16" width="64" height="16" rx="3" fill="#6d28d9"/><g transform="translate(-12,-17)"><circle cy="-15" r="8" fill="#fcd9bd"/><path d="M-9,0Q0,-14 9,0Z" fill="#c4b5fd"/><g transform="translate(8,-6)"><path class="in-wave" style="animation-delay:0s" d="M0,0L9,-15" stroke="#fcd9bd" stroke-width="4" stroke-linecap="round"/></g></g></g><g transform="translate(160,424)" opacity=".9"><path d="M-36,-46Q0,-82 36,-46Z" fill="#fb7185"/><rect x="-1.5" y="-48" width="3" height="48" fill="#4c1d95"/><rect x="-32" y="-16" width="64" height="16" rx="3" fill="#6d28d9"/><g transform="translate(-12,-17)"><circle cy="-15" r="8" fill="#fcd9bd"/><path d="M-9,0Q0,-14 9,0Z" fill="#c4b5fd"/><g transform="translate(8,-6)"><path class="in-wave" style="animation-delay:0.35s" d="M0,0L9,-15" stroke="#fcd9bd" stroke-width="4" stroke-linecap="round"/></g></g></g><g transform="translate(292,424)" opacity=".9"><path d="M-36,-46Q0,-82 36,-46Z" fill="#34d399"/><rect x="-1.5" y="-48" width="3" height="48" fill="#4c1d95"/><rect x="-32" y="-16" width="64" height="16" rx="3" fill="#6d28d9"/><g transform="translate(-12,-17)"><circle cy="-15" r="8" fill="#fcd9bd"/><path d="M-9,0Q0,-14 9,0Z" fill="#c4b5fd"/><g transform="translate(8,-6)"><path class="in-wave" style="animation-delay:0.7s" d="M0,0L9,-15" stroke="#fcd9bd" stroke-width="4" stroke-linecap="round"/></g></g></g>
-<rect y="438" width="360" height="40" fill="#8b5cf6"/><rect y="478" width="360" height="170" fill="#1e1b4b"/>
-<line x1="0" y1="590" x2="360" y2="590" stroke="#c4b5fd" stroke-width="4" stroke-dasharray="26 22" class="in-dash"/>
-<!-- COCINERA -->
-<g transform="translate(262,452)"><g class="in-bob">
-<path d="M-30,-152C-46,-112-42,-76-30,-62L30,-62C42,-76 46,-112 30,-152Z" fill="#3b2314"/>
-<path d="M-27,-74L27,-74L40,-6L8,-6L0,-48L-8,-6L-40,-6Z" fill="url(#inPant)"/>
-<path d="M-42,-6h34v8h-36zM8,-6h34v8h-32z" fill="#7c2d12"/>
-<rect x="-28" y="-78" width="56" height="7" rx="3" fill="#fbbf24"/>
-<path d="M-26,-126Q0,-134 26,-126L29,-102Q22,-88 27,-78L-27,-78Q-22,-88 -29,-102Z" fill="url(#inHn)"/>
-<text y="-98" font-size="8" text-anchor="middle" fill="#1f6fe0">★ ★ ★ ★ ★</text>
-<g transform="translate(24,-120)"><g class="in-wave2"><path d="M0,0L10,22L22,-4" fill="none" stroke="#fde7da" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="-6" r="5" fill="#fde7da"/></g><circle r="9" fill="#1f6fe0"/></g>
-<rect x="-6" y="-136" width="12" height="14" fill="#fde7da"/>
-<ellipse cy="-152" rx="23" ry="26" fill="#fde7da"/>
-<path d="M-25,-152C-29,-186 29,-190 25,-152C21,-168 6,-173 -4,-170C-14,-168 -22,-162 -25,-152Z" fill="#3b2314"/>
-<path d="M-24,-160C-10,-175 10,-175 24,-160" fill="none" stroke="#ec4899" stroke-width="5" stroke-linecap="round"/>
-<g class="in-blink"><ellipse cx="-9" cy="-150" rx="4.6" ry="5" fill="#fff"/><circle cx="-9" cy="-150" r="3" fill="#6b3a1e"/><ellipse cx="9" cy="-150" rx="4.6" ry="5" fill="#fff"/><circle cx="9" cy="-150" r="3" fill="#6b3a1e"/>
-<path d="M-14,-155Q-9,-159 -4,-155M4,-155Q9,-159 14,-155" fill="none" stroke="#2b1408" stroke-width="1.6" stroke-linecap="round"/></g>
-<circle cx="-14" cy="-141" r="4" fill="#fda4af" opacity=".55"/><circle cx="14" cy="-141" r="4" fill="#fda4af" opacity=".55"/>
-<path d="M-7,-138Q0,-133 7,-138Q0,-142 -7,-138Z" fill="#dc2626"/>
-<g transform="translate(-24,-120)"><circle r="9" fill="#1f6fe0"/><g class="in-arm"><path d="M0,0L-6,26L-22,44" fill="none" stroke="#fde7da" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-22" cy="45" r="5" fill="#fde7da"/>
-<g class="in-panhand"><line x1="-22" y1="46" x2="-8" y2="58" stroke="#374151" stroke-width="4" stroke-linecap="round"/><circle cx="-30" cy="34" r="14" fill="#374151"/><circle cx="-30" cy="34" r="10" fill="#6b7280"/><path d="M-37,30Q-33,26 -28,27" stroke="#e5e7eb" stroke-width="2" fill="none" stroke-linecap="round"/></g></g></g>
-</g></g>
-<!-- SARTÉN EN VUELO -->
-<g transform="translate(208,368)"><g class="in-fx"><g class="in-fy"><g class="in-fr"><circle r="14" fill="#374151"/><circle r="10" fill="#6b7280"/><line x1="12" y1="0" x2="30" y2="5" stroke="#374151" stroke-width="4" stroke-linecap="round"/></g></g></g></g>
-<!-- REPARTIDOR EN MOTO MONTAÑESA 250 -->
-<g transform="translate(130,545)"><g class="in-moto">
-<ellipse cy="2" rx="86" ry="6" fill="#000" opacity=".3"/>
-<g transform="translate(-54,-27)"><g class="in-wh"><circle r="27" fill="#111827"/><circle r="27" fill="none" stroke="#374151" stroke-width="5" stroke-dasharray="4 4"/><circle r="19" fill="#9ca3af"/><circle r="17" fill="#1f2937"/><g stroke="#d1d5db" stroke-width="1.5"><line x1="0" y1="0" x2="19.0" y2="0.0"/><line x1="0" y1="0" x2="13.4" y2="13.4"/><line x1="0" y1="0" x2="-0.0" y2="19.0"/><line x1="0" y1="0" x2="-13.4" y2="13.4"/><line x1="0" y1="0" x2="-19.0" y2="-0.0"/><line x1="0" y1="0" x2="-13.4" y2="-13.4"/><line x1="0" y1="0" x2="0.0" y2="-19.0"/><line x1="0" y1="0" x2="13.4" y2="-13.4"/></g><circle r="4" fill="#e5e7eb"/></g></g><g transform="translate(54,-27)"><g class="in-wh"><circle r="27" fill="#111827"/><circle r="27" fill="none" stroke="#374151" stroke-width="5" stroke-dasharray="4 4"/><circle r="19" fill="#9ca3af"/><circle r="17" fill="#1f2937"/><g stroke="#d1d5db" stroke-width="1.5"><line x1="0" y1="0" x2="19.0" y2="0.0"/><line x1="0" y1="0" x2="13.4" y2="13.4"/><line x1="0" y1="0" x2="-0.0" y2="19.0"/><line x1="0" y1="0" x2="-13.4" y2="13.4"/><line x1="0" y1="0" x2="-19.0" y2="-0.0"/><line x1="0" y1="0" x2="-13.4" y2="-13.4"/><line x1="0" y1="0" x2="0.0" y2="-19.0"/><line x1="0" y1="0" x2="13.4" y2="-13.4"/></g><circle r="4" fill="#e5e7eb"/></g></g>
-<path d="M-82,-70L-18,-76L-8,-66L-74,-62Z" fill="#111827"/>
-<path d="M-90,-66L-70,-78L-60,-64Z" fill="#f97316"/>
-<rect x="-86" y="-100" width="34" height="28" rx="5" fill="#16a34a"/><text x="-69" y="-81" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">G</text>
-<rect x="-30" y="-52" width="46" height="26" rx="6" fill="#6b7280"/><rect x="-24" y="-46" width="14" height="12" rx="2" fill="#374151"/>
-<path d="M-12,-70Q10,-86 34,-68L26,-56L-6,-58Z" fill="#f97316"/>
-<path d="M54,-27L40,-104" stroke="#d1d5db" stroke-width="7" stroke-linecap="round"/><path d="M60,-27L46,-100" stroke="#6b7280" stroke-width="3"/>
-<path d="M40,-108L66,-94Q74,-88 64,-84L48,-84Z" fill="#f97316"/>
-<path d="M38,-104L22,-108" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
-<circle cx="52" cy="-86" r="6" fill="#fde047"/>
-<path d="M-60,-48L-20,-40L-6,-30" stroke="#9ca3af" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-4,-40L-84,-58" stroke="#d1d5db" stroke-width="5" stroke-linecap="round"/>
-<path d="M-30,-74L-26,-108" stroke="#86efac" stroke-width="22" stroke-linecap="round"/>
-<rect x="-58" y="-122" width="26" height="34" rx="5" fill="#fbbf24"/><rect x="-54" y="-118" width="18" height="6" rx="2" fill="#f59e0b"/>
-<path d="M-32,-72L0,-62L-8,-34" fill="none" stroke="#111827" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-8,-34l16,0" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
-<circle cx="-22" cy="-126" r="13" fill="#fde7da"/><path d="M-36,-128A14 14 0 0 1 -8,-128L-8,-124L-36,-124Z" fill="#16a34a"/><path d="M-12,-128L-4,-126L-12,-120Z" fill="#111827"/><rect x="-36" y="-126" width="30" height="5" fill="#bbf7d0" opacity=".0"/>
-<g transform="translate(-20,-106)"><g class="in-catch"><path d="M0,0L22,12L44,2" fill="none" stroke="#86efac" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="2" r="5.5" fill="#fde7da"/></g></g>
-</g></g>
-</g>
-</svg>
-<div class="in-b"><div style="display:flex;justify-content:center;align-items:flex-end;gap:6px"><div style="width:5px;height:130px;background:#e5e7eb;border-radius:4px"></div><svg class="in-flag" width="150" height="90" viewBox="0 0 150 90"><rect width="150" height="90" fill="#fff"/><rect width="150" height="30" fill="#1f6fe0"/><rect y="60" width="150" height="30" fill="#1f6fe0"/><g fill="#1f6fe0" font-size="17" text-anchor="middle" font-family="sans-serif"><text x="75" y="51">★</text><text x="55" y="45">★</text><text x="95" y="45">★</text><text x="55" y="63">★</text><text x="95" y="63">★</text></g></svg></div><div class="in-title" style="margin-top:14px">Golosa</div><p style="margin-top:6px;font-weight:700;opacity:.9">Desayunos &amp; Comidas Rápidas 🇭🇳</p></div>
-<div class="in-c"><div class="in-bien">¡Bienvenid@s!</div><div><span class="ch" style="animation-delay:9.10s,9.80s">🏍️</span><span class="ch" style="animation-delay:9.28s,9.98s">🧑‍🍳</span><span class="ch" style="animation-delay:9.46s,10.16s">🍽️</span><span class="ch" style="animation-delay:9.64s,10.34s">🧑</span><span class="ch" style="animation-delay:9.82s,10.52s">👧</span><span class="ch" style="animation-delay:10.00s,10.70s">🧒</span><span class="ch" style="animation-delay:10.18s,10.88s">🏍️</span><span class="ch" style="animation-delay:10.36s,11.06s">👩‍🍳</span></div></div>
-<button @click="intro = false" class="absolute top-4 right-4 z-10 bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full" style="margin-top:env(safe-area-inset-top,0px)">Saltar ›</button>
+<div x-show="intro && !role" x-cloak x-init="setTimeout(() => intro = false, 2200)" x-transition:leave="transition duration-500" x-transition:leave-end="opacity-0" class="intro home-font flex flex-col items-center justify-center" role="img" aria-label="Bienvenida Golosa">
+  <div class="text-center space-y-5 px-6" style="animation:inPop .7s .15s both">
+    <div style="display:flex;justify-content:center;align-items:flex-end;gap:6px">
+      <div style="width:5px;height:110px;background:#e5e7eb;border-radius:4px"></div>
+      <svg class="in-flag" width="140" height="84" viewBox="0 0 150 90" aria-hidden="true"><rect width="150" height="90" fill="#fff"/><rect width="150" height="30" fill="#1f6fe0"/><rect y="60" width="150" height="30" fill="#1f6fe0"/><g fill="#1f6fe0" font-size="17" text-anchor="middle" font-family="sans-serif"><text x="75" y="51">★</text><text x="55" y="45">★</text><text x="95" y="45">★</text><text x="55" y="63">★</text><text x="95" y="63">★</text></g></svg>
+    </div>
+    <div class="in-title">Golosa</div>
+    <p style="margin-top:2px;font-weight:700;opacity:.95;font-size:15px">Desayunos &amp; Comidas Rápidas 🇭🇳</p>
+    <div class="in-bien" style="opacity:1;animation:inPop .6s .35s both">¡Bienvenid@s!</div>
+  </div>
+  <button type="button" @click="intro = false" class="absolute top-4 right-4 z-10 bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full" style="margin-top:env(safe-area-inset-top,0px)">Saltar ›</button>
 </div>
 <div x-show="!role" x-cloak class="home-font home-anim flex-1 min-h-screen text-white p-6 flex flex-col justify-center space-y-4">
 <!-- FONDO ANIMADO: siluetas de vendedores trabajando -->
@@ -492,65 +461,74 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 
 <!-- CLIENTE -->
-<div x-show="role === 'customer'" x-cloak class="flex-1 flex flex-col pb-32">
+<div x-show="role === 'customer'" x-cloak class="flex-1 flex flex-col pb-32 cust-shell">
 <!-- HEADER CLIENTE -->
-<div class="bg-gradient-to-r from-brand-800 via-brand-700 to-indigo-700 text-white p-4 sticky top-0 z-30 shadow-md">
-<!-- PORTADA / HERO COCINERA GOLOSA -->
-<div class="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-white/15">
-  <div class="flex items-center gap-3">
-    <div class="relative w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center shrink-0 shadow-inner overflow-hidden border border-white/20">
-      <span class="text-3xl select-none">👩‍🍳</span>
-      <span class="absolute -bottom-1 -right-1 text-sm">🍳</span>
+<div class="cust-top sticky top-0 z-30 px-4 pt-3 pb-3">
+  <div class="flex items-center justify-between gap-2 mb-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-semibold text-mutedink">Entregar en</p>
+      <button type="button" @click="openAddressModal()" class="flex items-center gap-1 min-w-0 text-left">
+        <span class="text-sm font-extrabold text-ink truncate max-w-[210px]" x-text="cust && cust.address ? cust.address : 'Agregar dirección'"></span>
+        <span class="text-orange text-xs">▼</span>
+      </button>
     </div>
-    <div>
-      <h1 class="font-black text-base sm:text-lg leading-tight tracking-tight text-amber-300 drop-shadow-sm">¡Golosa te da la bienvenida!</h1>
-      <p class="text-xs font-semibold text-brand-100 flex items-center gap-1 mt-0.5">
-        <span>👋</span>
-        <span class="text-white font-bold" x-text="cust && cust.name ? cust.name : 'Estimado cliente'"></span>
-      </p>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" @click="openOffers()" aria-label="Ofertas" class="relative w-10 h-10 rounded-full bg-[#f4f0f7] flex items-center justify-center active:scale-95">
+        <span class="text-base">🔔</span>
+        <span x-show="unreadOffers.length > 0" class="absolute -top-0.5 -right-0.5 bg-rosepromo text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1" x-text="unreadOffers.length"></span>
+      </button>
+      <button type="button" @click="openSettings()" aria-label="Ajustes" class="w-10 h-10 rounded-full bg-[#f4f0f7] flex items-center justify-center text-sm active:scale-95">⚙️</button>
+      <button type="button" @click="logout()" class="text-[11px] font-bold text-mutedink px-2 py-1">Salir</button>
     </div>
   </div>
-  <div class="flex items-center gap-2 shrink-0">
-  <button @click="openOffers()" aria-label="Ofertas" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-xl flex items-center justify-center active:scale-95 transition"><span class="text-lg">🔔</span><span x-show="unreadOffers.length > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="unreadOffers.length"></span></button>
-  <button @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-lg text-sm mr-1">⚙️</button><button @click="logout()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition">Salir</button>
-</div>
-</div>
-<!-- BARRA DE DIRECCIÓN PERMANENTE -->
-<div class="bg-black/20 rounded-xl p-2.5 flex items-center justify-between text-xs">
-<div class="truncate mr-2"><span class="text-brand-200 font-bold">📍 Entregar en: </span><span class="text-white font-medium truncate" x-text="cust && cust.address ? cust.address : 'Toca para agregar dirección'"></span></div>
-<button @click="openAddressModal()" class="bg-white text-brand-800 font-extrabold px-2.5 py-1 rounded-lg shrink-0 active:scale-95 transition">✏️ Cambiar</button>
-</div>
+  <div class="cust-search flex items-center gap-2 px-3 py-2.5">
+    <span class="text-mutedink">🔍</span>
+    <input type="search" placeholder="Buscar en el menú..." class="flex-1 bg-transparent text-sm text-ink placeholder:text-mutedink focus:outline-none" x-model="menuQuery">
+  </div>
 </div>
 
 <!-- TAB 1: MENÚ / PLATOS (CLIENTE) -->
-<div x-show="custTab === 'menu'" class="p-4 space-y-4 flex-1">
-<button @click="openBuild()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 rounded-2xl p-4 shadow-lg text-left active:scale-95 transition"><span class="block text-[10px] font-extrabold uppercase tracking-wider">⭐ Premium</span><span class="block font-extrabold text-base">Arma tu desayuno a tu gusto</span><span class="block text-sm font-bold" x-text="'Por ' + formatMoney(buildBase) + ' · huevo + 3 complementos + acompañamiento'"></span></button>
+<div x-show="custTab === 'menu'" class="px-4 pt-3 pb-4 space-y-4 flex-1">
+<button type="button" @click="openBuild()" class="banner-orange w-full text-left p-4 sm:p-5 relative min-h-[132px] active:scale-[.99] transition">
+  <div class="relative z-10 max-w-[62%] text-white">
+    <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90 mb-1">⭐ Especial</p>
+    <h2 class="text-[28px] sm:text-[32px] font-extrabold text-white leading-tight">Arma tu desayuno</h2>
+    <p class="text-sm font-medium text-white/90 mt-1" x-text="'Desde ' + formatMoney(buildBase) + ' · a tu gusto'"></p>
+    <span class="inline-flex mt-3 bg-white text-[#ff7633] text-xs font-extrabold px-3 py-1.5 rounded-full">Pedir ahora →</span>
+  </div>
+  <div class="absolute right-2 bottom-0 top-0 w-[42%] flex items-end justify-center text-7xl sm:text-8xl pointer-events-none select-none">🍳🥞</div>
+</button>
 
 <template x-if="customCart.length > 0"><div class="space-y-2"><h3 class="font-bold text-slate-800 text-sm">Tus platos con complementos</h3>
 <template x-for="(c, i) in customCart" :key="i"><div class="flex justify-between items-center bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="min-w-0 mr-2"><p class="text-xs font-bold text-slate-800" x-text="c.name"></p><p class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(c.price)"></p></div><button @click="customCart.splice(i, 1)" class="text-rose-600 text-xs font-bold">Quitar</button></div></template></div></template>
 
-<div class="flex justify-between items-center pt-1"><h2 class="font-bold text-slate-800 text-base">Menú del Día</h2><span class="text-xs text-slate-400" x-text="visibleMenu.length + ' platos'"></span></div>
+<div class="flex justify-between items-center pt-1">
+  <h2 class="font-extrabold text-ink text-[25px] leading-tight tracking-tight">Populares</h2>
+  <span class="chip-soft" x-text="filteredMenu.length + ' platos'"></span>
+</div>
 
 <!-- CUADRÍCULA DE PLATOS CON FOTO -->
-<template x-if="visibleMenu.length === 0"><p class="text-xs text-slate-400 bg-slate-50 rounded-xl p-4 text-center">El menú aún no está disponible. Intenta más tarde.</p></template>
-<div class="grid grid-cols-2 gap-3">
-<template x-for="item in visibleMenu" :key="item.name">
-<div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between hover:shadow-md transition">
-<div @click="openItem(item)" class="relative h-32 bg-slate-100 flex items-center justify-center overflow-hidden border-b border-slate-100 cursor-pointer">
-<template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy"></template>
-<template x-if="!item.image"><span class="text-4xl opacity-60">🍽️</span></template>
+<template x-if="filteredMenu.length === 0"><p class="text-sm text-mutedink bg-white border border-line rounded-2xl p-6 text-center">No hay platos que coincidan. Prueba otra búsqueda.</p></template>
+<div class="grid grid-cols-2 gap-3 sm:gap-4">
+<template x-for="item in filteredMenu" :key="item.name">
+<div class="card-food flex flex-col">
+<div @click="openItem(item)" class="relative aspect-[4/3] bg-[#f4f0f7] flex items-center justify-center overflow-hidden cursor-pointer">
+<template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy" alt=""></template>
+<template x-if="!item.image"><span class="text-5xl opacity-40">🍽️</span></template>
+<span x-show="item.comps && item.comps.length" class="absolute top-2 left-2 chip-soft">⭐ Extra</span>
 </div>
-<div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-<div @click="openItem(item)" class="cursor-pointer">
-<p class="font-bold text-slate-800 text-xs line-clamp-1" x-text="item.name"></p>
-<p x-show="item.comps && item.comps.length" class="text-[10px] font-bold text-amber-600">⭐ Con complementos</p>
-<p class="text-[11px] text-slate-400 line-clamp-1" x-text="item.desc || 'Desayuno fresco hecho al momento'"></p>
-<p class="text-xs text-brand-600 font-extrabold mt-1" x-text="formatMoney(item.price)"></p>
+<div class="p-3 flex-1 flex flex-col justify-between gap-2">
+<div @click="openItem(item)" class="cursor-pointer space-y-0.5">
+<p class="font-bold text-ink text-sm leading-tight line-clamp-2" x-text="item.name"></p>
+<p class="text-[12px] text-mutedink line-clamp-1" x-text="item.desc || 'Hecho al momento'"></p>
 </div>
-<div class="flex items-center justify-between pt-1">
-<button @click="changeQty(item, -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-slate-700 active:bg-slate-200">−</button>
-<span class="text-xs font-bold" x-text="cart[item.name] || 0"></span>
-<button @click="changeQty(item, 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold active:bg-brand-700">+</button>
+<div class="flex items-center justify-between gap-2">
+<p class="text-sm text-brand-600 font-extrabold" x-text="formatMoney(item.price)"></p>
+<div class="flex items-center gap-1">
+<button type="button" @click="changeQty(item, -1)" class="w-8 h-8 rounded-full bg-[#f4f0f7] font-bold text-ink text-sm active:scale-95" aria-label="Quitar">−</button>
+<span class="text-sm font-bold w-5 text-center text-ink" x-text="cart[item.name] || 0"></span>
+<button type="button" @click="changeQty(item, 1)" class="btn-add flex items-center justify-center text-lg leading-none active:scale-95" aria-label="Agregar">+</button>
+</div>
 </div>
 </div>
 </div>
@@ -561,7 +539,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <textarea x-model="orderNote" rows="2" placeholder="Ej: Frijoles fritos con queso, tortilla bien caliente..." class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea></div>
 
 <div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3"><span class="text-sm text-brand-800">Total</span><strong class="text-brand-700 text-base" x-text="formatMoney(cartTotal)"></strong></div>
-<button @click="openCheckout()" :disabled="busy || cartTotal <= 0" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-md">🛒 Confirmar compra</button>
+<button @click="openCheckout()" :disabled="busy || cartTotal <= 0" class="w-full btn-orange disabled:opacity-50 py-3.5 active:scale-[.98] transition">🛒 Confirmar compra</button>
 <p class="text-xs text-rose-600 text-center" x-text="orderMsg"></p>
 
 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><p class="font-bold text-slate-700">Mi cuenta</p><p x-text="cust ? 'Nombre: ' + cust.name : ''"></p><p x-text="cust ? 'Celular: ' + cust.phone : ''"></p><p x-show="cust && webauthnOk"><button @click="cust && cust.credId ? null : enableBio()" class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-lg" x-text="cust && cust.credId ? '👆 Huella / patrón activado' : '👆 Activar huella / patrón'"></button></p>
@@ -623,10 +601,24 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <button @click="showShare = true" class="fixed left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-center justify-center gap-2 bg-sky-600 text-white text-xs font-bold py-2 px-3 shadow-lg active:scale-95 transition" style="bottom:calc(4.25rem + env(safe-area-inset-bottom,0px))"><span class="text-base">🇭🇳</span><span>Comparte la APK con un amigo y participa por premios gratis</span></button>
 
 <!-- BARRA DE NAVEGACIÓN INFERIOR (CLIENTE) -->
-<nav class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
-<button @click="custTab = 'menu'" :class="custTab === 'menu' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🍔</span><span>Menú / Platos</span></button>
-<button @click="custTab = 'status'" :class="custTab === 'status' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Mi Pedido</span><span x-show="orderSent && orderStatus !== 'delivered'" class="absolute -top-0.5 right-2 w-2 h-2 rounded-full bg-emerald-500"></span></button>
-<button @click="custTab = 'history'" :class="custTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🧾</span><span>Historial</span></button>
+<nav class="bottom-nav nav-cust fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-end justify-around px-1 pt-1" style="padding-bottom:calc(0.35rem + env(safe-area-inset-bottom,0px))">
+<button type="button" @click="custTab = 'menu'" :class="custTab === 'menu' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🏠</span><span>Inicio</span>
+</button>
+<button type="button" @click="custTab = 'history'" :class="custTab === 'history' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🧾</span><span>Historial</span>
+</button>
+<button type="button" @click="openCheckout()" class="nav-center flex flex-col items-center justify-center text-[10px] font-extrabold relative" aria-label="Carrito">
+  <span class="text-xl leading-none">🛒</span>
+  <span x-show="cartTotal > 0" class="absolute -top-1 -right-1 bg-white text-orange text-[10px] font-black rounded-full min-w-[18px] h-[18px] flex items-center justify-center border border-orange" x-text="cartItems.reduce((a,i)=>a+i.qty,0)"></span>
+</button>
+<button type="button" @click="custTab = 'status'" :class="custTab === 'status' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item relative flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🛵</span><span>Pedido</span>
+  <span x-show="orderSent && orderStatus !== 'delivered'" class="absolute top-1 right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</button>
+<button type="button" @click="openOffers()" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold text-mutedink transition">
+  <span class="text-xl mb-0.5">🔔</span><span>Ofertas</span>
+</button>
 </nav>
 </div>
 
@@ -1594,6 +1586,18 @@ orders: [], newOrderBanner: null, audioCtx: null, unsubs: [],
 WA: '50494149886',
 SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
 async sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); },
+fbErr(e, fallback) {
+  const code = (e && (e.code || e.message)) ? String(e.code || e.message) : '';
+  if (!window.FB) return 'Firebase no cargó. Recarga la página.';
+  if (!navigator.onLine) return 'Sin conexión a Internet.';
+  if (/permission|Permission|insufficient/i.test(code + ' ' + (e && e.message || ''))) return 'Firebase bloqueó la escritura (reglas de seguridad). Abre Firebase Console → Firestore → Rules y permite write temporalmente.';
+  if (/existe/i.test(code)) return 'Ese número de usuario ya existe';
+  if (/resource-exhausted|quota/i.test(code)) return 'Límite de Firebase alcanzado. Intenta más tarde.';
+  if (/invalid-argument|too large|longer than|exceeds/i.test(code + ' ' + (e && e.message || ''))) return 'El archivo o datos son demasiado grandes. Usa una foto más liviana.';
+  if (e && e.message && e.message.length < 120 && !/FirebaseError/i.test(e.message)) return e.message;
+  return fallback || 'No se pudo completar. Revisa Internet o Firebase.';
+},
+
 fbInit() {
 window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; });
 },
@@ -1605,10 +1609,11 @@ if (this.authPass === this.cust.pass) { this.startCustomer(); } else { this.auth
 else { this.authError = 'Clave incorrecta'; }
 },
 custCreate() {
+this.authError = '';
 const f = this.custForm;
 const phone = String(f.phone).replace(/\D/g, '');
 if (!f.name.trim()) { this.authError = 'Escribe tu nombre'; return; }
-if (phone.length < 8) { this.authError = 'Escribe un celular válido'; return; }
+if (phone.length < 8) { this.authError = 'Escribe un celular válido (mín. 8 dígitos)'; return; }
 if (String(f.pass).length < 4 || f.pass === '1234') { this.authError = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
 this.cust = { name: f.name.trim(), phone: phone, pass: f.pass, address: (f.address || '').trim() };
 try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
@@ -1829,6 +1834,7 @@ genPass() { return String(Math.floor(100000 + Math.random() * 900000)); },
 riderShareText(c) { return 'Hola ' + c.name + ', este es tu acceso de repartidor de Golosa. Usuario: ' + c.id + ' · Clave temporal: ' + c.pass + '. Al entrar por primera vez te pedirá crear tu propia contraseña.'; },
 async createRider() {
 const f = this.riderForm, name = f.name.trim(), id = this.riderNorm(f.id) || this.nextRiderId(), pass = String(f.pass || '').trim() || this.genPass();
+if (!window.FB) { this.riderMsg = 'Firebase no está listo. Recarga la página.'; return; }
 if (!name) { this.riderMsg = 'Escribe el nombre del repartidor'; return; }
 if (!/^[a-z0-9_-]{3,20}$/.test(id)) { this.riderMsg = 'El usuario debe tener 3 a 20 letras o números, sin espacios'; return; }
 if (pass.length < 4) { this.riderMsg = 'La clave temporal debe tener al menos 4 caracteres'; return; }
@@ -1837,7 +1843,7 @@ const now = Date.now();
 await window.FB.addRider({ id: id, name: name, phone: f.phone.trim(), active: true, createdAt: now, createdBy: this.sellerName }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
 this.riderCreated = { id: id, name: name, pass: pass }; this.riderForm = { name: '', phone: '', id: '', pass: '' }; this.riderMsg = '';
 this.showNotification('Repartidor creado');
-} catch (e) { this.riderMsg = e && e.message === 'existe' ? 'Ese número de usuario ya existe' : 'No se pudo guardar. Revisa Internet'; }
+} catch (e) { console.error('createRider', e); this.riderMsg = this.fbErr(e, 'No se pudo guardar. Revisa Internet'); }
 },
 async resetRiderPass(r) {
 const pass = this.genPass();
@@ -2461,7 +2467,14 @@ this.showItem = false;
 if (buy) this.openCheckout(); else this.showNotification('Agregado al pedido. ¡Sigue comprando!');
 },
 changeQty(item, d) { const q = Math.max(0, (this.cart[item.name] || 0) + d); this.cart = Object.assign({}, this.cart, { [item.name]: q }); },
+menuQuery: '',
 get visibleMenu() { return (this.menuItems && this.menuItems.length > 0) ? this.menuItems : this.dishes; },
+get filteredMenu() {
+  const q = String(this.menuQuery || '').trim().toLowerCase();
+  const list = this.visibleMenu || [];
+  if (!q) return list;
+  return list.filter(i => (i.name || '').toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
+},
 get cartItems() { return this.visibleMenu.filter(i => (this.cart[i.name] || 0) > 0).map(i => ({ name: i.name, price: i.price, qty: this.cart[i.name] })).concat(this.customCart.map(c => ({ name: c.name, price: c.price, qty: c.qty }))); },
 get cartTotal() { return this.cartItems.reduce((a, i) => a + i.price * i.qty, 0); },
 openCheckout() {
@@ -2490,10 +2503,14 @@ if (f.type.indexOf('image/') !== 0) { this.checkoutMsg = 'Sube una imagen o un P
 rd.onload = () => {
 const img = new Image();
 img.onload = () => {
-const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+const k = Math.min(1, 700 / Math.max(img.width, img.height));
 const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-this.proofData = c.toDataURL('image/jpeg', 0.65); this.proofName = f.name;
+let q = 0.55, data = c.toDataURL('image/jpeg', q);
+// Firestore max ~1MB por documento; base64 crece ~33%
+while (data.length > 900000 && q > 0.25) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+if (data.length > 950000) { this.checkoutMsg = 'La foto del comprobante es muy pesada. Toma una foto más simple o de menor resolución.'; this.proofData = ''; this.proofName = ''; return; }
+this.proofData = data; this.proofName = f.name;
 };
 img.onerror = () => { this.checkoutMsg = 'No se pudo leer la imagen'; };
 img.src = rd.result;
@@ -2512,7 +2529,7 @@ try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
 await window.FB.addOrder(order);
 this.orderSent = order; this.cart = {}; this.customCart = []; this.orderNote = ''; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
-} catch (e) { this.checkoutMsg = 'No se pudo enviar. Revisa tu Internet e intenta de nuevo.'; }
+} catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
 this.busy = false;
 },
 waLink(o) {
