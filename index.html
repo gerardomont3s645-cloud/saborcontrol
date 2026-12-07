@@ -1586,6 +1586,18 @@ orders: [], newOrderBanner: null, audioCtx: null, unsubs: [],
 WA: '50494149886',
 SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
 async sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); },
+fbErr(e, fallback) {
+  const code = (e && (e.code || e.message)) ? String(e.code || e.message) : '';
+  if (!window.FB) return 'Firebase no cargó. Recarga la página.';
+  if (!navigator.onLine) return 'Sin conexión a Internet.';
+  if (/permission|Permission|insufficient/i.test(code + ' ' + (e && e.message || ''))) return 'Firebase bloqueó la escritura (reglas de seguridad). Abre Firebase Console → Firestore → Rules y permite write temporalmente.';
+  if (/existe/i.test(code)) return 'Ese número de usuario ya existe';
+  if (/resource-exhausted|quota/i.test(code)) return 'Límite de Firebase alcanzado. Intenta más tarde.';
+  if (/invalid-argument|too large|longer than|exceeds/i.test(code + ' ' + (e && e.message || ''))) return 'El archivo o datos son demasiado grandes. Usa una foto más liviana.';
+  if (e && e.message && e.message.length < 120 && !/FirebaseError/i.test(e.message)) return e.message;
+  return fallback || 'No se pudo completar. Revisa Internet o Firebase.';
+},
+
 fbInit() {
 window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; });
 },
@@ -1822,6 +1834,7 @@ genPass() { return String(Math.floor(100000 + Math.random() * 900000)); },
 riderShareText(c) { return 'Hola ' + c.name + ', este es tu acceso de repartidor de Golosa. Usuario: ' + c.id + ' · Clave temporal: ' + c.pass + '. Al entrar por primera vez te pedirá crear tu propia contraseña.'; },
 async createRider() {
 const f = this.riderForm, name = f.name.trim(), id = this.riderNorm(f.id) || this.nextRiderId(), pass = String(f.pass || '').trim() || this.genPass();
+if (!window.FB) { this.riderMsg = 'Firebase no está listo. Recarga la página.'; return; }
 if (!name) { this.riderMsg = 'Escribe el nombre del repartidor'; return; }
 if (!/^[a-z0-9_-]{3,20}$/.test(id)) { this.riderMsg = 'El usuario debe tener 3 a 20 letras o números, sin espacios'; return; }
 if (pass.length < 4) { this.riderMsg = 'La clave temporal debe tener al menos 4 caracteres'; return; }
@@ -1830,7 +1843,7 @@ const now = Date.now();
 await window.FB.addRider({ id: id, name: name, phone: f.phone.trim(), active: true, createdAt: now, createdBy: this.sellerName }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
 this.riderCreated = { id: id, name: name, pass: pass }; this.riderForm = { name: '', phone: '', id: '', pass: '' }; this.riderMsg = '';
 this.showNotification('Repartidor creado');
-} catch (e) { this.riderMsg = e && e.message === 'existe' ? 'Ese número de usuario ya existe' : 'No se pudo guardar. Revisa Internet'; }
+} catch (e) { console.error('createRider', e); this.riderMsg = this.fbErr(e, 'No se pudo guardar. Revisa Internet'); }
 },
 async resetRiderPass(r) {
 const pass = this.genPass();
@@ -2458,10 +2471,14 @@ if (f.type.indexOf('image/') !== 0) { this.checkoutMsg = 'Sube una imagen o un P
 rd.onload = () => {
 const img = new Image();
 img.onload = () => {
-const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+const k = Math.min(1, 700 / Math.max(img.width, img.height));
 const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-this.proofData = c.toDataURL('image/jpeg', 0.65); this.proofName = f.name;
+let q = 0.55, data = c.toDataURL('image/jpeg', q);
+// Firestore max ~1MB por documento; base64 crece ~33%
+while (data.length > 900000 && q > 0.25) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+if (data.length > 950000) { this.checkoutMsg = 'La foto del comprobante es muy pesada. Toma una foto más simple o de menor resolución.'; this.proofData = ''; this.proofName = ''; return; }
+this.proofData = data; this.proofName = f.name;
 };
 img.onerror = () => { this.checkoutMsg = 'No se pudo leer la imagen'; };
 img.src = rd.result;
@@ -2480,7 +2497,7 @@ try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
 await window.FB.addOrder(order);
 this.orderSent = order; this.cart = {}; this.customCart = []; this.orderNote = ''; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
-} catch (e) { this.checkoutMsg = 'No se pudo enviar. Revisa tu Internet e intenta de nuevo.'; }
+} catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
 this.busy = false;
 },
 waLink(o) {
