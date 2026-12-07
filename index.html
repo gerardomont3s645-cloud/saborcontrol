@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Golosa - Desayunos &amp; Comidas Rápidas</title>
+<title>Golosa v2 · Desayunos &amp; Comidas Rápidas</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-tailwind.config={theme:{extend:{colors:{brand:{50:'#f5f3ff',100:'#ede9fe',200:'#ddd6fe',400:'#a78bfa',500:'#8b5cf6',600:'#7c3aed',700:'#6d28d9',800:'#5b21b6',900:'#4c1d95'}}}}}
+tailwind.config={theme:{extend:{colors:{brand:{50:'#f5f3ff',100:'#ede9fe',200:'#ddd6fe',400:'#a78bfa',500:'#8b5cf6',600:'#6324ab',700:'#401472',800:'#5b21b6',900:'#4c1d95'},ink:'#1c1528',muted:'#685e73',canvas:'#fcfafc',line:'#ebe5ef',orange:'#ff7633',rosepromo:'#a42e55'}}}}
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <!-- Mapa del rastreo (Leaflet + OpenStreetMap/CARTO) -->
@@ -127,6 +127,34 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .admin-chef{width:46px;height:46px;border-radius:9999px;background:rgba(15,10,40,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:24px;animation:floatY 3.6s ease-in-out infinite;box-shadow:0 8px 16px rgba(15,10,40,.4)}
 .admin-chef .ck{position:absolute;right:-2px;bottom:-2px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+
+/* ===== Cliente UI (referencia food delivery) ===== */
+.cust-shell{background:#fcfafc;color:#1c1528}
+.cust-top{background:#fff;border-bottom:1px solid #ebe5ef}
+.cust-search{background:#f4f0f7;border:1px solid #ebe5ef;border-radius:16px}
+.banner-orange{background:linear-gradient(135deg,#ff7633 0%,#ff8f55 55%,#ffb347 100%);border-radius:24px;overflow:hidden;box-shadow:0 12px 28px -12px rgba(255,118,51,.45)}
+.banner-orange h2{font-weight:800;line-height:1.05;letter-spacing:-0.02em}
+.card-food{background:#fff;border-radius:20px;border:1px solid #ebe5ef;box-shadow:0 8px 20px -10px rgba(28,21,40,.1);overflow:hidden}
+.card-food:active{transform:scale(.98)}
+.btn-add{width:36px;height:36px;border-radius:9999px;background:#6324ab;color:#fff;font-weight:800;box-shadow:0 6px 14px -4px rgba(99,36,171,.45)}
+.btn-orange{background:#ff7633;color:#fff;font-weight:800;border-radius:16px;box-shadow:0 10px 20px -8px rgba(255,118,51,.45)}
+.btn-orange:active{filter:brightness(.95)}
+.nav-cust{background:#fff;border-top:1px solid #ebe5ef;box-shadow:0 -8px 24px -8px rgba(28,21,40,.12)}
+.nav-cust .nav-item{min-width:56px;min-height:48px}
+.nav-cust .nav-item.active{color:#6324ab}
+.nav-cust .nav-center{width:52px;height:52px;border-radius:9999px;background:#ff7633;color:#fff;box-shadow:0 8px 18px -6px rgba(255,118,51,.55);margin-top:-18px;border:4px solid #fff}
+.chip-soft{background:#f5f0fa;color:#6324ab;font-weight:700;font-size:11px;border-radius:9999px;padding:4px 10px}
+
+/* ===== Modern food-app polish (inspired by reference UI) ===== */
+.card-food{background:#fff;border-radius:1.25rem;box-shadow:0 8px 24px -8px rgba(15,10,40,.12);border:1px solid #f1f5f9;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card-food:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;font-weight:700;border-radius:9999px;box-shadow:0 10px 20px -8px rgba(109,40,217,.45)}
+.btn-primary:active{filter:brightness(.93)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;background:#f5f3ff;color:#6d28d9}
+.nav-pill{background:#fff;border-radius:1.5rem 1.5rem 0 0;box-shadow:0 -8px 24px -6px rgba(15,10,40,.1)}
+.hero-purple{background:linear-gradient(160deg,#6d28d9 0%,#5b21b6 40%,#4f46e5 100%)}
+
 </style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" x-data="appData()" x-init="initApp()">
@@ -303,65 +331,17 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 
 <!-- ACCESO -->
-<div x-show="intro && !role" x-cloak x-init="setTimeout(() => intro = false, 13400)" x-transition:leave="transition duration-700" x-transition:leave-end="opacity-0" class="intro home-font" role="img" aria-label="Animación de bienvenida de Golosa">
-<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="inHn" x1="0" y1="0" x2="0" y2="1"><stop offset=".33" stop-color="#1f6fe0"/><stop offset=".33" stop-color="#fff"/><stop offset=".67" stop-color="#fff"/><stop offset=".67" stop-color="#1f6fe0"/></linearGradient>
-<linearGradient id="inPant" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset=".5" stop-color="#d946ef"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
-</defs>
-<g class="in-a">
-<circle cx="300" cy="90" r="34" fill="#fde68a" opacity=".9"/><circle cx="300" cy="90" r="50" fill="#fde68a" opacity=".18"/>
-<g transform="translate(55,424)" opacity=".9"><path d="M-36,-46Q0,-82 36,-46Z" fill="#fbbf24"/><rect x="-1.5" y="-48" width="3" height="48" fill="#4c1d95"/><rect x="-32" y="-16" width="64" height="16" rx="3" fill="#6d28d9"/><g transform="translate(-12,-17)"><circle cy="-15" r="8" fill="#fcd9bd"/><path d="M-9,0Q0,-14 9,0Z" fill="#c4b5fd"/><g transform="translate(8,-6)"><path class="in-wave" style="animation-delay:0s" d="M0,0L9,-15" stroke="#fcd9bd" stroke-width="4" stroke-linecap="round"/></g></g></g><g transform="translate(160,424)" opacity=".9"><path d="M-36,-46Q0,-82 36,-46Z" fill="#fb7185"/><rect x="-1.5" y="-48" width="3" height="48" fill="#4c1d95"/><rect x="-32" y="-16" width="64" height="16" rx="3" fill="#6d28d9"/><g transform="translate(-12,-17)"><circle cy="-15" r="8" fill="#fcd9bd"/><path d="M-9,0Q0,-14 9,0Z" fill="#c4b5fd"/><g transform="translate(8,-6)"><path class="in-wave" style="animation-delay:0.35s" d="M0,0L9,-15" stroke="#fcd9bd" stroke-width="4" stroke-linecap="round"/></g></g></g><g transform="translate(292,424)" opacity=".9"><path d="M-36,-46Q0,-82 36,-46Z" fill="#34d399"/><rect x="-1.5" y="-48" width="3" height="48" fill="#4c1d95"/><rect x="-32" y="-16" width="64" height="16" rx="3" fill="#6d28d9"/><g transform="translate(-12,-17)"><circle cy="-15" r="8" fill="#fcd9bd"/><path d="M-9,0Q0,-14 9,0Z" fill="#c4b5fd"/><g transform="translate(8,-6)"><path class="in-wave" style="animation-delay:0.7s" d="M0,0L9,-15" stroke="#fcd9bd" stroke-width="4" stroke-linecap="round"/></g></g></g>
-<rect y="438" width="360" height="40" fill="#8b5cf6"/><rect y="478" width="360" height="170" fill="#1e1b4b"/>
-<line x1="0" y1="590" x2="360" y2="590" stroke="#c4b5fd" stroke-width="4" stroke-dasharray="26 22" class="in-dash"/>
-<!-- COCINERA -->
-<g transform="translate(262,452)"><g class="in-bob">
-<path d="M-30,-152C-46,-112-42,-76-30,-62L30,-62C42,-76 46,-112 30,-152Z" fill="#3b2314"/>
-<path d="M-27,-74L27,-74L40,-6L8,-6L0,-48L-8,-6L-40,-6Z" fill="url(#inPant)"/>
-<path d="M-42,-6h34v8h-36zM8,-6h34v8h-32z" fill="#7c2d12"/>
-<rect x="-28" y="-78" width="56" height="7" rx="3" fill="#fbbf24"/>
-<path d="M-26,-126Q0,-134 26,-126L29,-102Q22,-88 27,-78L-27,-78Q-22,-88 -29,-102Z" fill="url(#inHn)"/>
-<text y="-98" font-size="8" text-anchor="middle" fill="#1f6fe0">★ ★ ★ ★ ★</text>
-<g transform="translate(24,-120)"><g class="in-wave2"><path d="M0,0L10,22L22,-4" fill="none" stroke="#fde7da" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="-6" r="5" fill="#fde7da"/></g><circle r="9" fill="#1f6fe0"/></g>
-<rect x="-6" y="-136" width="12" height="14" fill="#fde7da"/>
-<ellipse cy="-152" rx="23" ry="26" fill="#fde7da"/>
-<path d="M-25,-152C-29,-186 29,-190 25,-152C21,-168 6,-173 -4,-170C-14,-168 -22,-162 -25,-152Z" fill="#3b2314"/>
-<path d="M-24,-160C-10,-175 10,-175 24,-160" fill="none" stroke="#ec4899" stroke-width="5" stroke-linecap="round"/>
-<g class="in-blink"><ellipse cx="-9" cy="-150" rx="4.6" ry="5" fill="#fff"/><circle cx="-9" cy="-150" r="3" fill="#6b3a1e"/><ellipse cx="9" cy="-150" rx="4.6" ry="5" fill="#fff"/><circle cx="9" cy="-150" r="3" fill="#6b3a1e"/>
-<path d="M-14,-155Q-9,-159 -4,-155M4,-155Q9,-159 14,-155" fill="none" stroke="#2b1408" stroke-width="1.6" stroke-linecap="round"/></g>
-<circle cx="-14" cy="-141" r="4" fill="#fda4af" opacity=".55"/><circle cx="14" cy="-141" r="4" fill="#fda4af" opacity=".55"/>
-<path d="M-7,-138Q0,-133 7,-138Q0,-142 -7,-138Z" fill="#dc2626"/>
-<g transform="translate(-24,-120)"><circle r="9" fill="#1f6fe0"/><g class="in-arm"><path d="M0,0L-6,26L-22,44" fill="none" stroke="#fde7da" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-22" cy="45" r="5" fill="#fde7da"/>
-<g class="in-panhand"><line x1="-22" y1="46" x2="-8" y2="58" stroke="#374151" stroke-width="4" stroke-linecap="round"/><circle cx="-30" cy="34" r="14" fill="#374151"/><circle cx="-30" cy="34" r="10" fill="#6b7280"/><path d="M-37,30Q-33,26 -28,27" stroke="#e5e7eb" stroke-width="2" fill="none" stroke-linecap="round"/></g></g></g>
-</g></g>
-<!-- SARTÉN EN VUELO -->
-<g transform="translate(208,368)"><g class="in-fx"><g class="in-fy"><g class="in-fr"><circle r="14" fill="#374151"/><circle r="10" fill="#6b7280"/><line x1="12" y1="0" x2="30" y2="5" stroke="#374151" stroke-width="4" stroke-linecap="round"/></g></g></g></g>
-<!-- REPARTIDOR EN MOTO MONTAÑESA 250 -->
-<g transform="translate(130,545)"><g class="in-moto">
-<ellipse cy="2" rx="86" ry="6" fill="#000" opacity=".3"/>
-<g transform="translate(-54,-27)"><g class="in-wh"><circle r="27" fill="#111827"/><circle r="27" fill="none" stroke="#374151" stroke-width="5" stroke-dasharray="4 4"/><circle r="19" fill="#9ca3af"/><circle r="17" fill="#1f2937"/><g stroke="#d1d5db" stroke-width="1.5"><line x1="0" y1="0" x2="19.0" y2="0.0"/><line x1="0" y1="0" x2="13.4" y2="13.4"/><line x1="0" y1="0" x2="-0.0" y2="19.0"/><line x1="0" y1="0" x2="-13.4" y2="13.4"/><line x1="0" y1="0" x2="-19.0" y2="-0.0"/><line x1="0" y1="0" x2="-13.4" y2="-13.4"/><line x1="0" y1="0" x2="0.0" y2="-19.0"/><line x1="0" y1="0" x2="13.4" y2="-13.4"/></g><circle r="4" fill="#e5e7eb"/></g></g><g transform="translate(54,-27)"><g class="in-wh"><circle r="27" fill="#111827"/><circle r="27" fill="none" stroke="#374151" stroke-width="5" stroke-dasharray="4 4"/><circle r="19" fill="#9ca3af"/><circle r="17" fill="#1f2937"/><g stroke="#d1d5db" stroke-width="1.5"><line x1="0" y1="0" x2="19.0" y2="0.0"/><line x1="0" y1="0" x2="13.4" y2="13.4"/><line x1="0" y1="0" x2="-0.0" y2="19.0"/><line x1="0" y1="0" x2="-13.4" y2="13.4"/><line x1="0" y1="0" x2="-19.0" y2="-0.0"/><line x1="0" y1="0" x2="-13.4" y2="-13.4"/><line x1="0" y1="0" x2="0.0" y2="-19.0"/><line x1="0" y1="0" x2="13.4" y2="-13.4"/></g><circle r="4" fill="#e5e7eb"/></g></g>
-<path d="M-82,-70L-18,-76L-8,-66L-74,-62Z" fill="#111827"/>
-<path d="M-90,-66L-70,-78L-60,-64Z" fill="#f97316"/>
-<rect x="-86" y="-100" width="34" height="28" rx="5" fill="#16a34a"/><text x="-69" y="-81" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">G</text>
-<rect x="-30" y="-52" width="46" height="26" rx="6" fill="#6b7280"/><rect x="-24" y="-46" width="14" height="12" rx="2" fill="#374151"/>
-<path d="M-12,-70Q10,-86 34,-68L26,-56L-6,-58Z" fill="#f97316"/>
-<path d="M54,-27L40,-104" stroke="#d1d5db" stroke-width="7" stroke-linecap="round"/><path d="M60,-27L46,-100" stroke="#6b7280" stroke-width="3"/>
-<path d="M40,-108L66,-94Q74,-88 64,-84L48,-84Z" fill="#f97316"/>
-<path d="M38,-104L22,-108" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
-<circle cx="52" cy="-86" r="6" fill="#fde047"/>
-<path d="M-60,-48L-20,-40L-6,-30" stroke="#9ca3af" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-4,-40L-84,-58" stroke="#d1d5db" stroke-width="5" stroke-linecap="round"/>
-<path d="M-30,-74L-26,-108" stroke="#86efac" stroke-width="22" stroke-linecap="round"/>
-<rect x="-58" y="-122" width="26" height="34" rx="5" fill="#fbbf24"/><rect x="-54" y="-118" width="18" height="6" rx="2" fill="#f59e0b"/>
-<path d="M-32,-72L0,-62L-8,-34" fill="none" stroke="#111827" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-8,-34l16,0" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
-<circle cx="-22" cy="-126" r="13" fill="#fde7da"/><path d="M-36,-128A14 14 0 0 1 -8,-128L-8,-124L-36,-124Z" fill="#16a34a"/><path d="M-12,-128L-4,-126L-12,-120Z" fill="#111827"/><rect x="-36" y="-126" width="30" height="5" fill="#bbf7d0" opacity=".0"/>
-<g transform="translate(-20,-106)"><g class="in-catch"><path d="M0,0L22,12L44,2" fill="none" stroke="#86efac" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="2" r="5.5" fill="#fde7da"/></g></g>
-</g></g>
-</g>
-</svg>
-<div class="in-b"><div style="display:flex;justify-content:center;align-items:flex-end;gap:6px"><div style="width:5px;height:130px;background:#e5e7eb;border-radius:4px"></div><svg class="in-flag" width="150" height="90" viewBox="0 0 150 90"><rect width="150" height="90" fill="#fff"/><rect width="150" height="30" fill="#1f6fe0"/><rect y="60" width="150" height="30" fill="#1f6fe0"/><g fill="#1f6fe0" font-size="17" text-anchor="middle" font-family="sans-serif"><text x="75" y="51">★</text><text x="55" y="45">★</text><text x="95" y="45">★</text><text x="55" y="63">★</text><text x="95" y="63">★</text></g></svg></div><div class="in-title" style="margin-top:14px">Golosa</div><p style="margin-top:6px;font-weight:700;opacity:.9">Desayunos &amp; Comidas Rápidas 🇭🇳</p></div>
-<div class="in-c"><div class="in-bien">¡Bienvenid@s!</div><div><span class="ch" style="animation-delay:9.10s,9.80s">🏍️</span><span class="ch" style="animation-delay:9.28s,9.98s">🧑‍🍳</span><span class="ch" style="animation-delay:9.46s,10.16s">🍽️</span><span class="ch" style="animation-delay:9.64s,10.34s">🧑</span><span class="ch" style="animation-delay:9.82s,10.52s">👧</span><span class="ch" style="animation-delay:10.00s,10.70s">🧒</span><span class="ch" style="animation-delay:10.18s,10.88s">🏍️</span><span class="ch" style="animation-delay:10.36s,11.06s">👩‍🍳</span></div></div>
-<button @click="intro = false" class="absolute top-4 right-4 z-10 bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full" style="margin-top:env(safe-area-inset-top,0px)">Saltar ›</button>
+<div x-show="intro && !role" x-cloak x-init="setTimeout(() => intro = false, 2000)" x-transition:leave="transition duration-500" x-transition:leave-end="opacity-0" class="intro home-font flex flex-col items-center justify-center" role="img" aria-label="Bienvenida Golosa">
+  <div class="text-center space-y-5 px-6" style="animation:inPop .7s .15s both">
+    <div style="display:flex;justify-content:center;align-items:flex-end;gap:6px">
+      <div style="width:5px;height:110px;background:#e5e7eb;border-radius:4px"></div>
+      <svg class="in-flag" width="140" height="84" viewBox="0 0 150 90"><rect width="150" height="90" fill="#fff"/><rect width="150" height="30" fill="#1f6fe0"/><rect y="60" width="150" height="30" fill="#1f6fe0"/><g fill="#1f6fe0" font-size="17" text-anchor="middle" font-family="sans-serif"><text x="75" y="51">★</text><text x="55" y="45">★</text><text x="95" y="45">★</text><text x="55" y="63">★</text><text x="95" y="63">★</text></g></svg>
+    </div>
+    <div class="in-title">Golosa</div>
+    <p style="margin-top:2px;font-weight:700;opacity:.95;font-size:15px">Desayunos &amp; Comidas Rápidas 🇭🇳</p>
+    <div class="in-bien" style="animation-delay:.4s;opacity:1;animation:inPop .6s .4s both">¡Bienvenid@s!</div>
+  </div>
+  <button @click="intro = false" class="absolute top-4 right-4 z-10 bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full" style="margin-top:env(safe-area-inset-top,0px)">Saltar ›</button>
 </div>
 <div x-show="!role" x-cloak class="home-font home-anim flex-1 min-h-screen text-white p-6 flex flex-col justify-center space-y-4">
 <!-- FONDO ANIMADO: siluetas de vendedores trabajando -->
@@ -381,7 +361,15 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <span class="rise" style="left:58%;animation-delay:-9s">☕</span>
 <span class="rise" style="left:80%;animation-delay:-3s">🥞</span>
 </div>
-<div class="text-center space-y-1 home-title"><div class="home-chef">👩‍🍳</div><h1 class="text-[1.7rem] leading-tight font-extrabold tracking-tight" style="text-shadow:0 4px 14px rgba(15,10,40,.45)"><span x-text="authView === 'home' ? '¿Cómo quieres iniciar sesión?' : '¡Golosa te da la bienvenida!'"></span></h1><p class="text-base font-bold text-white" x-text="cust && cust.name ? cust.name : 'Estimado cliente'"></p><p class="text-sm text-brand-100">Desayunos &amp; Comidas Rápidas</p></div>
+<div class="text-center space-y-2 home-title">
+  <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-3 py-1 text-[11px] font-bold text-amber-200 mb-1">✨ Nueva interfaz · v2</div>
+  <div class="home-chef">👩‍🍳</div>
+  <h1 class="text-[1.7rem] leading-tight font-extrabold tracking-tight" style="text-shadow:0 4px 14px rgba(15,10,40,.45)">
+    <span x-text="authView === 'home' ? '¿Cómo quieres iniciar sesión?' : '¡Golosa te da la bienvenida!'"></span>
+  </h1>
+  <p class="text-base font-bold text-white" x-text="cust && cust.name ? cust.name : 'Estimado cliente'"></p>
+  <p class="text-sm text-brand-100">Desayunos &amp; Comidas Rápidas</p>
+</div>
 <template x-if="authView === 'home'"><div class="space-y-3">
 <button @click="goAuth('custLogin')" style="--d:.2s" class="fl-btn fl-slide w-full bg-white text-brand-700 font-bold py-3.5 rounded-2xl">🛒 Soy cliente</button>
 <button @click="goAuth('sellerLogin')" style="--d:.55s" class="fl-btn fl-slide w-full bg-amber-400 text-slate-900 font-bold py-3.5 rounded-2xl">🧑‍🍳 Soy vendedora</button>
@@ -402,8 +390,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <p class="text-sm text-center" x-text="cust ? 'Hola, ' + cust.name + '. Escribe tu clave.' : 'Primera vez: tu clave de acceso es 1234'"></p>
 <input type="password" inputmode="numeric" x-model="authPass" @keydown.enter="custEnter()" placeholder="Clave" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <button @click="custEnter()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Entrar</button>
-<button @click="googleEnter()" class="w-full bg-white/10 border border-white/30 text-white font-bold py-3 rounded-xl text-sm">🔵 Continuar con Google</button>
-<button @click="recKind = 'customer'; recKey = ''; recMsg = ''; goAuth('recover')" class="w-full text-xs text-brand-100 underline">Olvidé mi clave / cambié de celular</button>
 <button x-show="cust && cust.credId && webauthnOk" @click="bioEnter()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">👆 Entrar con huella / patrón</button>
 <button x-show="cust" @click="goAuth('custReset'); resetPhone = ''; custForm.pass = ''" class="w-full text-xs text-amber-200 underline">Olvidé mi clave</button>
 <p class="text-xs text-amber-200 text-center" x-text="authError"></p>
@@ -415,32 +401,8 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <input type="tel" inputmode="numeric" x-model="custForm.phone" placeholder="Tu número de celular" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="password" x-model="custForm.pass" placeholder="Crea tu propia clave (mín. 4)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="tel" inputmode="numeric" x-model="custForm.ref" placeholder="¿Te invitó un amigo? Escribe su código (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<button @click="custCreate()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Guardar y entrar</button>
-<p class="text-xs text-amber-200 text-center" x-text="authError"></p>
-</div></template>
-<template x-if="authView === 'custGoogle'"><div class="space-y-3">
-<div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3"><img :src="gUser && gUser.photo" class="w-12 h-12 rounded-full" alt=""><div class="text-sm min-w-0"><p class="font-bold truncate" x-text="gUser && gUser.name"></p><p class="text-xs text-brand-100 truncate" x-text="gUser && gUser.email"></p></div></div>
-<p class="text-xs text-center text-brand-100">Completa tus datos para recibir tus pedidos</p>
-<input type="tel" inputmode="numeric" x-model="gForm.phone" placeholder="Número de celular" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="text" x-model="gForm.address" placeholder="Dirección escrita (colonia, calle, referencia)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<button @click="custGetGps()" class="w-full bg-white/10 border border-white/30 text-white font-bold py-2.5 rounded-xl text-sm" x-text="custGps ? '✅ Ubicación GPS guardada' : '📍 Compartir mi ubicación GPS'"></button>
-<button @click="googleFinish()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Crear mi cuenta</button>
-<p class="text-xs text-amber-200 text-center" x-text="authError || custGpsMsg"></p>
-<button @click="goAuth('custLogin')" class="w-full text-xs text-brand-100 underline">Volver</button>
-</div></template>
-<template x-if="authView === 'recover'"><div class="space-y-3">
-<p class="text-sm text-center" x-text="recKind === 'rider' ? 'Recuperar acceso de repartidor' : 'Recuperar mi cuenta'"></p>
-<p class="text-xs text-center text-brand-100">Pide una clave temporal. Te la enviarán por WhatsApp si tu cuenta está registrada.</p>
-<input type="text" x-model="recKey" autocapitalize="off" :placeholder="recKind === 'rider' ? 'Tu número de usuario' : 'Tu número de celular'" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<button @click="recoverRequest()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Pedir clave temporal</button>
-<template x-if="recKind === 'customer'"><div class="space-y-2 bg-white/10 rounded-2xl p-3"><p class="text-xs text-center text-brand-100">¿Ya recibiste la clave temporal?</p>
-<input type="text" x-model="recCode" autocapitalize="characters" placeholder="Clave temporal" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="password" x-model="recNew1" placeholder="Nueva clave (mín. 4)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="password" x-model="recNew2" placeholder="Repite la nueva clave" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<button @click="recoverUse()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Entrar con la clave temporal</button></div></template>
-<p x-show="recKind === 'rider'" class="text-[11px] text-center text-brand-100">Cuando la recibas, entra con tu usuario y esa clave: te pedirá crear una nueva.</p>
-<p class="text-xs text-amber-200 text-center" x-text="recMsg || authError"></p>
-<button @click="goAuth(recKind === 'rider' ? 'riderLogin' : 'custLogin')" class="w-full text-xs text-brand-100 underline">Volver</button>
+<button @click="custCreate()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl active:scale-95 transition">Guardar y entrar</button>
+<p x-show="authError" class="text-xs font-bold text-center bg-rose-500/90 text-white rounded-xl py-2 px-3" x-text="authError"></p>
 </div></template>
 <template x-if="authView === 'custReset'"><div class="space-y-3">
 <p class="text-sm text-center">Recuperar mi clave</p>
@@ -469,7 +431,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <input type="text" x-model="riderUser" autocapitalize="off" placeholder="Número de usuario" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="password" x-model="authPass" @keydown.enter="riderEnter()" placeholder="Contraseña" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <button @click="riderEnter()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Entrar</button>
-<button @click="recKind = 'rider'; recKey = riderUser; recMsg = ''; goAuth('recover')" class="w-full text-[11px] text-center text-brand-100 underline">¿Olvidaste tu contraseña? Pedir clave temporal</button>
+<p class="text-[11px] text-center text-brand-100">¿Olvidaste tu contraseña? Pide una clave temporal al administrador.</p>
 <p class="text-xs text-amber-200 text-center" x-text="authError"></p>
 <button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
 </div></template>
@@ -492,65 +454,74 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 
 <!-- CLIENTE -->
-<div x-show="role === 'customer'" x-cloak class="flex-1 flex flex-col pb-32">
-<!-- HEADER CLIENTE -->
-<div class="bg-gradient-to-r from-brand-800 via-brand-700 to-indigo-700 text-white p-4 sticky top-0 z-30 shadow-md">
-<!-- PORTADA / HERO COCINERA GOLOSA -->
-<div class="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-white/15">
-  <div class="flex items-center gap-3">
-    <div class="relative w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center shrink-0 shadow-inner overflow-hidden border border-white/20">
-      <span class="text-3xl select-none">👩‍🍳</span>
-      <span class="absolute -bottom-1 -right-1 text-sm">🍳</span>
+<div x-show="role === 'customer'" x-cloak class="flex-1 flex flex-col pb-32 cust-shell">
+<!-- HEADER CLIENTE (estilo referencia) -->
+<div class="cust-top sticky top-0 z-30 px-4 pt-3 pb-3">
+  <div class="flex items-center justify-between gap-2 mb-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-semibold text-muted">Entregar en</p>
+      <button @click="openAddressModal()" class="flex items-center gap-1 min-w-0 text-left">
+        <span class="text-sm font-extrabold text-ink truncate max-w-[200px]" x-text="cust && cust.address ? cust.address : 'Agregar dirección'"></span>
+        <span class="text-orange text-xs">▼</span>
+      </button>
     </div>
-    <div>
-      <h1 class="font-black text-base sm:text-lg leading-tight tracking-tight text-amber-300 drop-shadow-sm">¡Golosa te da la bienvenida!</h1>
-      <p class="text-xs font-semibold text-brand-100 flex items-center gap-1 mt-0.5">
-        <span>👋</span>
-        <span class="text-white font-bold" x-text="cust && cust.name ? cust.name : 'Estimado cliente'"></span>
-      </p>
+    <div class="flex items-center gap-2 shrink-0">
+      <button @click="openOffers()" aria-label="Ofertas" class="relative w-10 h-10 rounded-full bg-[#f4f0f7] flex items-center justify-center active:scale-95">
+        <span class="text-base">🔔</span>
+        <span x-show="unreadOffers.length > 0" class="absolute -top-0.5 -right-0.5 bg-rosepromo text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1" x-text="unreadOffers.length"></span>
+      </button>
+      <button @click="logout()" class="text-[11px] font-bold text-muted px-2 py-1">Salir</button>
     </div>
   </div>
-  <div class="flex items-center gap-2 shrink-0">
-  <button @click="openOffers()" aria-label="Ofertas" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-xl flex items-center justify-center active:scale-95 transition"><span class="text-lg">🔔</span><span x-show="unreadOffers.length > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="unreadOffers.length"></span></button>
-  <button @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-lg text-sm mr-1">⚙️</button><button @click="logout()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition">Salir</button>
-</div>
-</div>
-<!-- BARRA DE DIRECCIÓN PERMANENTE -->
-<div class="bg-black/20 rounded-xl p-2.5 flex items-center justify-between text-xs">
-<div class="truncate mr-2"><span class="text-brand-200 font-bold">📍 Entregar en: </span><span class="text-white font-medium truncate" x-text="cust && cust.address ? cust.address : 'Toca para agregar dirección'"></span></div>
-<button @click="openAddressModal()" class="bg-white text-brand-800 font-extrabold px-2.5 py-1 rounded-lg shrink-0 active:scale-95 transition">✏️ Cambiar</button>
-</div>
+  <div class="cust-search flex items-center gap-2 px-3 py-2.5">
+    <span class="text-muted">🔍</span>
+    <input type="search" placeholder="Buscar en el menú..." class="flex-1 bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none" x-model="menuQuery" @input="menuQuery = $event.target.value">
+  </div>
 </div>
 
 <!-- TAB 1: MENÚ / PLATOS (CLIENTE) -->
-<div x-show="custTab === 'menu'" class="p-4 space-y-4 flex-1">
-<button @click="openBuild()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 rounded-2xl p-4 shadow-lg text-left active:scale-95 transition"><span class="block text-[10px] font-extrabold uppercase tracking-wider">⭐ Premium</span><span class="block font-extrabold text-base">Arma tu desayuno a tu gusto</span><span class="block text-sm font-bold" x-text="'Por ' + formatMoney(buildBase) + ' · huevo + 3 complementos + acompañamiento'"></span></button>
+<div x-show="custTab === 'menu'" class="px-4 pt-3 pb-4 space-y-4 flex-1">
+<!-- Banner naranja asimétrico -->
+<button type="button" @click="openBuild()" class="banner-orange w-full text-left p-4 sm:p-5 relative min-h-[132px] active:scale-[.99] transition">
+  <div class="relative z-10 max-w-[62%] text-white">
+    <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90 mb-1">⭐ Especial</p>
+    <h2 class="text-[28px] sm:text-[32px] font-extrabold text-white">Arma tu desayuno</h2>
+    <p class="text-sm font-medium text-white/90 mt-1" x-text="'Desde ' + formatMoney(buildBase) + ' · a tu gusto'"></p>
+    <span class="inline-flex mt-3 bg-white text-[#ff7633] text-xs font-extrabold px-3 py-1.5 rounded-full">Pedir ahora →</span>
+  </div>
+  <div class="absolute right-2 bottom-0 top-0 w-[42%] flex items-end justify-center text-7xl sm:text-8xl pointer-events-none select-none opacity-95">🍳🥞</div>
+</button>
 
-<template x-if="customCart.length > 0"><div class="space-y-2"><h3 class="font-bold text-slate-800 text-sm">Tus platos con complementos</h3>
-<template x-for="(c, i) in customCart" :key="i"><div class="flex justify-between items-center bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="min-w-0 mr-2"><p class="text-xs font-bold text-slate-800" x-text="c.name"></p><p class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(c.price)"></p></div><button @click="customCart.splice(i, 1)" class="text-rose-600 text-xs font-bold">Quitar</button></div></template></div></template>
+<template x-if="customCart.length > 0"><div class="space-y-2"><h3 class="font-bold text-ink text-sm">Tus platos con complementos</h3>
+<template x-for="(c, i) in customCart" :key="i"><div class="flex justify-between items-center bg-white border border-line rounded-2xl p-3"><div class="min-w-0 mr-2"><p class="text-xs font-bold text-ink" x-text="c.name"></p><p class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(c.price)"></p></div><button @click="customCart.splice(i, 1)" class="text-rosepromo text-xs font-bold">Quitar</button></div></template></div></template>
 
-<div class="flex justify-between items-center pt-1"><h2 class="font-bold text-slate-800 text-base">Menú del Día</h2><span class="text-xs text-slate-400" x-text="visibleMenu.length + ' platos'"></span></div>
+<div class="flex justify-between items-center pt-1">
+  <h2 class="font-extrabold text-ink text-[25px] leading-tight tracking-tight">Populares</h2>
+  <span class="chip-soft" x-text="filteredMenu.length + ' platos'"></span>
+</div>
 
 <!-- CUADRÍCULA DE PLATOS CON FOTO -->
-<template x-if="visibleMenu.length === 0"><p class="text-xs text-slate-400 bg-slate-50 rounded-xl p-4 text-center">El menú aún no está disponible. Intenta más tarde.</p></template>
-<div class="grid grid-cols-2 gap-3">
-<template x-for="item in visibleMenu" :key="item.name">
-<div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between hover:shadow-md transition">
-<div @click="openItem(item)" class="relative h-32 bg-slate-100 flex items-center justify-center overflow-hidden border-b border-slate-100 cursor-pointer">
-<template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy"></template>
-<template x-if="!item.image"><span class="text-4xl opacity-60">🍽️</span></template>
+<template x-if="filteredMenu.length === 0"><p class="text-sm text-muted bg-white border border-line rounded-2xl p-6 text-center">No hay platos que coincidan. Prueba otra búsqueda.</p></template>
+<div class="grid grid-cols-2 gap-3 sm:gap-4">
+<template x-for="item in filteredMenu" :key="item.name">
+<div class="card-food flex flex-col">
+<div @click="openItem(item)" class="relative aspect-[4/3] bg-[#f4f0f7] flex items-center justify-center overflow-hidden cursor-pointer">
+<template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy" alt=""></template>
+<template x-if="!item.image"><span class="text-5xl opacity-40">🍽️</span></template>
+<span x-show="item.comps && item.comps.length" class="absolute top-2 left-2 chip-soft">⭐ Extra</span>
 </div>
-<div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-<div @click="openItem(item)" class="cursor-pointer">
-<p class="font-bold text-slate-800 text-xs line-clamp-1" x-text="item.name"></p>
-<p x-show="item.comps && item.comps.length" class="text-[10px] font-bold text-amber-600">⭐ Con complementos</p>
-<p class="text-[11px] text-slate-400 line-clamp-1" x-text="item.desc || 'Desayuno fresco hecho al momento'"></p>
-<p class="text-xs text-brand-600 font-extrabold mt-1" x-text="formatMoney(item.price)"></p>
+<div class="p-3 flex-1 flex flex-col justify-between gap-2">
+<div @click="openItem(item)" class="cursor-pointer space-y-0.5">
+<p class="font-bold text-ink text-sm leading-tight line-clamp-2" x-text="item.name"></p>
+<p class="text-[12px] text-muted line-clamp-1" x-text="item.desc || 'Hecho al momento'"></p>
 </div>
-<div class="flex items-center justify-between pt-1">
-<button @click="changeQty(item, -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-slate-700 active:bg-slate-200">−</button>
-<span class="text-xs font-bold" x-text="cart[item.name] || 0"></span>
-<button @click="changeQty(item, 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold active:bg-brand-700">+</button>
+<div class="flex items-center justify-between gap-2">
+<p class="text-sm text-brand-600 font-extrabold" x-text="formatMoney(item.price)"></p>
+<div class="flex items-center gap-1">
+<button type="button" @click="changeQty(item, -1)" class="w-8 h-8 rounded-full bg-[#f4f0f7] font-bold text-ink text-sm active:scale-95" aria-label="Quitar">−</button>
+<span class="text-sm font-bold w-5 text-center text-ink" x-text="cart[item.name] || 0"></span>
+<button type="button" @click="changeQty(item, 1)" class="btn-add flex items-center justify-center text-lg leading-none active:scale-95" aria-label="Agregar">+</button>
+</div>
 </div>
 </div>
 </div>
@@ -561,7 +532,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <textarea x-model="orderNote" rows="2" placeholder="Ej: Frijoles fritos con queso, tortilla bien caliente..." class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea></div>
 
 <div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3"><span class="text-sm text-brand-800">Total</span><strong class="text-brand-700 text-base" x-text="formatMoney(cartTotal)"></strong></div>
-<button @click="openCheckout()" :disabled="busy || cartTotal <= 0" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-md">🛒 Confirmar compra</button>
+<button @click="openCheckout()" :disabled="busy || cartTotal <= 0" class="w-full btn-orange disabled:opacity-50 py-3.5 active:scale-[.98] transition">🛒 Confirmar compra</button>
 <p class="text-xs text-rose-600 text-center" x-text="orderMsg"></p>
 
 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><p class="font-bold text-slate-700">Mi cuenta</p><p x-text="cust ? 'Nombre: ' + cust.name : ''"></p><p x-text="cust ? 'Celular: ' + cust.phone : ''"></p><p x-show="cust && webauthnOk"><button @click="cust && cust.credId ? null : enableBio()" class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-lg" x-text="cust && cust.credId ? '👆 Huella / patrón activado' : '👆 Activar huella / patrón'"></button></p>
@@ -571,7 +542,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <!-- TAB 2: MI PEDIDO / ESTADO (CLIENTE) -->
 <div x-show="custTab === 'status'" class="p-5 space-y-4 flex-1">
 <h2 class="font-bold text-slate-800 text-base">Estado de tu Pedido</h2>
-<div x-show="cfg.sellerPhoto || cfg.sellerDisplay" class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><img x-show="cfg.sellerPhoto" :src="cfg.sellerPhoto" class="w-10 h-10 rounded-full object-cover" alt=""><p class="text-xs text-slate-700">Te atiende <b x-text="cfg.sellerDisplay || 'la vendedora'"></b> 👩‍🍳</p></div>
 <template x-if="trackableOrder"><div class="bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-4 space-y-2 shadow-sm">
 <div class="flex items-center gap-3"><span class="text-3xl" x-text="vehIcon(trackableOrder)"></span><div class="min-w-0"><p class="font-extrabold text-slate-800 text-sm" x-text="trackableOrder.status === 'on_the_way' ? '¡Tu pedido va en camino!' : 'Tu pedido ya tiene repartidor'"></p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + ' · ' + (trackableOrder.status === 'on_the_way' ? vehVerb(trackableOrder) : 'saldrá en cuanto acepte la entrega')"></p></div></div>
 <button @click="openTrack(trackableOrder)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📍 Rastrear pedido</button>
@@ -620,29 +590,31 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </div>
 
 <!-- FRANJA COMPARTIR (BANDERA HONDURAS) -->
-<button @click="showShare = true" class="fixed left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-center justify-center gap-2 bg-sky-600 text-white text-xs font-bold py-2 px-3 shadow-lg active:scale-95 transition" style="bottom:calc(4.25rem + env(safe-area-inset-bottom,0px))"><span class="text-base">🇭🇳</span><span>Comparte la APK con un amigo y participa por premios gratis</span></button>
+<button @click="showShare = true" class="fixed left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-center justify-center gap-2 bg-[#401472] text-white text-[11px] font-bold py-2 px-3 shadow-lg active:scale-95 transition" style="bottom:calc(4.6rem + env(safe-area-inset-bottom,0px))"><span class="text-base">🇭🇳</span><span>Comparte la APK con un amigo y participa por premios gratis</span></button>
 
 <!-- BARRA DE NAVEGACIÓN INFERIOR (CLIENTE) -->
-<nav class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
-<button @click="custTab = 'menu'" :class="custTab === 'menu' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🍔</span><span>Menú / Platos</span></button>
-<button @click="custTab = 'status'" :class="custTab === 'status' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Mi Pedido</span><span x-show="orderSent && orderStatus !== 'delivered'" class="absolute -top-0.5 right-2 w-2 h-2 rounded-full bg-emerald-500"></span></button>
-<button @click="custTab = 'history'" :class="custTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🧾</span><span>Historial</span></button>
+<nav class="bottom-nav nav-cust fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-end justify-around px-1 pt-1 pb-1" style="padding-bottom:calc(0.35rem + env(safe-area-inset-bottom,0px))">
+<button type="button" @click="custTab = 'menu'" :class="custTab === 'menu' ? 'active text-brand-600' : 'text-muted'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🏠</span><span>Inicio</span>
+</button>
+<button type="button" @click="custTab = 'history'" :class="custTab === 'history' ? 'active text-brand-600' : 'text-muted'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🧾</span><span>Historial</span>
+</button>
+<button type="button" @click="openCheckout()" class="nav-center flex flex-col items-center justify-center text-[10px] font-extrabold relative" aria-label="Carrito">
+  <span class="text-xl leading-none">🛒</span>
+  <span x-show="cartTotal > 0" class="absolute -top-1 -right-1 bg-white text-orange text-[10px] font-black rounded-full min-w-[18px] h-[18px] flex items-center justify-center border border-orange" x-text="cartItems.reduce((a,i)=>a+i.qty,0)"></span>
+</button>
+<button type="button" @click="custTab = 'status'" :class="custTab === 'status' ? 'active text-brand-600' : 'text-muted'" class="nav-item relative flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🛵</span><span>Pedido</span>
+  <span x-show="orderSent && orderStatus !== 'delivered'" class="absolute top-1 right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</button>
+<button type="button" @click="openOffers()" :class="'text-muted'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
+  <span class="text-xl mb-0.5">🔔</span><span>Ofertas</span>
+</button>
 </nav>
 </div>
 
 
-<!-- AJUSTES (cliente / vendedora) -->
-<div x-show="showSettings" x-cloak class="fixed inset-0 z-[65] bg-black/60 flex items-end justify-center" @click.self="showSettings = false"><div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[92vh] overflow-y-auto">
-<div class="flex justify-between items-center"><h3 class="font-bold text-slate-800">⚙️ Mis ajustes</h3><button @click="showSettings = false" class="text-slate-400 text-xl" aria-label="Cerrar">✕</button></div>
-<div class="flex items-center gap-3"><img x-show="setF.photo" :src="setF.photo" class="w-16 h-16 rounded-full object-cover border-2 border-brand-400" alt="Mi foto"><div x-show="!setF.photo" class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-2xl">👤</div><label class="text-[11px] font-bold text-brand-700">📷 Cambiar foto<input type="file" accept="image/*" @change="setPhotoPick($event)" class="block text-xs mt-1 w-40"></label></div>
-<input type="text" x-model="setF.name" placeholder="Nombre" class="w-full text-base p-2.5 border border-slate-300 rounded-xl">
-<template x-if="role === 'customer'"><div class="space-y-2"><input type="tel" x-model="setF.phone" placeholder="Número de celular" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><p class="text-[10px] text-slate-400">Si cambias tu número, vuelve a entrar con el nuevo.</p><input type="text" x-model="setF.address" placeholder="Dirección escrita" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><button @click="custGetGps()" class="w-full bg-sky-100 text-sky-700 font-bold py-2 rounded-xl text-xs" x-text="custGps ? '✅ Ubicación GPS lista (se guarda al presionar Guardar)' : '📍 Actualizar mi ubicación GPS'"></button></div></template>
-<p class="text-[11px] font-bold text-slate-600">Cambiar clave (opcional)</p>
-<input type="password" x-model="setF.cur" placeholder="Clave actual" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><input type="password" x-model="setF.new1" placeholder="Nueva clave" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><input type="password" x-model="setF.new2" placeholder="Repite la nueva clave" class="w-full text-base p-2.5 border border-slate-300 rounded-xl">
-<button @click="saveSettings()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl">Guardar cambios</button>
-<p x-show="setF.msg" class="text-xs text-center text-rose-600" x-text="setF.msg"></p>
-<p class="text-[10px] text-slate-400 text-center" x-text="role === 'customer' ? 'Tu foto, nombre y dirección los ven la vendedora y el repartidor que atiende tu pedido.' : 'Tu foto y tu nombre los ven los clientes.'"></p>
-</div></div>
 <!-- REPARTIDOR -->
 <div x-show="role === 'rider'" x-cloak class="flex-1 flex flex-col bg-slate-50 pb-10">
 <div class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white p-4 sticky top-0 z-30 shadow-md space-y-2">
@@ -680,7 +652,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <template x-for="o in riderQueue" :key="o.id">
 <div :class="o.riderId ? 'border-sky-400 ring-2 ring-sky-200' : 'border-emerald-200'" class="bg-white border rounded-2xl p-4 space-y-2 shadow-sm">
 <span :class="o.riderId ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="o.riderId ? '📌 Asignado a ti por la vendedora' : 'Sin asignar · puedes tomarlo'"></span>
-<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+<div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 El cliente compartió su GPS (verás el punto exacto en el mapa)' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
@@ -696,7 +668,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <template x-if="riderMine.length === 0"><p class="text-center py-10 text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">No tienes entregas en curso.</p></template>
 <template x-for="o in riderMine" :key="o.id">
 <div class="bg-white border border-sky-200 rounded-2xl p-4 space-y-2 shadow-sm">
-<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+<div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 GPS del cliente disponible' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
@@ -721,7 +693,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 space-y-2"><p class="text-xs font-bold text-amber-900">💵 Efectivo que debes entregar a la vendedora</p><p class="text-2xl font-black text-amber-900" x-text="formatMoney(riderStats.owesSeller)"></p>
 <input type="number" inputmode="decimal" x-model="riderRemit.amount" placeholder="Cantidad en números (L.)" class="w-full text-base p-2 border border-slate-300 rounded-lg"><label class="block text-[11px] font-bold text-slate-600">📎 Recibo de pago (foto)<input type="file" accept="image/*" @change="pickReceipt($event, riderRemit)" class="block w-full text-xs mt-1"></label><img x-show="riderRemit.receipt" :src="riderRemit.receipt" class="h-24 rounded-lg border border-slate-200 object-cover" alt="Recibo">
 <button @click="riderRemitSend()" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-lg text-sm">Registrar entrega de efectivo</button><p x-show="riderRemit.msg" class="text-xs text-rose-600 text-center" x-text="riderRemit.msg"></p></div>
-<template x-if="(cfg.sellerAccounts || []).length"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1"><div class="flex items-center gap-2"><img x-show="cfg.sellerPhoto" :src="cfg.sellerPhoto" class="w-8 h-8 rounded-full object-cover" alt=""><p class="text-xs font-bold text-slate-700" x-text="'Cuentas de ' + (cfg.sellerDisplay || 'la vendedora')"></p></div><template x-for="(a, i) in cfg.sellerAccounts" :key="i"><p class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p></template></div></template>
+<template x-if="(cfg.sellerAccounts || []).length"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1"><p class="text-xs font-bold text-slate-700">Cuentas de la vendedora</p><template x-for="(a, i) in cfg.sellerAccounts" :key="i"><p class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p></template></div></template>
 <div class="space-y-1"><p class="text-xs font-bold text-slate-700">Mis pagos</p><template x-for="p in payments.slice().sort((a, b) => b.at - a.at).slice(0, 10)" :key="p.id"><div class="flex justify-between bg-white border border-slate-200 rounded-xl p-2 text-[11px]"><span x-text="(p.type === 'seller_to_rider' ? 'Recibí pago · ' : 'Entregué efectivo · ') + new Date(p.at).toLocaleDateString('es-HN')"></span><b x-text="formatMoney(p.amount)"></b></div></template></div>
 </div>
 <!-- AJUSTES DEL REPARTIDOR -->
@@ -800,7 +772,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
-<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
+<div class="flex items-center space-x-2"><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
 <button @click="openSearch()" aria-label="Buscar" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
 <button @click="openQuickSaleModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center shadow-md active:scale-95 transition"><i class="fa-solid fa-bolt mr-1 text-sm"></i> Venta Rápida</button></div>
 </div>
@@ -1040,14 +1012,11 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <!-- PEDIDOS EN LINEA -->
 <div x-show="activeTab === 'orders'" x-cloak class="space-y-4">
 <div class="grid grid-cols-2 gap-2"><button @click="openWallet()" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs shadow active:scale-95 transition">💼 Cartera y pagos</button><button @click="activeTab = 'done'" class="bg-brand-600 text-white font-bold py-2.5 rounded-xl text-xs shadow active:scale-95 transition">📜 Pedidos realizados</button></div>
-<template x-if="pendingResets.length"><div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2"><p class="text-xs font-extrabold text-amber-900" x-text="'🔑 Solicitudes de clave (' + pendingResets.length + ')'"></p>
-<template x-for="r in pendingResets" :key="r.id"><div class="flex items-center justify-between gap-2 bg-white rounded-xl p-2 text-xs"><div class="min-w-0"><p class="font-bold truncate" x-text="r.name"></p><p class="text-slate-400" x-text="(r.kind === 'rider' ? 'Repartidor #' : 'Cliente ') + r.key"></p></div><button @click="resetGenerate(r)" class="bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg shrink-0">Generar clave</button></div></template></div></template>
-<template x-if="recShown"><div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3 space-y-2"><p class="text-sm font-extrabold text-emerald-800">Clave temporal para <span x-text="recShown.name"></span></p><p class="text-2xl font-black tracking-widest text-center" x-text="recShown.code"></p><a :href="recShown.wa" target="_blank" rel="noopener" class="block text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button @click="recShown = null" class="w-full text-[11px] text-slate-500 underline">Cerrar</button></div></template>
 <div><h2 class="font-bold text-slate-800 text-base">Pedidos en línea</h2><p class="text-xs text-slate-500">Pedidos nuevos de clientes por confirmar</p></div>
 <template x-if="pendingOrders.length === 0"><p class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">No hay pedidos pendientes.</p></template>
 <template x-for="o in pendingOrders" :key="o.id">
 <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
-<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone + ' · ' + formatDateTime(new Date(o.createdAt).toISOString())"></p></div><span class="font-extrabold text-brand-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+<div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone + ' · ' + formatDateTime(new Date(o.createdAt).toISOString())"></p></div><span class="font-extrabold text-brand-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-white border border-amber-200 rounded-lg p-2">📍 Dirección: <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 El cliente compartió su GPS · ver en mapa</a>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
@@ -1063,7 +1032,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <template x-if="confirmedToday.length === 0"><p class="text-center py-4 text-xs text-slate-400">Aún no hay pedidos confirmados hoy.</p></template>
 <template x-for="o in confirmedToday" :key="o.id">
 <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-9 h-9 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-xs" x-text="o.customerName"></p><p class="text-[11px] text-slate-500" x-text="itemsText(o)"></p><p class="text-[10px] text-slate-400" x-text="payLabel(o) + ' · ' + statusLabel(o.status)"></p></div><span class="font-extrabold text-emerald-600 text-xs" x-text="'+ ' + formatMoney(o.total)"></span></div>
+<div class="flex justify-between items-start"><div><p class="font-bold text-slate-800 text-xs" x-text="o.customerName"></p><p class="text-[11px] text-slate-500" x-text="itemsText(o)"></p><p class="text-[10px] text-slate-400" x-text="payLabel(o) + ' · ' + statusLabel(o.status)"></p></div><span class="font-extrabold text-emerald-600 text-xs" x-text="'+ ' + formatMoney(o.total)"></span></div>
 <p x-show="o.riderName" class="text-[11px] font-bold text-sky-700" x-text="'🛵 ' + o.riderName + (o.vehicle ? ' · ' + vehicleOf(o).label : '') + (o.status === 'on_the_way' ? ' · en camino' : ' · asignado, esperando que acepte')"></p>
 <a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 GPS del cliente · ver en mapa</a>
 <template x-if="o.status === 'confirmed' || o.status === 'on_the_way'"><div class="space-y-2">
@@ -1098,7 +1067,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <label class="block text-[11px] text-slate-600">Pago al repartidor por entrega (L.) · puedes cambiarlo en cada pedido<input type="number" min="0" x-model="cfgForm.riderPay" class="w-full text-base p-2 border border-slate-300 rounded-lg mt-1"></label>
 <button @click="saveCfg()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">Guardar costos</button></div>
 <template x-for="r in riders" :key="r.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
-<div class="flex items-center gap-2"><img x-show="r.photo" :src="r.photo" class="w-9 h-9 rounded-full object-cover" alt=""><p class="font-bold text-sm text-slate-800" x-text="'🛵 ' + r.name + ' · #' + r.id"></p></div>
+<p class="font-bold text-sm text-slate-800" x-text="'🛵 ' + r.name + ' · #' + r.id"></p>
 <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold"><div class="rounded-lg bg-emerald-100 text-emerald-800 p-2"><p>Ganó hoy</p><p class="text-sm" x-text="formatMoney(riderBal(r.id).today)"></p></div><div class="rounded-lg bg-rose-100 text-rose-700 p-2"><p>Le debes</p><p class="text-sm" x-text="formatMoney(riderBal(r.id).sellerOwes)"></p></div><div class="rounded-lg bg-amber-100 text-amber-800 p-2"><p>Te debe (efectivo)</p><p class="text-sm" x-text="formatMoney(riderBal(r.id).owesSeller)"></p></div></div>
 <template x-if="(r.accounts || []).length"><div class="space-y-1"><p class="text-[11px] font-bold text-slate-600">Cuentas del repartidor</p><template x-for="(a, i) in r.accounts" :key="i"><p class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p></template></div></template>
 </div></template>
@@ -1137,7 +1106,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <p class="text-[11px] text-slate-500">Esta clave solo se muestra ahora. Al entrar por primera vez, el repartidor deberá crear la suya.</p>
 <div class="flex gap-2"><a :href="'https://wa.me/?text=' + encodeURIComponent(riderShareText(riderCreated))" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button @click="riderCreated = null" class="px-3 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-xs">Cerrar</button></div>
 </div></template>
-<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">🔑 Clave de la vendedora</p><button @click="sellerResetTemp()" class="w-full bg-amber-500 text-white font-bold py-2 rounded-lg text-xs">Generar clave temporal</button><p x-show="sellerTemp" class="text-center text-xl font-black tracking-widest" x-text="sellerTemp"></p><p x-show="sellerTemp" class="text-[11px] text-slate-500 text-center">Entrégasela; ella la cambia en ⚙️ Ajustes.</p></div>
 <template x-if="riders.length === 0"><p class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay repartidores registrados.</p></template>
 <template x-for="r in riders" :key="r.id">
 <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
@@ -1605,15 +1573,29 @@ if (this.authPass === this.cust.pass) { this.startCustomer(); } else { this.auth
 else { this.authError = 'Clave incorrecta'; }
 },
 custCreate() {
-const f = this.custForm;
-const phone = String(f.phone).replace(/\D/g, '');
-if (!f.name.trim()) { this.authError = 'Escribe tu nombre'; return; }
-if (phone.length < 8) { this.authError = 'Escribe un celular válido'; return; }
-if (String(f.pass).length < 4 || f.pass === '1234') { this.authError = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
-this.cust = { name: f.name.trim(), phone: phone, pass: f.pass, address: (f.address || '').trim() };
-try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
-this.startCustomer();
-this.registerReferral(f.ref); f.ref = '';
+this.authError = '';
+const f = this.custForm || {};
+const name = String(f.name || '').trim();
+const phone = String(f.phone || '').replace(/\D/g, '');
+const pass = String(f.pass || '');
+if (!name) { this.authError = 'Escribe tu nombre'; return; }
+if (phone.length < 8) { this.authError = 'Escribe un celular válido (mín. 8 dígitos)'; return; }
+if (pass.length < 4) { this.authError = 'La clave debe tener al menos 4 caracteres'; return; }
+if (pass === '1234') { this.authError = 'No uses 1234. Crea otra clave'; return; }
+try {
+  this.cust = { name: name, phone: phone, pass: pass, address: String(f.address || '').trim() };
+  try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
+  const ref = f.ref;
+  this.custForm = { name: '', phone: '', pass: '', ref: '' };
+  this.authPass = '';
+  this.authView = 'home';
+  this.startCustomer();
+  this.showNotification('Cuenta creada. ¡Bienvenido/a!');
+  try { this.registerReferral(ref); } catch (e) {}
+} catch (err) {
+  console.error('custCreate', err);
+  this.authError = 'No se pudo crear la cuenta. Intenta de nuevo.';
+}
 },
 resetPhone: '',
 showCheckout: false, payMethod: '', paidWith: '', proofData: '', proofName: '', checkoutMsg: '', showMyOrders: false,
@@ -1640,103 +1622,6 @@ async markDelivered(o) {
 try { await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt: Date.now() }); this.showNotification('Pedido entregado'); } catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
 },
 // ===================== REPARTIDOR =====================
-// ===== Cuentas: Google, recuperación, ajustes =====
-gUser: null, gForm: { phone: '', address: '' }, recKind: 'customer', recKey: '', recCode: '', recNew1: '', recNew2: '', recMsg: '', resets: [], recShown: null, sellerTemp: '',
-showSettings: false, setF: { name: '', phone: '', address: '', photo: '', cur: '', new1: '', new2: '', msg: '' },
-get pendingResets() { return this.resets.filter(r => r.status === 'pending').sort((a, b) => a.at - b.at); },
-genCode() { const al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = crypto.getRandomValues(new Uint8Array(6)); return Array.from(a, x => al[x % al.length]).join(''); },
-saveCustLocal() { try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {} },
-custSyncProfile() {
-const c = this.cust; if (!c || !window.FB) return;
-window.FB.setCustomer(c.phone, { name: c.name, phone: c.phone, address: c.address || '', photo: c.photo || '', email: c.email || '', uid: c.uid || '', gps: this.custGps || null, updatedAt: Date.now() }).catch(() => {});
-},
-async googleEnter() {
-this.authError = '';
-let g; try { g = await window.FB.googleSignIn(); } catch (e) { this.authError = 'No se pudo abrir Google. Revisa Internet o entra con tu clave.'; return; }
-let prof = null; try { prof = await window.FB.findCustomerByUid(g.uid); } catch (e) {}
-if (prof) { this.cust = { name: prof.name, phone: prof.phone, pass: this.genCode() + this.genCode(), address: prof.address || '', photo: prof.photo || g.photo, email: g.email, uid: g.uid }; this.saveCustLocal(); this.startCustomer(); return; }
-this.gUser = g; this.gForm = { phone: '', address: '' }; this.authView = 'custGoogle';
-},
-async googleFinish() {
-const g = this.gUser, ph = String(this.gForm.phone).replace(/\D/g, '');
-if (!g) { this.goAuth('custLogin'); return; }
-if (ph.length < 8) { this.authError = 'Escribe un celular válido'; return; }
-let ex = null; try { ex = await window.FB.getCustomer(ph); } catch (e) {}
-if (ex && ex.uid && ex.uid !== g.uid) { this.authError = 'Ese celular ya está registrado en otra cuenta'; return; }
-this.cust = { name: (ex && ex.name) || g.name, phone: ph, pass: this.genCode() + this.genCode(), address: this.gForm.address.trim() || (ex && ex.address) || '', photo: (ex && ex.photo) || g.photo || '', email: g.email, uid: g.uid };
-this.saveCustLocal(); this.authError = ''; this.startCustomer();
-},
-async recoverRequest() {
-this.recMsg = '';
-const kind = this.recKind, key = kind === 'rider' ? this.riderNorm(this.recKey) : String(this.recKey).replace(/\D/g, '');
-if (!key) { this.recMsg = 'Escribe tu ' + (kind === 'rider' ? 'número de usuario' : 'celular'); return; }
-try {
-const prof = kind === 'rider' ? await window.FB.getRider(key) : await window.FB.getCustomer(key);
-if (!prof) { this.recMsg = 'No encontramos una cuenta con ese dato. Si es tu primera vez, regístrate.'; return; }
-if (kind === 'rider' && prof.active === false) { this.recMsg = 'Tu usuario está desactivado. Habla con el administrador'; return; }
-await window.FB.addReset(kind + '_' + key, { kind: kind, key: key, name: prof.name, phone: prof.phone || '', status: 'pending', at: Date.now() });
-this.recMsg = '✅ Solicitud enviada. Cuando te manden la clave temporal vuelve aquí.';
-} catch (e) { this.recMsg = 'No se pudo enviar. Revisa Internet'; }
-},
-async recoverUse() {
-const key = String(this.recKey).replace(/\D/g, ''), code = this.recCode.trim().toUpperCase();
-if (!key || !code) { this.recMsg = 'Escribe tu celular y la clave temporal'; return; }
-if (this.recNew1.length < 4 || this.recNew1 === '1234') { this.recMsg = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
-if (this.recNew1 !== this.recNew2) { this.recMsg = 'Las claves nuevas no coinciden'; return; }
-let r, prof; try { r = await window.FB.getReset('customer_' + key); prof = await window.FB.getCustomer(key); } catch (e) { this.recMsg = 'No se pudo conectar. Revisa Internet'; return; }
-if (!r || r.status !== 'ready' || !r.tempHash || r.tempHash !== await this.sha('rec:' + key + ':' + code) || Date.now() - (r.readyAt || 0) > 48 * 3600000 || !prof) { this.recMsg = 'Clave temporal incorrecta o vencida'; return; }
-this.cust = { name: prof.name, phone: key, pass: this.recNew1, address: prof.address || '', photo: prof.photo || '', email: prof.email || '', uid: prof.uid || '' };
-this.saveCustLocal(); window.FB.updateReset('customer_' + key, { status: 'used', usedAt: Date.now(), tempHash: '' }).catch(() => {});
-this.recCode = ''; this.recNew1 = ''; this.recNew2 = ''; this.recMsg = ''; this.startCustomer();
-},
-async resetGenerate(r) {
-const code = this.genCode();
-try {
-if (r.kind === 'rider') { await window.FB.updateRiderAuth(r.key, { hash: await this.riderHash(r.key, code), mustChange: true, resetAt: Date.now() }); await window.FB.updateReset(r.id, { status: 'done', doneAt: Date.now() }); }
-else await window.FB.updateReset(r.id, { status: 'ready', tempHash: await this.sha('rec:' + r.key + ':' + code), readyAt: Date.now() });
-const ph = String(r.phone || r.key).replace(/\D/g, ''), full = ph.length === 8 ? '504' + ph : ph;
-this.recShown = { name: r.name, code: code, wa: 'https://wa.me/' + full + '?text=' + encodeURIComponent('Golosa: tu clave temporal es ' + code + (r.kind === 'rider' ? '. Entra con tu usuario #' + r.key + ' y crea una nueva.' : '. Úsala en "Olvidé mi clave" y crea una nueva. Vence en 48 horas.')) };
-} catch (e) { this.showNotification('No se pudo generar. Revisa Internet'); }
-},
-async sellerHashNow() { try { const a = await window.FB.getAuthCfg(); return (a && a.sellerHash) || this.SELLER_HASH; } catch (e) { return this.SELLER_HASH; } },
-async sellerResetTemp() { const c = this.genCode(); try { await window.FB.setAuthCfg({ sellerHash: await this.sha(c) }); this.sellerTemp = c; } catch (e) { this.showNotification('No se pudo generar. Revisa Internet'); } },
-openSettings() {
-const c = this.cust || {}, f = { cur: '', new1: '', new2: '', msg: '' };
-this.setF = this.role === 'customer' ? Object.assign(f, { name: c.name || '', phone: c.phone || '', address: c.address || '', photo: c.photo || '' }) : Object.assign(f, { name: this.cfg.sellerDisplay || this.sellerName || '', phone: '', address: '', photo: this.cfg.sellerPhoto || '' });
-this.showSettings = true;
-},
-async setPhotoPick(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.setF.photo = await this.imgData(f, 160, .7); },
-async saveSettings() {
-const f = this.setF; f.msg = '';
-if (!f.name.trim()) { f.msg = 'Escribe tu nombre'; return; }
-const wantsPass = !!(f.cur || f.new1 || f.new2);
-if (this.role === 'customer') {
-const old = this.cust.phone, ph = String(f.phone).replace(/\D/g, '');
-if (ph.length < 8) { f.msg = 'Escribe un celular válido'; return; }
-if (ph !== old) { let ex = null; try { ex = await window.FB.getCustomer(ph); } catch (e) {} if (ex && ex.uid !== this.cust.uid) { f.msg = 'Ese número ya está registrado'; return; } }
-if (wantsPass) {
-if (String(this.cust.pass) !== f.cur) { f.msg = 'La clave actual no coincide'; return; }
-if (f.new1.length < 4 || f.new1 === '1234') { f.msg = 'La clave nueva debe tener 4 o más caracteres (distinta de 1234)'; return; }
-if (f.new1 !== f.new2) { f.msg = 'Las claves nuevas no coinciden'; return; }
-this.cust.pass = f.new1;
-}
-Object.assign(this.cust, { name: f.name.trim(), phone: ph, address: f.address.trim(), photo: f.photo || '' });
-this.saveCustLocal(); this.custSyncProfile(); this.showSettings = false;
-if (ph !== old) { this.showNotification('Número cambiado. Vuelve a entrar con el nuevo'); this.logout(); } else this.showNotification('Ajustes guardados ✅');
-return;
-}
-try {
-if (wantsPass) {
-if (await this.sha(f.cur) !== await this.sellerHashNow()) { f.msg = 'La clave actual no coincide'; return; }
-if (f.new1.length < 4) { f.msg = 'La clave nueva debe tener al menos 4 caracteres'; return; }
-if (f.new1 !== f.new2) { f.msg = 'Las claves nuevas no coinciden'; return; }
-await window.FB.setAuthCfg({ sellerHash: await this.sha(f.new1) });
-}
-await window.FB.setConfig({ sellerDisplay: f.name.trim(), sellerPhoto: f.photo || '' });
-this.showSettings = false; this.showNotification('Ajustes guardados ✅');
-} catch (e) { f.msg = 'No se pudo guardar. Revisa Internet'; }
-},
-// ===== fin cuentas =====
 // ===== Dinero: envío, ganancias, cartera =====
 cfg: { shipFee: 0, riderPay: 0, cycleStart: 0, sellerAccounts: [] }, cfgForm: { shipFee: 0, riderPay: 0 }, payments: [], payView: null,
 payForm: { riderId: '', type: 'seller_to_rider', amount: '', receipt: '', msg: '' }, riderRemit: { amount: '', receipt: '', msg: '' },
@@ -2358,18 +2243,30 @@ this.custForm.pass = '';
 this.startCustomer();
 },
 startCustomer() {
-this.role = 'customer'; this.authError = '';
-if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; }));
-this.startConfig(); this.custSyncProfile();
+if (!this.cust || !this.cust.phone) {
+  this.authError = 'Cuenta incompleta. Vuelve a registrarte.';
+  this.authView = 'custProfile';
+  return;
+}
+this.role = 'customer';
+this.authError = '';
+this.authView = 'home';
+this.custTab = 'menu';
+try {
+  if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; }));
+} catch (e) { console.error(e); }
+this.startConfig();
 try { this.offersSeen = JSON.parse(localStorage.getItem('sabor_offers_seen_' + this.cust.phone) || '[]'); } catch (e) { this.offersSeen = []; }
-if (window.FB) this.unsubs.push(window.FB.watchOffers(this.cust.phone, (l, added) => {
-this.offers = l;
-if (added.length) { this.showNotification('🎁 ¡Tienes una oferta nueva!'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
-}));
+try {
+  if (window.FB) this.unsubs.push(window.FB.watchOffers(this.cust.phone, (l, added) => {
+    this.offers = l;
+    if (added.length) { this.showNotification('🎁 ¡Tienes una oferta nueva!'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  }));
+} catch (e) { console.error(e); }
 },
 async sellerEnter() {
 if (!this.authName.trim()) { this.authError = 'Escribe tu nombre'; return; }
-if (await this.sha(this.authPass) !== await this.sellerHashNow()) { this.authError = 'Clave incorrecta'; return; }
+if (await this.sha(this.authPass) !== this.SELLER_HASH) { this.authError = 'Clave incorrecta'; return; }
 this.sellerName = this.authName.trim(); this.role = 'seller'; this.activeTab = 'orders'; this.authError = ''; this.startStaff();
 },
 async adminEnter() {
@@ -2385,7 +2282,6 @@ added.filter(o => o.status === 'pending').forEach(o => this.notifyOrder(o));
 }));
 if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
 this.startConfig(); if (window.FB) this.unsubs.push(window.FB.watchPayments(null, l => { this.payments = l; }));
-if (window.FB) this.unsubs.push(window.FB.watchResets(l => { this.resets = l; }));
 if (this.role === 'admin' && window.FB) this.unsubs.push(window.FB.watchReferrals((l, ch) => {
 this.referrals = l;
 ch.forEach(r => {
@@ -2429,7 +2325,14 @@ this.showItem = false;
 if (buy) this.openCheckout(); else this.showNotification('Agregado al pedido. ¡Sigue comprando!');
 },
 changeQty(item, d) { const q = Math.max(0, (this.cart[item.name] || 0) + d); this.cart = Object.assign({}, this.cart, { [item.name]: q }); },
+menuQuery: '',
 get visibleMenu() { return (this.menuItems && this.menuItems.length > 0) ? this.menuItems : this.dishes; },
+get filteredMenu() {
+  const q = String(this.menuQuery || '').trim().toLowerCase();
+  const list = this.visibleMenu || [];
+  if (!q) return list;
+  return list.filter(i => (i.name || '').toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
+},
 get cartItems() { return this.visibleMenu.filter(i => (this.cart[i.name] || 0) > 0).map(i => ({ name: i.name, price: i.price, qty: this.cart[i.name] })).concat(this.customCart.map(c => ({ name: c.name, price: c.price, qty: c.qty }))); },
 get cartTotal() { return this.cartItems.reduce((a, i) => a + i.price * i.qty, 0); },
 openCheckout() {
@@ -2474,7 +2377,7 @@ this.busy = true; this.checkoutMsg = '';
 const now = Date.now();
 const order = { customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
 if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.grandTotal; }
-order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee; order.custPhoto = (this.cust && this.cust.photo) || '';
+order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee;
 if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
@@ -2780,8 +2683,7 @@ todayDateFormatted() { return new Date().toLocaleDateString('es-HN', { weekday: 
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyD8-tWvD-AhoWDrCUcqsyphpaCVtE6QMkI",
   authDomain: "saborcontrol-30cbd.firebaseapp.com",
@@ -2818,18 +2720,6 @@ window.FB = {
   deleteRider: async id => { await deleteDoc(doc(db, "riders", id)); await deleteDoc(doc(db, "riderAuth", id)); },
   watchRiders: cb => onSnapshot(collection(db, "riders"), s => cb(toList(s)), err),
   watchRider: (id, cb) => onSnapshot(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
-  // --- Cuentas: Google, perfiles, recuperación ---
-  googleSignIn: async () => { const m = await import(AUTH_URL), r = await m.signInWithPopup(m.getAuth(app), new m.GoogleAuthProvider()), u = r.user; return { uid: u.uid, name: u.displayName || "", email: u.email || "", photo: u.photoURL || "" }; },
-  googleSignOut: async () => { const m = await import(AUTH_URL); return m.signOut(m.getAuth(app)); },
-  getCustomer: async ph => { const s = await getDoc(doc(db, "customers", ph)); return s.exists() ? { id: s.id, ...s.data() } : null; },
-  setCustomer: (ph, f) => setDoc(doc(db, "customers", ph), f, { merge: true }),
-  findCustomerByUid: async uid => { const s = await getDocs(query(collection(db, "customers"), where("uid", "==", uid))); return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() }; },
-  addReset: (id, r) => setDoc(doc(db, "resets", id), r),
-  getReset: async id => { const s = await getDoc(doc(db, "resets", id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
-  updateReset: (id, f) => updateDoc(doc(db, "resets", id), f),
-  watchResets: cb => onSnapshot(collection(db, "resets"), s => cb(toList(s)), err),
-  getAuthCfg: async () => { const s = await getDoc(doc(db, "config", "auth")); return s.exists() ? s.data() : null; },
-  setAuthCfg: f => setDoc(doc(db, "config", "auth"), f, { merge: true }),
   // --- Costos, pagos ---
   watchConfig: cb => onSnapshot(doc(db, "config", "shipping"), s => cb(s.exists() ? s.data() : null), err),
   setConfig: f => setDoc(doc(db, "config", "shipping"), f, { merge: true }),
