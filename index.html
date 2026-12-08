@@ -371,42 +371,6 @@ body.rider-fullscreen .rider-bottom-nav {
 }
 </style>
 
-
-<style id="golosa-modern-login-skin">
-/* Rediseño visual de portada: conserva intactas las acciones y la lógica Alpine */
-.home-anim{background:radial-gradient(ellipse at 50% 18%,#6416c9 0%,#30006f 46%,#10002e 100%)!important;background-size:180% 180%!important;animation:golosaAurora 12s ease-in-out infinite!important;padding:calc(22px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px))!important;justify-content:flex-start!important;gap:14px!important;min-height:100dvh!important;}
-@keyframes golosaAurora{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
-.home-bg{opacity:.48!important;background:radial-gradient(circle at 15% 18%,#a855f7 0 2px,transparent 3px),radial-gradient(circle at 85% 28%,#f0abfc 0 2px,transparent 3px),radial-gradient(circle at 10% 76%,#c084fc 0 3px,transparent 4px);background-size:120px 150px,170px 180px,190px 210px}
-.home-bg .sil{opacity:.08!important;color:#e9d5ff!important}
-.home-bg .orb{filter:blur(55px)!important;opacity:.42!important}
-.home-bg .rise{filter:drop-shadow(0 0 9px #f0abfc);animation-duration:10s!important}
-.home-title{z-index:2;position:relative;margin-top:3px!important;}
-.home-chef{font-size:clamp(100px,30vw,150px)!important;line-height:1.12;filter:drop-shadow(0 15px 18px rgba(0,0,0,.45))!important;animation:chefHero 3s ease-in-out infinite!important;position:relative}
-.home-chef:after{content:"✨";position:absolute;font-size:25px;right:-20px;top:16px;animation:glint 1.8s ease-in-out infinite}
-@keyframes chefHero{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(2deg)}}
-@keyframes glint{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(25deg)}}
-.home-title h1{font-size:clamp(2rem,8vw,2.8rem)!important;line-height:1.05!important;font-weight:900!important;text-shadow:0 4px 0 #6b21a8,0 8px 22px rgba(0,0,0,.45)!important;}
-.home-title h1 span{display:inline-block}
-.home-title h1 span:after{content:"";display:block;width:70%;height:5px;border-radius:99px;background:linear-gradient(90deg,#facc15,#fb923c);margin:8px auto 0;box-shadow:0 0 15px #facc15;transform:skewX(-25deg)}
-.home-title p.text-base{font-size:1.1rem!important;font-weight:800!important;margin-top:14px!important}
-.home-title p.text-sm{font-size:.92rem!important;letter-spacing:.02em;color:#f3e8ff!important}
-.home-anim>template + div,.home-anim>div:not(.home-bg){position:relative;z-index:2}
-.home-anim .space-y-3{display:flex;flex-direction:column;gap:13px!important;position:relative;z-index:3}
-.home-anim .fl-btn{min-height:68px!important;border-radius:24px!important;font-size:clamp(1.05rem,4.5vw,1.3rem)!important;font-weight:900!important;letter-spacing:-.02em!important;animation:fadeUp .7s var(--d,0s) both,buttonFloat 4s calc(var(--d,0s) + .7s) ease-in-out infinite!important;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.55)!important}
-@keyframes buttonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.home-anim .fl-btn:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.42) 48%,transparent 68%);transform:translateX(-120%);animation:buttonShine 4.8s ease-in-out infinite;pointer-events:none}
-@keyframes buttonShine{0%,65%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
-.home-anim .fl-btn.bg-white{background:linear-gradient(110deg,#fff,#f3e8ff)!important;color:#3b0764!important;border-color:#e879f9!important;box-shadow:0 0 0 4px rgba(217,70,239,.16),0 10px 0 #8618bb,0 18px 28px rgba(0,0,0,.42)!important}
-.home-anim .fl-btn.bg-amber-400{background:linear-gradient(110deg,#fff02f,#ffad08)!important;color:#3b0764!important;border-color:#fff1a6!important;box-shadow:0 0 0 4px rgba(250,204,21,.15),0 10px 0 #b45309,0 18px 28px rgba(0,0,0,.42)!important}
-.home-anim .fl-btn.bg-emerald-400{background:linear-gradient(110deg,#4ade80,#00c98a)!important;color:#082f49!important;border-color:#a7f3d0!important;box-shadow:0 0 0 4px rgba(52,211,153,.15),0 10px 0 #047857,0 18px 28px rgba(0,0,0,.42)!important}
-.home-anim .fl-btn:active{transform:translateY(5px)!important;filter:brightness(.95)}
-.home-anim button[style*="box-shadow:none"]{min-height:40px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:1rem!important;color:#fff!important;text-shadow:0 2px 8px #2e1065}
-.home-anim .qr-wrap{background:rgba(30,0,70,.7)!important;border:1px solid rgba(255,255,255,.25)!important;padding:14px!important;border-radius:22px!important}
-.home-anim .admin-chef{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:50%!important;box-shadow:0 0 22px #d946ef!important}
-@media(max-height:760px){.home-anim{gap:8px!important;padding-top:10px!important}.home-chef{font-size:88px!important}.home-anim .fl-btn{min-height:57px!important}.home-title h1{font-size:1.8rem!important}}
-@media(prefers-reduced-motion:reduce){.home-anim,.home-chef,.home-chef:after,.home-anim .fl-btn,.home-anim .fl-btn:before{animation:none!important}}
-</style>
-
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'rider-fullscreen': role === 'rider' }" x-data="appData()" x-init="initApp()">
 
