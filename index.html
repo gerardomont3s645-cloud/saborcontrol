@@ -905,7 +905,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
-<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="activeTab = 'merchant'" aria-label="Mi restaurante y catálogo" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">🏪 Catálogo</button><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
+<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="activeTab = 'merchant'" aria-label="Mi restaurante y catálogo" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">🏪 Catálogo</button><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
 <button @click="openSearch()" aria-label="Buscar" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
 <button @click="openQuickSaleModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center shadow-md active:scale-95 transition"><i class="fa-solid fa-bolt mr-1 text-sm"></i> Venta Rápida</button></div>
 </div>
@@ -1076,18 +1076,19 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <div x-show="activeTab === 'dishes'" x-cloak class="space-y-4">
 <div class="flex justify-between items-center">
 <div><h2 class="font-bold text-slate-800 text-base">Menú y Recetas</h2><p class="text-xs text-slate-500">Calcula costos exactos y define precios de venta</p></div>
-<button x-show="role === 'admin'" @click="openDishModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-md"><i class="fa-solid fa-plus mr-1"></i> Nuevo Plato</button>
+<button x-show="role === 'seller'" @click="openDishModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-md"><i class="fa-solid fa-plus mr-1"></i> Nuevo Plato</button>
 </div>
 <div class="flex items-center bg-slate-100 rounded-xl px-3 border border-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
 <i class="fa-solid fa-magnifying-glass text-sm mr-2"></i>
 <input type="search" x-model="dishSearch" placeholder="Buscar plato (ej: hot dog)..." class="w-full bg-transparent text-base py-2.5 focus:outline-none">
 </div>
-<div x-show="role === 'admin'" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
+<div x-show="role === 'seller'" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
 <p class="font-bold text-amber-900 text-sm">⭐ Arma tu desayuno</p>
 <div class="flex items-center space-x-2"><label class="text-xs font-bold text-slate-700 w-24">Precio base (Lps)</label><input type="number" inputmode="decimal" x-model.number="build.price" @change="saveBuild()" class="flex-1 min-w-0 text-base p-2 border border-slate-300 rounded-xl focus:outline-none"></div>
 <p class="text-[11px] text-slate-500">Las opciones (huevo, complementos y acompañamiento) son fijas. Huevo picado con chorizo suma Lps. 15.00. Si cambias el precio, toca "Publicar menú y complementos".</p>
 </div>
-<button x-show="role === 'admin'" @click="publishMenu()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">📣 Publicar menú y complementos</button>
+<button x-show="role === 'seller'" @click="publishMenu()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">📣 Publicar menú y complementos</button>
+<p x-show="role === 'seller'" class="text-[11px] text-slate-500 -mt-2">Los clientes verán tu menú cuando el administrador lo apruebe.</p>
 <template x-if="dishSearch.trim() && filteredDishes.length === 0"><p class="text-center py-4 text-xs text-slate-400">No se encontró ningún plato con esa búsqueda.</p></template>
 <div class="space-y-3">
 <template x-for="dish in filteredDishes" :key="dish.id">
@@ -1098,12 +1099,12 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
     <template x-if="dish.image"><img :src="dish.image" class="w-full h-full object-cover"></template>
     <template x-if="!dish.image"><span class="text-2xl">🍽️</span></template>
   </div>
-  <div><h3 @click="openSellModal(dish)" class="font-bold text-slate-800 text-sm cursor-pointer" x-text="dish.name"></h3><span class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(dish.price)"></span></div>
+  <div><h3 @click="openSellModal(dish)" class="font-bold text-slate-800 text-sm cursor-pointer" x-text="dish.name"></h3><span class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(dish.price)"></span><span x-show="role === 'seller' && dishStatus(dish)" class="block text-[10px] font-bold text-slate-500" x-text="dishStatus(dish)"></span></div>
 </div>
 <div class="flex space-x-1">
 <button @click="openSellModal(dish)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center mr-1"><i class="fa-solid fa-cash-register mr-1"></i> Vender</button>
-<button x-show="role === 'admin'" @click="editDish(dish)" class="text-slate-400 hover:text-brand-600 p-1 text-xs"><i class="fa-solid fa-pen"></i></button>
-<button x-show="role === 'admin'" @click="deleteDish(dish.id)" class="text-slate-400 hover:text-rose-600 p-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+<button x-show="role === 'seller'" @click="editDish(dish)" class="text-slate-400 hover:text-brand-600 p-1 text-xs"><i class="fa-solid fa-pen"></i></button>
+<button x-show="role === 'seller'" @click="deleteDish(dish.id)" class="text-slate-400 hover:text-rose-600 p-1 text-xs"><i class="fa-solid fa-trash"></i></button>
 </div>
 </div>
 <div class="my-2.5 flex flex-wrap gap-1">
@@ -1148,21 +1149,54 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
  <div class="bg-white border rounded-2xl p-4 space-y-2"><h3 class="font-bold text-sm">🧾 Contabilidad privada · cuota semanal</h3><p class="text-xs text-slate-500">Las comisiones se generan automáticamente al marcar una orden como entregada.</p><template x-for="a in merchantAccounting" :key="a.merchantId"><div class="flex justify-between text-xs border-b py-2"><span x-text="a.name + ' · ' + a.orders + ' pedidos' "></span><b x-text="formatMoney(a.commission)"></b></div></template></div>
 </div>
 
+<!-- PUBLICACIONES DE COMERCIOS / APROBACIÓN (ADMIN) -->
+<div x-show="activeTab === 'publications' && role === 'admin'" x-cloak class="space-y-4">
+ <div><h2 class="font-bold text-slate-800 text-base">📋 Publicaciones de comercios</h2><p class="text-xs text-slate-500">Lo que sube cada comercio llega aquí. Los clientes solo ven lo que tú apruebas.</p></div>
+ <div class="grid grid-cols-2 gap-2">
+  <button @click="pubFilter='pending'" :class="pubFilter==='pending' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="rounded-xl py-2 text-xs font-bold">⏳ Por aprobar <span x-text="'(' + pendingPublications + ')'"></span></button>
+  <button @click="pubFilter='all'" :class="pubFilter==='all' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="rounded-xl py-2 text-xs font-bold">📚 Todas</button>
+ </div>
+ <template x-for="g in publicationGroups" :key="g.merchant.id"><section class="bg-white border border-slate-200 rounded-2xl p-3 space-y-3 shadow-sm">
+  <div class="flex gap-3 items-center"><img :src="g.merchant.cover || g.merchant.tempCover || ''" x-show="g.merchant.cover || g.merchant.tempCover" class="w-12 h-12 rounded-xl object-cover"><div class="min-w-0 flex-1"><b class="text-sm" x-text="g.merchant.name"></b><p class="text-[11px] text-slate-500" x-text="(g.merchant.zone || '') + ' · Alcance: ' + (g.merchant.visibility === 'zone' ? 'solo su zona' : 'todos los clientes')"></p></div></div>
+  <div class="flex flex-wrap gap-2">
+   <button @click="merchantVisibility(g.merchant,'zone')" class="bg-violet-100 text-violet-800 rounded-lg px-3 py-1.5 text-[11px] font-bold">📍 Alcance: solo zona</button>
+   <button @click="merchantVisibility(g.merchant,'all')" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-1.5 text-[11px] font-bold">🌎 Alcance: todos</button>
+   <button x-show="g.pending > 0" @click="approveAllMerchant(g.merchant)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[11px] font-bold" x-text="'✅ Aprobar todo (' + g.pending + ')'"></button>
+  </div>
+  <div x-show="g.showBuild" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+   <p class="text-xs font-bold text-amber-900">⭐ Arma tu desayuno · menú de complementos</p>
+   <p class="text-[11px] text-slate-600" x-text="'Precio base propuesto: ' + formatMoney(g.merchant.pendingBuild ? g.merchant.pendingBuild.price : 0) + ' · ' + ((g.merchant.pendingBuild && g.merchant.pendingBuild.options) ? g.merchant.pendingBuild.options.length : 0) + ' opciones'"></p>
+   <div class="flex flex-wrap gap-2"><button @click="approveBuild(g.merchant)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-xs font-bold">✅ Aprobar</button><button @click="editBuildPrice(g.merchant)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-1.5 text-xs font-bold">✏️ Modificar precio</button><button @click="rejectBuild(g.merchant)" class="bg-rose-100 text-rose-800 rounded-lg px-3 py-1.5 text-xs font-bold">Rechazar</button></div>
+  </div>
+  <template x-for="p in g.items" :key="p.id"><div class="border border-slate-100 rounded-xl p-2.5 space-y-2">
+   <div class="flex gap-3"><div class="w-16 h-16 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center shrink-0"><template x-if="(p.images && p.images.length) || p.image"><img :src="(p.images && p.images[0]) || p.image" class="w-full h-full object-cover"></template><template x-if="!((p.images && p.images.length) || p.image)"><span class="text-2xl">🍽️</span></template></div>
+    <div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="(p.category || 'Platos') + ' · ' + formatMoney(p.price)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700" x-text="'Precio que pidió el comercio: ' + formatMoney(p.sellerPrice)"></p><p x-show="p.desc" class="text-[11px] text-slate-600" x-text="p.desc"></p><p x-show="compsText(p)" class="text-[10px] text-amber-800" x-text="'⭐ ' + compsText(p)"></p><p class="text-[10px] font-bold" :class="(p.approval||'approved')==='approved' ? 'text-emerald-700' : ((p.approval==='rejected') ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p></div></div>
+   <div class="flex flex-wrap gap-2"><button x-show="(p.approval||'approved') !== 'approved'" @click="approveProduct(p)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-xs font-bold">✅ Aprobar</button><button @click="editProductPrice(p)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-1.5 text-xs font-bold">✏️ Modificar precio</button><button x-show="p.approval !== 'rejected'" @click="rejectProduct(p)" class="bg-rose-100 text-rose-800 rounded-lg px-3 py-1.5 text-xs font-bold">Rechazar</button></div>
+  </div></template>
+ </section></template>
+ <div x-show="publicationGroups.length === 0" class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300"><p class="text-2xl mb-1">✅</p><p class="text-sm font-semibold text-slate-600" x-text="pubFilter==='pending' ? 'No hay publicaciones pendientes' : 'Aún no hay publicaciones'"></p></div>
+</div>
+
 <!-- CATÁLOGO DEL COMERCIO (FASE 2) -->
 <div x-show="activeTab === 'catalog' && role === 'seller'" x-cloak class="space-y-3">
- <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3"><h2 class="font-extrabold text-violet-900">🍽️ Catálogo de mi restaurante</h2><p class="text-xs text-violet-800">Administra platos, bebidas y extras. Puedes añadir hasta 6 fotos por producto.</p></div>
+ <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3"><h2 class="font-extrabold text-violet-900">🍽️ Catálogo de mi restaurante</h2><p class="text-xs text-violet-800">Administra platos, bebidas y extras. Puedes añadir hasta 6 fotos por producto. Todo producto nuevo o modificado pasa por aprobación del administrador antes de que lo vean los clientes.</p></div>
  <form @submit.prevent="saveMerchantProduct()" class="bg-white border rounded-2xl p-4 space-y-2">
   <h3 class="font-bold text-sm text-slate-800" x-text="productEditing ? 'Editar producto' : 'Agregar producto' "></h3>
   <input x-model="productForm.name" required maxlength="80" placeholder="Nombre del producto" class="w-full text-base p-2.5 border rounded-xl">
   <div class="grid grid-cols-2 gap-2"><input type="number" min="0" step="0.01" x-model.number="productForm.price" required placeholder="Precio Lps." class="min-w-0 text-base p-2.5 border rounded-xl"><select x-model="productForm.category" class="min-w-0 text-base p-2.5 border rounded-xl"><option>Platos</option><option>Bebidas</option><option>Extras</option><option>Postres</option></select></div>
   <textarea x-model="productForm.desc" rows="2" placeholder="Descripción del producto" class="w-full text-base p-2.5 border rounded-xl"></textarea>
+  <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+   <div class="flex justify-between items-center"><label class="text-xs font-bold text-amber-800">⭐ Complementos (se suman al precio)</label><button type="button" @click="productForm.comps.push({ name: '', price: 0 })" class="text-xs font-bold text-brand-600">＋ Agregar</button></div>
+   <template x-for="(c, ci) in productForm.comps" :key="ci"><div class="flex items-center gap-2"><input type="text" x-model="c.name" placeholder="Ej: Queso extra" class="flex-1 min-w-0 text-base p-2 border border-slate-300 rounded-xl focus:outline-none"><input type="number" inputmode="decimal" step="0.01" min="0" x-model.number="c.price" placeholder="Lps" class="w-20 text-base p-2 border border-slate-300 rounded-xl focus:outline-none"><button type="button" @click="productForm.comps.splice(ci, 1)" class="text-rose-600 font-bold px-1">✕</button></div></template>
+   <p x-show="productForm.comps.length === 0" class="text-[11px] text-amber-700">Sin complementos. Toca "Agregar" para crear el primero.</p>
+  </div>
   <label class="block text-xs font-bold text-slate-700">Fotografías (máximo 6)</label><input type="file" accept="image/*" multiple @change="readProductImages($event)" class="w-full text-xs">
   <div class="grid grid-cols-3 gap-2"><template x-for="(im,i) in productForm.images" :key="i"><div class="relative"><img :src="im" class="w-full h-20 object-cover rounded-lg"><button type="button" @click="productForm.images.splice(i,1)" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-6 h-6">×</button></div></template></div>
   <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="productForm.available"> Disponible para clientes</label>
   <div class="grid grid-cols-2 gap-2"><button type="submit" class="bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">💾 Guardar producto</button><button type="button" @click="resetProductForm()" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Limpiar</button></div>
  </form>
  <div class="bg-white border rounded-2xl p-3 space-y-2"><div class="flex justify-between"><h3 class="font-bold text-sm">Mis productos</h3><span class="text-xs text-slate-500" x-text="sellerProducts.length + ' productos'"></span></div>
-  <template x-for="p in sellerProducts" :key="p.id"><div class="flex gap-3 border-b last:border-0 py-2"><img x-show="p.images && p.images.length" :src="p.images[0]" class="w-16 h-16 rounded-lg object-cover"><div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="p.category + ' · ' + formatMoney(p.price)"></p><p class="text-[10px]" :class="p.available ? 'text-emerald-700':'text-rose-600'" x-text="p.available ? 'Disponible':'Pausado'"></p><div class="flex gap-3 mt-1"><button @click="editMerchantProduct(p)" class="text-[11px] text-sky-700 underline font-bold">Editar</button><button @click="toggleMerchantProduct(p)" class="text-[11px] text-amber-700 underline font-bold" x-text="p.available ? 'Pausar':'Activar'"></button><button @click="deleteMerchantProduct(p)" class="text-[11px] text-rose-700 underline font-bold">Eliminar</button></div></div></div></template>
+  <template x-for="p in sellerProducts" :key="p.id"><div class="flex gap-3 border-b last:border-0 py-2"><img x-show="p.images && p.images.length" :src="p.images[0]" class="w-16 h-16 rounded-lg object-cover"><div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="p.category + ' · ' + formatMoney(p.price)"></p><p class="text-[10px]" :class="p.available ? 'text-emerald-700':'text-rose-600'" x-text="p.available ? 'Disponible':'Pausado'"></p><p class="text-[10px] font-bold" :class="(p.approval||'approved')==='approved' ? 'text-emerald-700' : ((p.approval==='rejected') ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700">El administrador ajustó el precio.</p><p x-show="p.approval === 'rejected' && p.rejectNote" class="text-[10px] text-rose-600" x-text="'Motivo: ' + p.rejectNote"></p><div class="flex gap-3 mt-1"><button @click="editMerchantProduct(p)" class="text-[11px] text-sky-700 underline font-bold">Editar</button><button @click="toggleMerchantProduct(p)" class="text-[11px] text-amber-700 underline font-bold" x-text="p.available ? 'Pausar':'Activar'"></button><button @click="deleteMerchantProduct(p)" class="text-[11px] text-rose-700 underline font-bold">Eliminar</button></div></div></div></template>
   <p x-show="sellerProducts.length===0" class="text-xs text-slate-400 text-center py-4">Todavía no has agregado productos.</p>
  </div>
 </div>
@@ -1341,6 +1375,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <button @click="activeTab = 'orders'" :class="activeTab === 'orders' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Pedidos</span><span x-show="pendingOrders.length > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingOrders.length"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-chart-pie text-lg mb-0.5"></i><span>Diagnóstico</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'merchants'" :class="activeTab === 'merchants' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Comercios</span></button>
+<button x-show="role === 'admin'" @click="activeTab = 'publications'" :class="activeTab === 'publications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span>Aprobar</span><span x-show="pendingPublications > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button>
 <button x-show="role === 'seller'" @click="activeTab = 'merchant'" :class="activeTab === 'merchant' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Mi comercio</span></button>
 <button @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
@@ -1744,7 +1779,7 @@ if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
 role: null, authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
 cust: null, custForm: { name: '', phone: '', pass: '', ref: '' }, showCustPass: false,
-menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], available:true }, productEditing:false, dispatchChoice:'auto', cart: {}, orderNote: '', orderSent: null, orderMsg: '', myOrders: [], busy: false,
+menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [],
 WA: '50494149886',
 SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
@@ -2641,15 +2676,59 @@ if (buy) this.openCheckout(); else this.showNotification('Agregado al pedido. ¡
 },
 changeQty(item, d) { const q = Math.max(0, (this.cart[item.name] || 0) + d); this.cart = Object.assign({}, this.cart, { [item.name]: q }); },
 selectCustomerMerchant(m) { this.selectedMerchantId=m.id; this.cart={}; this.customCart=[]; this.menuQuery=''; },
+// ===== Aprobación de publicaciones (vendedora envía · administrador aprueba) =====
+prodSig(p) { return JSON.stringify([String(p.name||'').trim(), Number(p.price)||0, p.desc||'', p.category||'', (p.images&&p.images[0])||p.image||'', (p.images||[]).length, (p.comps||[]).map(c=>[c.name,Number(c.price)||0])]); },
+dishProdId(d, mid) { return 'dish-' + mid + '-' + d.id; },
+dishStatus(d) { const p = (this.merchantProducts||[]).find(x => x.id === this.dishProdId(d, this.selectedMerchantId)); if (!p) return '📝 Sin enviar'; return this.approvalLabel(p); },
+approvalLabel(p) { const a = p.approval || 'approved'; return a === 'pending' ? '⏳ En revisión del administrador' : (a === 'rejected' ? '❌ No aprobado' : '✅ Aprobado · visible para clientes'); },
+compsText(p) { return (p.comps||[]).map(c => c.name + ' +' + (Number(c.price)||0)).join(', '); },
+async submitMenuForApproval() {
+const m = this.merchants.find(x => x.id === this.selectedMerchantId) || this.merchants[0];
+if (!m) { this.showNotification('Tu cuenta todavía no está vinculada a un comercio'); return; }
+let addr = '';
+try { addr = localStorage.getItem('sabor_address') || m.address || ''; } catch (e) { addr = m.address || ''; }
+const a = window.prompt('Dirección del negocio (se muestra a los clientes):', addr);
+if (a === null) return;
+try { localStorage.setItem('sabor_address', a); } catch (e) {}
+try {
+let sent = 0;
+for (const d of this.dishes) {
+const id = this.dishProdId(d, m.id);
+const old = (this.merchantProducts||[]).find(x => x.id === id);
+const img = d.image || '';
+const data = { id, merchantId: m.id, merchantName: m.name, name: d.name, price: Number(d.price)||0, desc: d.desc||'', category: 'Platos', images: img ? [img] : [], image: img, comps: (d.comps||[]).map(c => ({ name: c.name, price: Number(c.price)||0 })), available: old ? old.available !== false : true, source: 'menu', priceBy: 'seller', sellerPrice: null, updatedAt: Date.now() };
+if (old && old.priceBy === 'admin' && Number(old.sellerPrice) === data.price) { data.price = Number(old.price)||0; data.priceBy = 'admin'; data.sellerPrice = old.sellerPrice; }
+const same = old && this.prodSig(old) === this.prodSig(data);
+data.approval = same ? (old.approval || 'approved') : 'pending';
+if (!same) { data.submittedAt = Date.now(); data.rejectNote = ''; sent++; }
+await window.FB.saveMerchantProduct(id, data);
+}
+const nb = { price: Number(this.build.price)||0, options: this.build.options||[] };
+const cur = { price: Number(this.menuBuild && this.menuBuild.price)||0, options: (this.menuBuild && this.menuBuild.options)||[] };
+const mp = { address: a || m.address || '' };
+if (JSON.stringify(nb) !== JSON.stringify(cur)) { mp.pendingBuild = nb; mp.buildApproval = 'pending'; }
+await window.FB.saveMerchant(m.id, mp);
+this.showNotification(sent || mp.buildApproval ? 'Menú enviado al administrador para aprobación' : 'No hay cambios nuevos por aprobar');
+} catch (e) { this.showNotification(this.fbErr(e, 'No se pudo enviar. Revisa Internet')); }
+},
+get pendingPublications() { const p = (this.merchantProducts||[]).filter(x => x.approval === 'pending').length; const b = (this.merchants||[]).filter(m => m.buildApproval === 'pending').length; return p + b; },
+get publicationGroups() { const only = this.pubFilter === 'pending'; return (this.merchants||[]).map(m => { let items = (this.merchantProducts||[]).filter(p => p.merchantId === m.id); const pending = items.filter(p => p.approval === 'pending').length + (m.buildApproval === 'pending' ? 1 : 0); if (only) items = items.filter(p => p.approval === 'pending'); items = items.slice().sort((a,b) => (b.submittedAt||b.updatedAt||0) - (a.submittedAt||a.updatedAt||0)); return { merchant: m, items, pending, showBuild: m.buildApproval === 'pending' }; }).filter(g => g.items.length || g.showBuild); },
+async approveProduct(p) { if (this.role !== 'admin') return; try { await window.FB.saveMerchantProduct(p.id, { approval: 'approved', approvedAt: Date.now(), rejectNote: '' }); this.showNotification('Aprobado: ' + p.name); } catch (e) { this.showNotification(this.fbErr(e)); } },
+async rejectProduct(p) { if (this.role !== 'admin') return; const note = window.prompt('Motivo para el comercio (opcional):', ''); if (note === null) return; try { await window.FB.saveMerchantProduct(p.id, { approval: 'rejected', rejectNote: note, rejectedAt: Date.now() }); this.showNotification('No aprobado: ' + p.name); } catch (e) { this.showNotification(this.fbErr(e)); } },
+async editProductPrice(p) { if (this.role !== 'admin') return; const v = window.prompt('Nuevo precio en Lps para "' + p.name + '":', p.price); if (v === null) return; const n = Number(String(v).replace(',', '.')); if (!isFinite(n) || n < 0 || String(v).trim() === '') { this.showNotification('Precio no válido'); return; } try { await window.FB.saveMerchantProduct(p.id, { price: n, priceBy: 'admin', sellerPrice: (p.priceBy === 'admin' && p.sellerPrice != null) ? p.sellerPrice : (Number(p.price)||0) }); this.showNotification('Precio actualizado a ' + this.formatMoney(n)); } catch (e) { this.showNotification(this.fbErr(e)); } },
+async approveAllMerchant(m) { if (this.role !== 'admin') return; const list = (this.merchantProducts||[]).filter(x => x.merchantId === m.id && x.approval === 'pending'); if (!confirm('¿Aprobar todo lo pendiente de ' + m.name + '?')) return; try { for (const x of list) await window.FB.saveMerchantProduct(x.id, { approval: 'approved', approvedAt: Date.now(), rejectNote: '' }); if (m.buildApproval === 'pending' && m.pendingBuild) await this.approveBuild(m, true); this.showNotification('Todo aprobado para ' + m.name); } catch (e) { this.showNotification(this.fbErr(e)); } },
+async approveBuild(m, quiet) { if (this.role !== 'admin' || !m.pendingBuild) return; try { await window.FB.publishBuild(m.pendingBuild); await window.FB.saveMerchant(m.id, { buildApproval: 'approved' }); if (!quiet) this.showNotification('Menú de complementos aprobado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
+async editBuildPrice(m) { if (this.role !== 'admin' || !m.pendingBuild) return; const v = window.prompt('Precio base de "Arma tu desayuno" (Lps):', m.pendingBuild.price); if (v === null) return; const n = Number(String(v).replace(',', '.')); if (!isFinite(n) || n < 0 || String(v).trim() === '') { this.showNotification('Precio no válido'); return; } try { await window.FB.saveMerchant(m.id, { pendingBuild: { ...m.pendingBuild, price: n } }); this.showNotification('Precio base actualizado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
+async rejectBuild(m) { if (this.role !== 'admin') return; try { await window.FB.saveMerchant(m.id, { buildApproval: 'rejected' }); this.showNotification('Menú de complementos no aprobado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
 get sellerProducts() { return (this.merchantProducts || []).filter(p => p.merchantId === this.selectedMerchantId).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); },
-resetProductForm() { this.productForm={id:'',name:'',price:0,desc:'',category:'Platos',images:[],available:true}; this.productEditing=false; },
-editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),available:p.available!==false}; this.productEditing=true; this.activeTab='catalog'; },
+resetProductForm() { this.productForm={id:'',name:'',price:0,desc:'',category:'Platos',images:[],comps:[],available:true}; this.productEditing=false; },
+editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false}; this.productEditing=true; this.activeTab='catalog'; },
 async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);let q=.78,out=c.toDataURL('image/jpeg',q);while(out.length>135000&&q>.35){q-=.08;out=c.toDataURL('image/jpeg',q);}resolve(out);};img.onerror=reject;img.src=String(r.result||'');};r.onerror=reject;r.readAsDataURL(f);});if(data.length>145000){this.showNotification('No se pudo comprimir una foto lo suficiente');continue;}this.productForm.images.push(data);}catch(e){this.showNotification('No se pudo procesar una de las fotos');}}ev.target.value=''; },
-async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now());const data={id,merchantId:m.id,merchantName:m.name,name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,updatedAt:Date.now()};try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification('Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
+async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now());const data={id,merchantId:m.id,merchantName:m.name,name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
 async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{...p,available:p.available===false,updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
 async deleteMerchantProduct(p) { if(!confirm('¿Eliminar '+p.name+' del catálogo?'))return;try{await window.FB.deleteMerchantProduct(p.id);this.showNotification('Producto eliminado');}catch(e){this.showNotification(this.fbErr(e));} },
 menuQuery: '',
-get visibleMenu() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); const own=(this.merchantProducts||[]).filter(p=>p.merchantId===this.selectedMerchantId && p.available!==false).map(p=>({...p,image:(p.images&&p.images[0])||p.image||'',comps:p.comps||[]})); if(own.length)return own; if(m && m.legacyMenu)return (this.menuItems&&this.menuItems.length?this.menuItems:this.dishes); return m ? [] : ((this.menuItems&&this.menuItems.length)?this.menuItems:this.dishes); },
+get visibleMenu() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); const own=(this.merchantProducts||[]).filter(p=>p.merchantId===this.selectedMerchantId && p.available!==false && (p.approval||'approved')==='approved').map(p=>({...p,image:(p.images&&p.images[0])||p.image||'',comps:p.comps||[]})); if(own.length)return own; if(m && m.legacyMenu)return (this.menuItems&&this.menuItems.length?this.menuItems:this.dishes); return m ? [] : ((this.menuItems&&this.menuItems.length)?this.menuItems:this.dishes); },
 get filteredMenu() {
   const q = String(this.menuQuery || '').trim().toLowerCase();
   const list = this.visibleMenu || [];
@@ -2744,6 +2823,7 @@ if (o.status !== 'pending') return;
 try { await window.FB.setOrderStatus(o.id, 'rejected', this.sellerName); this.showNotification('Pedido rechazado'); } catch (e) { this.showNotification('No se pudo rechazar. Revisa Internet'); }
 },
 async publishMenu() {
+if (this.role === 'seller') return this.submitMenuForApproval();
 let addr = '';
 try { addr = localStorage.getItem('sabor_address') || ''; } catch (e) {}
 const a = window.prompt('Dirección del negocio (se muestra a los clientes):', addr);
@@ -2922,6 +3002,7 @@ this.showNotification('Plato guardado con éxito');
 },
 deleteDish(id) {
 this.dishes = this.dishes.filter(d => d.id !== id);
+if (this.role === 'seller') { const pid = 'dish-' + this.selectedMerchantId + '-' + id; if ((this.merchantProducts || []).some(x => x.id === pid) && window.FB.deleteMerchantProduct) window.FB.deleteMerchantProduct(pid).catch(() => {}); }
 this.saveDishes();
 this.showNotification('Plato eliminado');
 },
@@ -3118,6 +3199,7 @@ window.FB = {
   updatePhotoRequest: (id, f) => updateDoc(doc(db, "merchantPhotoRequests", id), f),
   watchPhotoRequests: cb => onSnapshot(collection(db, "merchantPhotoRequests"), s => cb(toList(s)), err),
   publishMenu: m => setDoc(doc(db, "menu", "current"), { ...m, updated: Date.now() }),
+  publishBuild: b => setDoc(doc(db, "menu", "current"), { build: b, updated: Date.now() }, { merge: true }),
   watchMenu: cb => onSnapshot(doc(db, "menu", "current"), s => cb(s.exists() ? s.data() : {}), err),
   watchMyOrders: (phone, cb) => onSnapshot(query(collection(db, "orders"), where("phone", "==", phone)), s => cb(toList(s).sort((a, b) => b.createdAt - a.createdAt)), err),
   watchOrders: cb => { let first = true; return onSnapshot(collection(db, "orders"), s => {
