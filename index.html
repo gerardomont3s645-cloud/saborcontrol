@@ -148,7 +148,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 
 <style>
 /* GolosoDrive rider dashboard: visual theme based on the supplied reference */
-.rider-app{background:radial-gradient(ellipse at 50% 0%,#40106e 0%,#19052e 48%,#090313 100%);color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh;position:relative;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.rider-app{background:radial-gradient(ellipse at 50% 0%,#40106e 0%,#19052e 48%,#090313 100%);color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;position:relative;display:block;flex:1 1 auto;height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;}
 .rider-app:before{content:"";position:absolute;pointer-events:none;width:260px;height:260px;right:-160px;top:420px;border:16px solid #f97316;border-radius:50%;opacity:.9}
 .rider-header{position:relative;z-index:1;padding:16px 18px 0;background:linear-gradient(145deg,#160326,#2d0751 65%,#4c1377);overflow:hidden}
 .rider-brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#7c2bc4,#2b0750);display:grid;place-items:center;font-size:25px;box-shadow:0 5px 18px #0008}
@@ -158,7 +158,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .rider-hero-copy{width:54%;padding:22px 0 26px;position:relative;z-index:2;text-shadow:0 3px 12px #090313}
 .rider-hero-art{position:absolute;right:-8px;bottom:0;width:53%;height:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(90deg,transparent,#4b1674aa);border-radius:90px 0 0 0}
 .rider-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 54%;mix-blend-mode:screen;opacity:.98;filter:drop-shadow(0 12px 10px #0008)}
-.rider-content{position:relative;z-index:2;padding:0 14px 20px}
+.rider-content{position:relative;z-index:2;padding:0 14px calc(110px + env(safe-area-inset-bottom,0px));min-width:0;}
 .rider-online-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:23px;background:linear-gradient(110deg,#1c0b31,#160623);border:1px solid #9c4acb;box-shadow:0 0 0 5px #7e22ce35,0 10px 25px #0008;margin:0 0 5px}
 .rider-status-dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}.rider-status-dot.online{background:#4ade20;box-shadow:0 0 13px #4ade20}.rider-status-dot.offline{background:#9ca3af}
 .rider-state-pill{border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}.rider-state-pill.is-online{background:#16c53b;color:white}.rider-state-pill.is-offline{background:#64748b;color:white}
