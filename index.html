@@ -681,6 +681,15 @@ body.admin-fullscreen > nav.bottom-nav > button > span:first-child{font-size:cla
 .golosa-thanks-overlay{background:linear-gradient(to bottom,#fef3c7 0%,#ffedd5 100%)!important;z-index:55!important;-webkit-overflow-scrolling:touch}
 .golosa-thanks-overlay > div{min-height:100dvh!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
 </style>
+
+<style id="golosa-cover-admin-btn">
+/* Botón visible de acceso Administrador / Superadministrador en la portada */
+.cover-admin-visible{position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top,0px));left:10px;display:flex;align-items:center;gap:6px;padding:8px 13px 8px 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:linear-gradient(110deg,rgba(43,5,92,.88),rgba(99,36,171,.88));color:#fff;font:900 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 0 0 3px rgba(168,85,247,.25),0 6px 18px rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent;animation:cavPulse 2.6s ease-in-out infinite}
+.cover-admin-visible .cav-ico{font-size:15px}
+.cover-admin-visible:active{transform:scale(.95)}
+@keyframes cavPulse{0%,100%{box-shadow:0 0 0 3px rgba(168,85,247,.25),0 6px 18px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 7px rgba(168,85,247,0),0 6px 18px rgba(0,0,0,.4)}}
+@media(prefers-reduced-motion:reduce){.cover-admin-visible{animation:none}}
+</style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()">
 
@@ -881,6 +890,7 @@ body.admin-fullscreen > nav.bottom-nav > button > span:first-child{font-size:cla
   <!-- Acceso administrador discreto, conservado sin modificar el diseño de la imagen -->
   <button type="button" class="cover-admin-hotspot" @click="goAuth('adminLogin')" aria-label="Acceso administrador"></button>
   </div><!-- /golosa-stage -->
+  <button type="button" class="cover-admin-visible" @click="goAuth('adminLogin')" aria-label="Acceso administrador o superadministrador"><span class="cav-ico">🛡️</span><span class="cav-txt">Administrador</span></button>
   <script>(function(){var a=document.querySelector(".golosa-cover-art"),b=document.querySelector(".golosa-cover-bg");if(a&&b){b.src=a.src;}})();</script>
 </div>
 <button x-show="authView !== 'home'" x-cloak type="button" @click="goAuth('home')" class="profile-switch-btn">↔ Cambiar de sección</button>
