@@ -148,7 +148,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 
 <style>
 /* GolosoDrive rider dashboard: visual theme based on the supplied reference */
-.rider-app{background:radial-gradient(ellipse at 50% 0%,#40106e 0%,#19052e 48%,#090313 100%);color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh;position:relative;overflow:hidden}
+.rider-app{background:radial-gradient(ellipse at 50% 0%,#40106e 0%,#19052e 48%,#090313 100%);color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;height:100vh;height:100dvh;min-height:0;max-height:100dvh;box-sizing:border-box;position:relative;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
 .rider-app:before{content:"";position:absolute;pointer-events:none;width:260px;height:260px;right:-160px;top:420px;border:16px solid #f97316;border-radius:50%;opacity:.9}
 .rider-header{position:relative;z-index:1;padding:16px 18px 0;background:linear-gradient(145deg,#160326,#2d0751 65%,#4c1377);overflow:hidden}
 .rider-brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#7c2bc4,#2b0750);display:grid;place-items:center;font-size:25px;box-shadow:0 5px 18px #0008}
@@ -312,8 +312,67 @@ body.seller-fullscreen > nav.bottom-nav > button > span:first-child {
 }
 </style>
 
+
+<style id="rider-only-scroll-fix">
+/* GolosoDrive: el scroll pertenece al contenido del repartidor, no a toda la página.
+   Estas reglas solo se activan mientras role === 'rider'. */
+html:has(body.rider-fullscreen) {
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+body.rider-fullscreen {
+  position:fixed !important;
+  inset:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  max-height:100dvh !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+}
+body.rider-fullscreen > .rider-app {
+  display:flex !important;
+  flex:1 1 0% !important;
+  flex-direction:column !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+}
+body.rider-fullscreen .rider-header {
+  flex:0 0 auto !important;
+}
+body.rider-fullscreen .rider-content {
+  display:block !important;
+  flex:1 1 0% !important;
+  min-height:0 !important;
+  height:auto !important;
+  max-height:none !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior-y:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+  touch-action:pan-y !important;
+  padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)) !important;
+}
+body.rider-fullscreen .rider-bottom-nav {
+  position:fixed !important;
+  z-index:100 !important;
+  bottom:0 !important;
+}
+</style>
+
 </head>
-<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller' }" x-data="appData()" x-init="initApp()">
+<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'rider-fullscreen': role === 'rider' }" x-data="appData()" x-init="initApp()">
 
 <!-- AVISO NUEVO PEDIDO -->
 <div x-show="newOrderBanner && (role === 'seller' || role === 'admin')" x-cloak @click="activeTab = 'orders'; newOrderBanner = null" class="fixed top-2 left-2 right-2 max-w-md mx-auto z-50 bg-amber-400 text-slate-900 font-bold text-sm rounded-xl p-3 shadow-2xl cursor-pointer">🔔 <span x-text="newOrderBanner"></span> — toca para ver</div>
