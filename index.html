@@ -306,6 +306,16 @@ body.seller-fullscreen > nav.bottom-nav > button > span:first-child {
 }
 </style>
 
+
+<style id="customer-role-isolation-fix">
+/* Evita que el panel y la navegación de vendedor/administrador se superpongan
+   al área del cliente, incluso si queda visible un contenedor del personal. */
+body:has(> .cust-shell:not([style*="display: none"])) > header,
+body:has(> .cust-shell:not([style*="display: none"])) > main,
+body:has(> .cust-shell:not([style*="display: none"])) > nav.bottom-nav:not(.nav-cust) {
+  display: none !important;
+}
+</style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller' }" x-data="appData()" x-init="initApp()">
 
