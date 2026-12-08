@@ -1768,13 +1768,14 @@ if (window.FB.watchPhotoRequests) this.unsubs.push(window.FB.watchPhotoRequests(
 if (window.FB.watchMerchantProducts) this.unsubs.push(window.FB.watchMerchantProducts(l => { this.merchantProducts = l; }));
 },
 goAuth(v) { this.authView = v; this.authPass = ''; this.authError = ''; },
-custEnter() {
+async custEnter() {
+if (this.cust && window.FB.SECURE) { let r = {}; try { r = await window.FB.api('cust', { phone: this.cust.phone, pass: this.authPass }); } catch (e) {} if (r.ok) this.startCustomer(); else this.authError = r.msg || 'Clave incorrecta'; return; }
 if (this.cust) {
 if (this.authPass === this.cust.pass) { this.startCustomer(); } else { this.authError = 'Clave incorrecta'; }
 } else if (this.authPass === '1234') { this.authView = 'custProfile'; this.authError = ''; }
 else { this.authError = 'Clave incorrecta'; }
 },
-custCreate() {
+async custCreate() {
 this.authError = '';
 const f = this.custForm;
 const phone = String(f.phone).replace(/\D/g, '');
@@ -1783,6 +1784,7 @@ if (phone.length < 8) { this.authError = 'Escribe un celular válido (mín. 8 d�
 if (String(f.pass).length < 4 || f.pass === '1234') { this.authError = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
 this.cust = { name: f.name.trim(), phone: phone, pass: f.pass, address: (f.address || '').trim() };
 try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
+if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('cust', { phone: phone, pass: f.pass, name: this.cust.name }); } catch (e) {} if (!r.ok) { this.cust = null; try { localStorage.removeItem('sabor_customer'); } catch (e) {} this.authError = r.msg || 'No se pudo crear la cuenta'; return; } }
 this.startCustomer();
 this.registerReferral(f.ref); f.ref = '';
 },
@@ -1842,6 +1844,7 @@ this.recMsg = '';
 const kind = this.recKind, key = kind === 'rider' ? this.riderNorm(this.recKey) : String(this.recKey).replace(/\D/g, '');
 if (!key) { this.recMsg = 'Escribe tu ' + (kind === 'rider' ? 'número de usuario' : 'celular'); return; }
 try {
+if (window.FB.SECURE) { const r = await window.FB.api('reqReset', { kind: kind, key: key }); this.recMsg = r.ok ? '✅ Solicitud enviada. Cuando te manden la clave temporal vuelve aquí.' : (r.msg || 'No se pudo enviar'); return; }
 const prof = kind === 'rider' ? await window.FB.getRider(key) : await window.FB.getCustomer(key);
 if (!prof) { this.recMsg = 'No encontramos una cuenta con ese dato. Si es tu primera vez, regístrate.'; return; }
 if (kind === 'rider' && prof.active === false) { this.recMsg = 'Tu usuario está desactivado. Habla con el administrador'; return; }
@@ -1854,6 +1857,7 @@ const key = String(this.recKey).replace(/\D/g, ''), code = this.recCode.trim().t
 if (!key || !code) { this.recMsg = 'Escribe tu celular y la clave temporal'; return; }
 if (this.recNew1.length < 4 || this.recNew1 === '1234') { this.recMsg = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
 if (this.recNew1 !== this.recNew2) { this.recMsg = 'Las claves nuevas no coinciden'; return; }
+if (window.FB.SECURE) { let q = {}; try { q = await window.FB.api('useReset', { key: key, code: code, pass: this.recNew1 }); } catch (e) {} if (!q.ok) { this.recMsg = 'Clave temporal incorrecta o vencida'; return; } const pf = q.profile; this.cust = { name: pf.name, phone: key, pass: this.recNew1, address: pf.address || '', photo: pf.photo || '', email: pf.email || '', uid: pf.uid || '' }; this.saveCustLocal(); this.recCode = ''; this.recNew1 = ''; this.recNew2 = ''; this.recMsg = ''; this.startCustomer(); return; }
 let r, prof; try { r = await window.FB.getReset('customer_' + key); prof = await window.FB.getCustomer(key); } catch (e) { this.recMsg = 'No se pudo conectar. Revisa Internet'; return; }
 if (!r || r.status !== 'ready' || !r.tempHash || r.tempHash !== await this.sha('rec:' + key + ':' + code) || Date.now() - (r.readyAt || 0) > 48 * 3600000 || !prof) { this.recMsg = 'Clave temporal incorrecta o vencida'; return; }
 this.cust = { name: prof.name, phone: key, pass: this.recNew1, address: prof.address || '', photo: prof.photo || '', email: prof.email || '', uid: prof.uid || '' };
@@ -1898,7 +1902,7 @@ return;
 }
 try {
 if (wantsPass) {
-if (await this.sha(f.cur) !== await this.sellerHashNow()) { f.msg = 'La clave actual no coincide'; return; }
+if (window.FB.SECURE ? !(await window.FB.api('login', { kind: 'seller', pass: f.cur })).ok : await this.sha(f.cur) !== await this.sellerHashNow()) { f.msg = 'La clave actual no coincide'; return; }
 if (f.new1.length < 4) { f.msg = 'La clave nueva debe tener al menos 4 caracteres'; return; }
 if (f.new1 !== f.new2) { f.msg = 'Las claves nuevas no coinciden'; return; }
 await window.FB.setAuthCfg({ sellerHash: await this.sha(f.new1) });
@@ -2047,9 +2051,9 @@ const id = this.riderNorm(this.riderUser), pass = this.authPass;
 if (!id || !pass) { this.authError = 'Escribe tu número de usuario y tu contraseña'; return; }
 this.authError = '';
 let prof, au;
-try { [prof, au] = await Promise.all([window.FB.getRider(id), window.FB.getRiderAuth(id)]); }
+try { if (window.FB.SECURE) { const q = await window.FB.api('login', { kind: 'rider', id: id, pass: pass }); prof = q.ok ? await window.FB.getRider(id) : null; au = { hash: '*', mustChange: q.mustChange }; } else [prof, au] = await Promise.all([window.FB.getRider(id), window.FB.getRiderAuth(id)]); }
 catch (e) { this.authError = 'No se pudo conectar. Revisa Internet'; return; }
-if (!prof || !au || au.hash !== await this.riderHash(id, pass)) { this.authError = 'Usuario o contraseña incorrectos'; return; }
+if (!prof || !au || (!window.FB.SECURE && au.hash !== await this.riderHash(id, pass))) { this.authError = 'Usuario o contraseña incorrectos'; return; }
 if (prof.active === false) { this.authError = 'Tu usuario está desactivado. Habla con el administrador'; return; }
 if (au.mustChange) { this.riderPending = { id: id, prof: prof }; this.riderNew1 = ''; this.riderNew2 = ''; this.authView = 'riderChange'; this.authError = ''; return; }
 this.riderStartSession(prof);
@@ -2105,8 +2109,8 @@ this.riderDevSave({ pinHash: await this.sha('pin:' + this.riderId + ':' + this.r
 this.riderPinNew = ''; this.riderSecMsg = '✅ Código guardado. Ya puedes entrar con él en este teléfono';
 },
 async riderChangePass() {
-let au; try { au = await window.FB.getRiderAuth(this.riderId); } catch (e) { this.riderSecMsg = 'No se pudo conectar. Revisa Internet'; return; }
-if (!au || au.hash !== await this.riderHash(this.riderId, this.riderOld)) { this.riderSecMsg = 'La contraseña actual es incorrecta'; return; }
+let au; try { au = window.FB.SECURE ? { hash: '*' } : await window.FB.getRiderAuth(this.riderId); } catch (e) { this.riderSecMsg = 'No se pudo conectar. Revisa Internet'; return; }
+if (!au || (window.FB.SECURE ? !(await window.FB.api('login', { kind: 'rider', id: this.riderId, pass: this.riderOld })).ok : au.hash !== await this.riderHash(this.riderId, this.riderOld))) { this.riderSecMsg = 'La contraseña actual es incorrecta'; return; }
 if (this.riderNew1.length < 6) { this.riderSecMsg = 'La nueva contraseña debe tener al menos 6 caracteres'; return; }
 if (this.riderNew1 !== this.riderNew2) { this.riderSecMsg = 'Las contraseñas nuevas no coinciden'; return; }
 try { await window.FB.updateRiderAuth(this.riderId, { hash: await this.riderHash(this.riderId, this.riderNew1), mustChange: false, changedAt: Date.now() }); }
@@ -2575,11 +2579,11 @@ if (added.length) { this.showNotification('🎁 ¡Tienes una oferta nueva!'); tr
 },
 async sellerEnter() {
 if (!this.authName.trim()) { this.authError = 'Escribe tu nombre'; return; }
-if (await this.sha(this.authPass) !== await this.sellerHashNow()) { this.authError = 'Clave incorrecta'; return; }
+if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'seller', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== await this.sellerHashNow()) { this.authError = 'Clave incorrecta'; return; }
 this.sellerName = this.authName.trim(); this.role = 'seller'; this.activeTab = 'orders'; this.authError = ''; this.startStaff(); const sm=this.merchants.find(x=>String(x.sellerName||'').trim().toLowerCase()===this.sellerName.toLowerCase())||this.merchants[0]; if(sm){this.selectedMerchantId=sm.id;this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''};}
 },
 async adminEnter() {
-if (await this.sha(this.authPass) !== this.ADMIN_HASH) { this.authError = 'Clave incorrecta'; return; }
+if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'admin', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== this.ADMIN_HASH) { this.authError = 'Clave incorrecta'; return; }
 this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'dashboard'; this.authError = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
 },
 startStaff() {
@@ -2619,6 +2623,7 @@ o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.3); t += 0.3;
 } catch (e) {}
 },
 logout() {
+if (window.FB && window.FB.SECURE) window.FB.googleSignOut().catch(() => {});
 this.riderCleanup(); this.closeTrack();
 this.unsubs.forEach(u => { try { u(); } catch (e) {} }); this.unsubs = [];
 this.role = null; this.authView = 'home'; this.authPass = ''; this.authName = ''; this.orders = []; this.myOrders = []; this.offers = []; this.referrals = []; this.cart = {}; this.orderSent = null; this.showCustPass = false;
@@ -3029,6 +3034,8 @@ todayDateFormatted() { return new Date().toLocaleDateString('es-HN', { weekday: 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const FN_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+const SECURE = false; // ← cambiar a true cuando las Cloud Functions estén desplegadas (plan Blaze)
 const AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const app = initializeApp({
   apiKey: "AIzaSyD8-tWvD-AhoWDrCUcqsyphpaCVtE6QMkI",
@@ -3041,7 +3048,14 @@ const app = initializeApp({
 const db = getFirestore(app);
 const err = e => console.error("Firestore:", e);
 const toList = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+async function api(action, data) {
+  const [f, a] = await Promise.all([import(FN_URL), import(AUTH_URL)]);
+  const r = (await f.httpsCallable(f.getFunctions(app, "us-central1"), "api")({ action, ...data })).data;
+  if (r && r.token) await a.signInWithCustomToken(a.getAuth(app), r.token);
+  return r || {};
+}
 window.FB = {
+  SECURE, api,
   addOrder: o => addDoc(collection(db, "orders"), o),
   addReferral: async r => { const ref = doc(db, "referrals", r.friendPhone); const s = await getDoc(ref); if (!s.exists()) await setDoc(ref, r); },
   updateReferral: (id, f) => updateDoc(doc(db, "referrals", id), f),
