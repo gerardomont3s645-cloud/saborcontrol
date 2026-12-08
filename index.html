@@ -36,14 +36,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .fa-file-excel::before{content:"📄"}.fa-cart-shopping::before{content:"🛒"}.fa-bag-shopping::before{content:"🛍️"}
 .fa-chart-pie::before{content:"📊"}.fa-boxes-stacked::before{content:"📦"}.fa-burger::before{content:"🍔"}
 .fa-receipt::before{content:"🧾"}.fa-magnifying-glass::before{content:"🔍"}.fa-xmark::before{content:"✕"}.fa-circle-check::before{content:"✅"}
-
 nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
-.seller-bottom-nav{min-height:78px;padding:9px 5px calc(10px + env(safe-area-inset-bottom,0px));gap:3px}
-.seller-bottom-nav button{flex:1;min-width:0;min-height:62px;justify-content:center;gap:4px;padding:6px 3px;font-size:12px;line-height:1.15}
-.seller-bottom-nav button>span:first-child,.seller-bottom-nav button>i{font-size:25px;line-height:1.1}
-.seller-bottom-nav button>span:not(:first-child){font-size:11px;font-weight:700;white-space:normal;text-align:center}
-@media(max-width:380px){.seller-bottom-nav button>span:not(:first-child){font-size:10px}.seller-bottom-nav button{padding-left:1px;padding-right:1px}}
-
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7c3aed">
@@ -194,151 +187,11 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 @media(max-width:360px){.rider-content{padding-left:10px;padding-right:10px}.rider-action-card{min-height:132px;padding:8px 4px}.rider-action-icon{font-size:34px}.rider-online-bar{padding:10px}.rider-state-pill{padding:6px 9px;font-size:11px}}
 </style>
 
-<style>
-/* ===== CORRECCIÓN DE ANCHO Y ALTURA DEL APP SHELL ===== */
-html, body { width:100%; min-width:0; margin:0; }
-html { min-height:100%; }
-body.app-shell {
-  width:100% !important;
-  max-width:none !important;
-  min-height:100vh;
-  min-height:100dvh;
-  margin:0 !important;
-  overflow-x:hidden;
-  box-shadow:none !important;
-}
-body.app-shell > header,
-body.app-shell > main,
-body.app-shell > nav,
-body.app-shell > section,
-body.app-shell > footer { width:100%; max-width:none !important; }
-body.app-shell > main {
-  flex:1 1 auto;
-  min-height:0;
-  overflow-y:auto;
-  overflow-x:hidden;
-  padding-bottom:calc(118px + env(safe-area-inset-bottom,0px)) !important;
-}
-body.app-shell > nav.seller-bottom-nav,
-body.app-shell > nav.nav-cust {
-  left:0 !important; right:0 !important;
-  width:100% !important; max-width:none !important;
-}
-body.app-shell > header { flex:0 0 auto; }
-@supports (height: 100dvh) {
-  body.app-shell { min-height:100dvh; }
-}
-@media (max-width:640px) {
-  body.app-shell > main { padding-left:14px; padding-right:14px; }
-}
-</style>
-<style>
-/* ===== AJUSTE DE PANTALLA COMPLETA: ADMINISTRADOR Y REPARTIDOR ===== */
-html, body { width:100%; max-width:100%; min-width:0; }
-html { height:100%; }
-body.app-shell {
-  height:100vh;
-  height:100dvh;
-  min-height:100vh;
-  min-height:100dvh;
-  overflow:hidden !important;
-  display:flex;
-  flex-direction:column;
-}
-/* El panel del administrador ocupa todo el espacio entre encabezado y navegación. */
-body.app-shell > header { flex:0 0 auto; width:100%; }
-body.app-shell > main {
-  flex:1 1 0% !important;
-  min-height:0 !important;
-  height:auto !important;
-  max-height:none !important;
-  width:100% !important;
-  max-width:none !important;
-  overflow-y:auto !important;
-  overflow-x:hidden !important;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
-  scrollbar-width:thin;
-}
-/* El menú inferior del administrador permanece visible y con botones cómodos. */
-body.app-shell > nav.seller-bottom-nav {
-  position:fixed !important;
-  left:0 !important; right:0 !important; bottom:0 !important;
-  width:100% !important; max-width:none !important;
-  min-height:82px !important;
-  padding:8px 5px calc(10px + env(safe-area-inset-bottom,0px)) !important;
-  z-index:50 !important;
-  background:#fff;
-}
-body.app-shell > nav.seller-bottom-nav button {
-  min-height:62px !important;
-  padding:7px 3px !important;
-  font-size:12px !important;
-  touch-action:manipulation;
-}
-body.app-shell > nav.seller-bottom-nav button i,
-body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25px !important; }
-/* GolosoDrive: el encabezado y la navegación no se desplazan; el contenido sí. */
-.rider-app {
-  height:100vh !important;
-  height:100dvh !important;
-  min-height:0 !important;
-  max-height:100vh !important;
-  max-height:100dvh !important;
-  flex:1 1 0% !important;
-  width:100% !important;
-  max-width:none !important;
-  overflow:hidden !important;
-  display:flex !important;
-  flex-direction:column !important;
-}
-.rider-header { flex:0 0 auto !important; }
-.rider-content {
-  flex:1 1 0% !important;
-  min-height:0 !important;
-  height:auto !important;
-  overflow-y:auto !important;
-  overflow-x:hidden !important;
-  -webkit-overflow-scrolling:touch !important;
-  overscroll-behavior-y:contain;
-  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
-  scrollbar-width:thin;
-}
-.rider-bottom-nav[x-cloak] { display:none !important; }
-.rider-bottom-nav {
-  position:fixed !important;
-  left:0 !important; right:0 !important; bottom:0 !important;
-  transform:none !important;
-  width:100% !important; max-width:none !important;
-  min-height:76px !important;
-  padding:9px 5px calc(10px + env(safe-area-inset-bottom,0px)) !important;
-  z-index:60 !important;
-}
-.rider-bottom-nav button { min-height:54px !important; padding:5px 2px !important; touch-action:manipulation; }
-.rider-bottom-nav button span { font-size:25px !important; }
-.rider-bottom-nav button b { font-size:10px !important; line-height:1.2 !important; }
-/* Evita que formularios, listas o tarjetas sean recortados en pantallas pequeñas. */
-.rider-content section, .rider-content .rider-panel,
-.rider-content form, .rider-content input, .rider-content select,
-.rider-content textarea, .rider-content button { max-width:100%; }
-@media (max-width:640px) {
-  body.app-shell > main { padding-left:12px !important; padding-right:12px !important; }
-  .rider-content { padding-left:12px !important; padding-right:12px !important; }
-}
-@media (max-height:650px) {
-  .rider-hero { min-height:130px !important; }
-  .rider-hero-copy { padding-top:10px !important; padding-bottom:12px !important; }
-  .rider-bottom-nav { min-height:68px !important; }
-  .rider-content { padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)) !important; }
-}
-</style>
-
 </head>
-<body class="app-shell h-full w-full text-slate-800 flex flex-col bg-white min-h-screen" x-data="appData()" x-init="initApp()">
+<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" x-data="appData()" x-init="initApp()">
 
 <!-- AVISO NUEVO PEDIDO -->
-<div x-show="newOrderBanner && (role === 'seller' || role === 'admin')" x-cloak @click="activeTab = 'orders'; newOrderBanner = null" class="fixed top-2 left-2 right-2 z-50 bg-amber-400 text-slate-900 font-bold text-sm rounded-xl p-3 shadow-2xl cursor-pointer">🔔 <span x-text="newOrderBanner"></span> — toca para ver</div>
+<div x-show="newOrderBanner && (role === 'seller' || role === 'admin')" x-cloak @click="activeTab = 'orders'; newOrderBanner = null" class="fixed top-2 left-2 right-2 max-w-md mx-auto z-50 bg-amber-400 text-slate-900 font-bold text-sm rounded-xl p-3 shadow-2xl cursor-pointer">🔔 <span x-text="newOrderBanner"></span> — toca para ver</div>
 
 <!-- MODAL CAMBIAR DIRECCIÓN CLIENTE -->
 <!-- COMPARTIR APK (REFERIDOS) -->
@@ -489,7 +342,7 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
 
 <!-- GRACIAS / GOLOSA -->
 <div x-show="showThanks && orderSent" x-cloak class="fixed inset-0 z-50 bg-gradient-to-b from-amber-100 to-orange-100 overflow-y-auto">
-<div class="w-full p-6 text-center space-y-4 min-h-screen flex flex-col justify-center">
+<div class="max-w-md mx-auto p-6 text-center space-y-4 min-h-screen flex flex-col justify-center">
 <h2 class="text-2xl font-extrabold text-brand-700">¡Gracias por su compra!</h2>
 <div x-show="orderStatus !== 'rejected' && orderStatus !== 'delivered' && orderStatus !== 'on_the_way'" class="space-y-2">
 <div class="relative h-32 flex items-center justify-center"><span class="chef">👩‍🍳</span><span class="pan">🍳</span><span class="steam s1">♨️</span><span class="steam s2">♨️</span></div>
@@ -788,10 +641,10 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
 </div>
 
 <!-- FRANJA COMPARTIR (BANDERA HONDURAS) -->
-<button @click="showShare = true" class="fixed left-0 right-0 w-full z-30 flex items-center justify-center gap-2 bg-sky-600 text-white text-xs font-bold py-2 px-3 shadow-lg active:scale-95 transition" style="bottom:calc(4.25rem + env(safe-area-inset-bottom,0px))"><span class="text-base">🇭🇳</span><span>Comparte la APK con un amigo y participa por premios gratis</span></button>
+<button @click="showShare = true" class="fixed left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-center justify-center gap-2 bg-sky-600 text-white text-xs font-bold py-2 px-3 shadow-lg active:scale-95 transition" style="bottom:calc(4.25rem + env(safe-area-inset-bottom,0px))"><span class="text-base">🇭🇳</span><span>Comparte la APK con un amigo y participa por premios gratis</span></button>
 
 <!-- BARRA DE NAVEGACIÓN INFERIOR (CLIENTE) -->
-<nav class="bottom-nav nav-cust fixed bottom-0 left-0 right-0 w-full z-30 flex items-end justify-around px-1 pt-1" style="padding-bottom:calc(0.35rem + env(safe-area-inset-bottom,0px))">
+<nav class="bottom-nav nav-cust fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-end justify-around px-1 pt-1" style="padding-bottom:calc(0.35rem + env(safe-area-inset-bottom,0px))">
 <button type="button" @click="custTab = 'menu'" :class="custTab === 'menu' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
   <span class="text-xl mb-0.5">🏠</span><span>Inicio</span>
 </button>
@@ -826,7 +679,8 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
 <p class="text-[10px] text-slate-400 text-center" x-text="role === 'customer' ? 'Tu foto, nombre y dirección los ven la vendedora y el repartidor que atiende tu pedido.' : 'Tu foto y tu nombre los ven los clientes.'"></p>
 </div></div>
 <!-- REPARTIDOR (GOLOSODRIVE DASHBOARD) -->
-<div x-show="role === 'rider'" x-cloak class="rider-app flex-1 flex flex-col pb-24">
+<template x-if="role === 'rider' && !!riderId">
+<div class="rider-app flex-1 flex flex-col pb-24">
   <header class="rider-header">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 min-w-0">
@@ -1001,7 +855,7 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
   </main>
 
   <!-- Navegación inferior fija -->
-  <nav x-show="role === 'rider' && !!riderId" x-cloak class="rider-bottom-nav" aria-label="Navegación del repartidor" :aria-hidden="!(role === 'rider' && !!riderId)">
+  <nav x-show="role === 'rider' && !!riderId" x-cloak class="rider-bottom-nav" aria-label="Navegación del repartidor">
     <button @click="riderTab='home'" :class="riderTab==='home' ? 'active' : ''"><span>⌂</span><b>Inicio</b></button>
     <button @click="riderTab='stats'" :class="riderTab==='stats' ? 'active' : ''"><span>▥</span><b>Estadísticas</b></button>
     <button @click="riderTab='earn'" :class="riderTab==='earn' ? 'active' : ''"><span>👛</span><b>Ganancias</b></button>
@@ -1009,10 +863,11 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
     <button @click="riderTab='profile'; showRiderSec=true; riderEditLoad()" :class="riderTab==='profile' ? 'active' : ''"><span>●</span><b>Perfil</b></button>
   </nav>
 </div>
+</template>
 <!-- FIN REPARTIDOR (GOLOSODRIVE DASHBOARD) -->
 
 <!-- MAPA DE RASTREO (cliente y repartidor) -->
-<div x-show="showTrack" x-cloak class="fixed inset-0 z-[60] bg-white flex flex-col w-full">
+<div x-show="showTrack" x-cloak class="fixed inset-0 z-[60] bg-white flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl">
 <div class="bg-gradient-to-r from-brand-800 via-indigo-700 to-sky-600 text-white px-4 pb-3 flex items-center justify-between shrink-0" style="padding-top:calc(.75rem + env(safe-area-inset-top,0px))">
 <div><p class="font-extrabold text-sm" x-text="trackMode === 'rider' ? '🗺️ Ruta al cliente' : '📍 Rastreando tu pedido'"></p><p class="text-[11px] text-brand-100" x-text="trackStatusText"></p></div>
 <button @click="closeTrack()" aria-label="Cerrar mapa" class="bg-white/20 hover:bg-white/30 w-9 h-9 rounded-xl font-bold active:scale-95 transition">✕</button>
@@ -1052,13 +907,13 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
 <p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
-<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="activeTab = 'merchant'" aria-label="Mi comercio" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">🏪 Mi comercio</button><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
+<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="activeTab = 'merchant'" aria-label="Mi restaurante y catálogo" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">🏪 Catálogo</button><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
 <button @click="openSearch()" aria-label="Buscar" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
 <button @click="openQuickSaleModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center shadow-md active:scale-95 transition"><i class="fa-solid fa-bolt mr-1 text-sm"></i> Venta Rápida</button></div>
 </div>
 </header>
 
-<main x-show="role === 'seller' || role === 'admin'" x-cloak class="flex-1 min-h-0 overflow-y-auto pb-40 p-4 space-y-5">
+<main x-show="role === 'seller' || role === 'admin'" x-cloak class="flex-1 overflow-y-auto pb-28 p-4 space-y-5">
 
 <!-- DASHBOARD -->
 <div x-show="activeTab === 'dashboard'" x-cloak class="space-y-5">
@@ -1306,10 +1161,9 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
  <template x-for="g in publicationGroups" :key="g.merchant.id"><section class="bg-white border border-slate-200 rounded-2xl p-3 space-y-3 shadow-sm">
   <div class="flex gap-3 items-center"><img :src="g.merchant.cover || g.merchant.tempCover || ''" x-show="g.merchant.cover || g.merchant.tempCover" class="w-12 h-12 rounded-xl object-cover"><div class="min-w-0 flex-1"><b class="text-sm" x-text="g.merchant.name"></b><p class="text-[11px] text-slate-500" x-text="(g.merchant.zone || '') + ' · Alcance: ' + (g.merchant.visibility === 'zone' ? 'solo su zona' : 'todos los clientes')"></p></div></div>
   <div class="flex flex-wrap gap-2">
-   <span x-show="!g.orphaned" class="w-full text-[11px] font-semibold text-slate-500">El Superadministrador decide dónde se mostrarán los productos aprobados de este comercio:</span>
-   <button x-show="!g.orphaned" @click="merchantVisibility(g.merchant,'zone')" class="bg-violet-100 text-violet-800 rounded-lg px-3 py-1.5 text-[11px] font-bold">📣 Publicidad: solo zona</button>
-   <button x-show="!g.orphaned" @click="merchantVisibility(g.merchant,'all')" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-1.5 text-[11px] font-bold">📣 Publicidad: todas las zonas</button>
-   <button x-show="!g.orphaned && g.pending > 0" @click="approveAllMerchant(g.merchant)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[11px] font-bold" x-text="'✅ Aprobar todo (' + g.pending + ')'"></button>
+   <button @click="merchantVisibility(g.merchant,'zone')" class="bg-violet-100 text-violet-800 rounded-lg px-3 py-1.5 text-[11px] font-bold">📍 Alcance: solo zona</button>
+   <button @click="merchantVisibility(g.merchant,'all')" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-1.5 text-[11px] font-bold">🌎 Alcance: todos</button>
+   <button x-show="g.pending > 0" @click="approveAllMerchant(g.merchant)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[11px] font-bold" x-text="'✅ Aprobar todo (' + g.pending + ')'"></button>
   </div>
   <div x-show="g.showBuild" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
    <p class="text-xs font-bold text-amber-900">⭐ Arma tu desayuno · menú de complementos</p>
@@ -1318,16 +1172,16 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
   </div>
   <template x-for="p in g.items" :key="p.id"><div class="border border-slate-100 rounded-xl p-2.5 space-y-2">
    <div class="flex gap-3"><div class="w-16 h-16 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center shrink-0"><template x-if="(p.images && p.images.length) || p.image"><img :src="(p.images && p.images[0]) || p.image" class="w-full h-full object-cover"></template><template x-if="!((p.images && p.images.length) || p.image)"><span class="text-2xl">🍽️</span></template></div>
-    <div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="(p.category || 'Platos') + ' · ' + formatMoney(p.price)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700" x-text="'Precio que pidió el comercio: ' + formatMoney(p.sellerPrice)"></p><p x-show="p.desc" class="text-[11px] text-slate-600" x-text="p.desc"></p><p x-show="compsText(p)" class="text-[10px] text-amber-800" x-text="'⭐ ' + compsText(p)"></p><p class="text-[11px] font-extrabold" :class="p.approval==='approved' ? 'text-emerald-700' : (p.approval==='rejected' ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p></div></div>
-   <div class="flex flex-wrap gap-2"><button x-show="g.orphaned" @click="assignProductMerchant(p)" class="bg-amber-100 text-amber-900 rounded-lg px-3 py-1.5 text-xs font-bold">🔗 Asignar comercio</button><button x-show="!g.orphaned && (p.approval||'approved') !== 'approved'" @click="approveProduct(p)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-xs font-bold">✅ Aprobar</button><button x-show="!g.orphaned" @click="editProductPrice(p)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-1.5 text-xs font-bold">✏️ Modificar precio</button><button x-show="!g.orphaned && p.approval !== 'rejected'" @click="rejectProduct(p)" class="bg-rose-100 text-rose-800 rounded-lg px-3 py-1.5 text-xs font-bold">Rechazar</button></div>
+    <div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="(p.category || 'Platos') + ' · ' + formatMoney(p.price)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700" x-text="'Precio que pidió el comercio: ' + formatMoney(p.sellerPrice)"></p><p x-show="p.desc" class="text-[11px] text-slate-600" x-text="p.desc"></p><p x-show="compsText(p)" class="text-[10px] text-amber-800" x-text="'⭐ ' + compsText(p)"></p><p class="text-[10px] font-bold" :class="(p.approval||'approved')==='approved' ? 'text-emerald-700' : ((p.approval==='rejected') ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p></div></div>
+   <div class="flex flex-wrap gap-2"><button x-show="(p.approval||'approved') !== 'approved'" @click="approveProduct(p)" class="bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-xs font-bold">✅ Aprobar</button><button @click="editProductPrice(p)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-1.5 text-xs font-bold">✏️ Modificar precio</button><button x-show="p.approval !== 'rejected'" @click="rejectProduct(p)" class="bg-rose-100 text-rose-800 rounded-lg px-3 py-1.5 text-xs font-bold">Rechazar</button></div>
   </div></template>
  </section></template>
  <div x-show="publicationGroups.length === 0" class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300"><p class="text-2xl mb-1">✅</p><p class="text-sm font-semibold text-slate-600" x-text="pubFilter==='pending' ? 'No hay publicaciones pendientes' : 'Aún no hay publicaciones'"></p></div>
 </div>
 
-<!-- GESTIÓN PRIVADA DE PRODUCTOS DEL COMERCIO -->
+<!-- CATÁLOGO DEL COMERCIO (FASE 2) -->
 <div x-show="activeTab === 'catalog' && role === 'seller'" x-cloak class="space-y-3">
- <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3"><h2 class="font-extrabold text-violet-900 text-lg">🍽️ Agregar productos</h2><p class="text-sm text-violet-800">Este espacio es privado para tu comercio. Agrega el plato, complemento, precio y fotografía. Al enviar, el producto queda pendiente y solo será visible para los clientes cuando el Superadministrador lo apruebe y defina el alcance de publicación.</p></div>
+ <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3"><h2 class="font-extrabold text-violet-900">🍽️ Catálogo de mi restaurante</h2><p class="text-xs text-violet-800">Administra platos, bebidas y extras. Puedes añadir hasta 6 fotos por producto. Todo producto nuevo o modificado pasa por aprobación del administrador antes de que lo vean los clientes.</p></div>
  <form @submit.prevent="saveMerchantProduct()" class="bg-white border rounded-2xl p-4 space-y-2">
   <h3 class="font-bold text-sm text-slate-800" x-text="productEditing ? 'Editar producto' : 'Agregar producto' "></h3>
   <input x-model="productForm.name" required maxlength="80" placeholder="Nombre del producto" class="w-full text-base p-2.5 border rounded-xl">
@@ -1341,16 +1195,16 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
   <label class="block text-xs font-bold text-slate-700">Fotografías (máximo 6)</label><input type="file" accept="image/*" multiple @change="readProductImages($event)" class="w-full text-xs">
   <div class="grid grid-cols-3 gap-2"><template x-for="(im,i) in productForm.images" :key="i"><div class="relative"><img :src="im" class="w-full h-20 object-cover rounded-lg"><button type="button" @click="productForm.images.splice(i,1)" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-6 h-6">×</button></div></template></div>
   <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="productForm.available"> Disponible para clientes</label>
-  <div class="grid grid-cols-2 gap-2"><button type="submit" class="bg-violet-700 text-white font-bold py-3 rounded-xl text-sm">📣 Enviar para aprobación</button><button type="button" @click="resetProductForm()" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Limpiar</button></div>
+  <div class="grid grid-cols-2 gap-2"><button type="submit" class="bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">💾 Guardar producto</button><button type="button" @click="resetProductForm()" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Limpiar</button></div>
  </form>
- <div class="bg-white border rounded-2xl p-3 space-y-2"><div class="flex justify-between"><h3 class="font-bold text-base">Mis productos y estado de publicación</h3><span class="text-xs text-slate-500" x-text="sellerProducts.length + ' productos'"></span></div>
+ <div class="bg-white border rounded-2xl p-3 space-y-2"><div class="flex justify-between"><h3 class="font-bold text-sm">Mis productos</h3><span class="text-xs text-slate-500" x-text="sellerProducts.length + ' productos'"></span></div>
   <template x-for="p in sellerProducts" :key="p.id"><div class="flex gap-3 border-b last:border-0 py-2"><img x-show="p.images && p.images.length" :src="p.images[0]" class="w-16 h-16 rounded-lg object-cover"><div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="p.category + ' · ' + formatMoney(p.price)"></p><p class="text-[10px]" :class="p.available ? 'text-emerald-700':'text-rose-600'" x-text="p.available ? 'Disponible':'Pausado'"></p><p class="text-[10px] font-bold" :class="(p.approval||'approved')==='approved' ? 'text-emerald-700' : ((p.approval==='rejected') ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700">El administrador ajustó el precio.</p><p x-show="p.approval === 'rejected' && p.rejectNote" class="text-[10px] text-rose-600" x-text="'Motivo: ' + p.rejectNote"></p><div class="flex gap-3 mt-1"><button @click="editMerchantProduct(p)" class="text-[11px] text-sky-700 underline font-bold">Editar</button><button @click="toggleMerchantProduct(p)" class="text-[11px] text-amber-700 underline font-bold" x-text="p.available ? 'Pausar':'Activar'"></button><button @click="deleteMerchantProduct(p)" class="text-[11px] text-rose-700 underline font-bold">Eliminar</button></div></div></div></template>
   <p x-show="sellerProducts.length===0" class="text-xs text-slate-400 text-center py-4">Todavía no has agregado productos.</p>
  </div>
 </div>
 
 <!-- PERFIL DEL COMERCIO (VENDEDOR) -->
-<div x-show="activeTab === 'merchant' && role === 'seller'" x-cloak class="space-y-3"><div class="bg-white border rounded-2xl p-4 space-y-2"><h2 class="font-bold text-slate-800">🏪 Mi restaurante</h2><button @click="activeTab='catalog'; resetProductForm()" class="w-full bg-violet-700 text-white font-bold py-3 rounded-xl text-sm">＋ Agregar productos</button><p class="text-xs text-slate-500">Puedes actualizar descripción, dirección y horario. La portada oficial y la tarifa de envío las controla el Super-Admin.</p><input x-model="merchantSellerEdit.name" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border rounded-xl"><textarea x-model="merchantSellerEdit.description" placeholder="Descripción" class="w-full text-base p-2.5 border rounded-xl"></textarea><input x-model="merchantSellerEdit.address" placeholder="Dirección" class="w-full text-base p-2.5 border rounded-xl"><input x-model="merchantSellerEdit.hours" placeholder="Horario" class="w-full text-base p-2.5 border rounded-xl"><button @click="saveSellerMerchant()" class="w-full bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar información</button><button @click="requestMerchantPhotos()" class="w-full bg-amber-100 text-amber-900 font-bold py-2.5 rounded-xl text-xs">📸 Solicitar ayuda con fotos</button></div></div>
+<div x-show="activeTab === 'merchant' && role === 'seller'" x-cloak class="space-y-3"><div class="bg-white border rounded-2xl p-4 space-y-2"><h2 class="font-bold text-slate-800">🏪 Mi restaurante</h2><button @click="activeTab='catalog'" class="w-full bg-violet-100 text-violet-900 font-bold py-2 rounded-xl text-xs">🍽️ Administrar mi catálogo</button><p class="text-xs text-slate-500">Puedes actualizar descripción, dirección y horario. La portada oficial y la tarifa de envío las controla el Super-Admin.</p><input x-model="merchantSellerEdit.name" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border rounded-xl"><textarea x-model="merchantSellerEdit.description" placeholder="Descripción" class="w-full text-base p-2.5 border rounded-xl"></textarea><input x-model="merchantSellerEdit.address" placeholder="Dirección" class="w-full text-base p-2.5 border rounded-xl"><input x-model="merchantSellerEdit.hours" placeholder="Horario" class="w-full text-base p-2.5 border rounded-xl"><button @click="saveSellerMerchant()" class="w-full bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar información</button><button @click="requestMerchantPhotos()" class="w-full bg-amber-100 text-amber-900 font-bold py-2.5 rounded-xl text-xs">📸 Solicitar ayuda con fotos</button></div></div>
 
 <!-- REFERIDOS (ADMIN) -->
 <div x-show="activeTab === 'referrals' && role === 'admin'" x-cloak class="space-y-4">
@@ -1519,14 +1373,13 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
 
 </main>
 
-<nav x-show="role === 'seller' || role === 'admin'" x-cloak class="bottom-nav seller-bottom-nav fixed bottom-0 left-0 right-0 w-full bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
+<nav x-show="role === 'seller' || role === 'admin'" x-cloak class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
 <button @click="activeTab = 'orders'" :class="activeTab === 'orders' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Pedidos</span><span x-show="pendingOrders.length > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingOrders.length"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-chart-pie text-lg mb-0.5"></i><span>Diagnóstico</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'merchants'" :class="activeTab === 'merchants' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Comercios</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'publications'" :class="activeTab === 'publications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span>Aprobar</span><span x-show="pendingPublications > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button>
 <button x-show="role === 'seller'" @click="activeTab = 'merchant'" :class="activeTab === 'merchant' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Mi comercio</span></button>
-<button x-show="role === 'admin'" @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
- <button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><span class="text-2xl mb-0.5">🍽️</span><span>Agregar productos</span></button>
+<button @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
 </nav>
 
@@ -1946,9 +1799,8 @@ fbErr(e, fallback) {
 },
 
 fbInit() {
-if (!this._fbErrorListener) { this._fbErrorListener = () => { if (!this._fbErrorNotified) { this._fbErrorNotified=true; this.showNotification('Problema de comunicación con Firebase. Revisa Internet o permisos de Firestore.'); setTimeout(()=>{this._fbErrorNotified=false;},12000); } }; window.addEventListener('golosa-firebase-error',this._fbErrorListener); }
 window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; if (!this.selectedMerchantId && this.merchants.length) this.selectedMerchantId = this.merchants[0].id; });
-if (window.FB.watchMerchants) this.unsubs.push(window.FB.watchMerchants(async l => { this.merchants = l; if (this.role === 'seller') { const sm=this.resolveSellerMerchant(l); if(sm){this.selectedMerchantId=sm.id;this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''};} else { this.selectedMerchantId=''; this.merchantSellerEdit={name:'',description:'',address:'',hours:''}; const warnKey=String(this.sellerName||''); if(this._sellerMerchantWarningFor!==warnKey){this._sellerMerchantWarningFor=warnKey;this.showNotification('Tu usuario no está vinculado a un comercio. El Superadministrador debe asignar tu cuenta al comercio correcto.');} } } else if (!this.selectedMerchantId && l.length) this.selectedMerchantId = l[0].id; if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true, createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
+if (window.FB.watchMerchants) this.unsubs.push(window.FB.watchMerchants(async l => { this.merchants = l; if (!this.selectedMerchantId && l.length) this.selectedMerchantId = l[0].id; if (this.role === 'seller' && l.length) { const sm=l.find(x=>String(x.sellerName||'').trim().toLowerCase()===String(this.sellerName||'').trim().toLowerCase())||l.find(x=>x.id===this.selectedMerchantId)||l[0]; this.selectedMerchantId=sm.id; this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''}; } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true, createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
 if (window.FB.watchPhotoRequests) this.unsubs.push(window.FB.watchPhotoRequests(l => { this.merchantPhotoRequests = l.filter(x => x.status !== 'done'); }));
 if (window.FB.watchMerchantProducts) this.unsubs.push(window.FB.watchMerchantProducts(l => { this.merchantProducts = l; }));
 },
@@ -2765,7 +2617,7 @@ if (added.length) { this.showNotification('🎁 ¡Tienes una oferta nueva!'); tr
 async sellerEnter() {
 if (!this.authName.trim()) { this.authError = 'Escribe tu nombre'; return; }
 if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'seller', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== await this.sellerHashNow()) { this.authError = 'Clave incorrecta'; return; }
-this.sellerName = this.authName.trim(); this.role = 'seller'; this.activeTab = 'orders'; this.authError = ''; const sm=this.resolveSellerMerchant(this.merchants); if(sm){this.selectedMerchantId=sm.id;this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''};}else{this.selectedMerchantId='';} this.startStaff();
+this.sellerName = this.authName.trim(); this.role = 'seller'; this.activeTab = 'orders'; this.authError = ''; this.startStaff(); const sm=this.merchants.find(x=>String(x.sellerName||'').trim().toLowerCase()===this.sellerName.toLowerCase())||this.merchants[0]; if(sm){this.selectedMerchantId=sm.id;this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''};}
 },
 async adminEnter() {
 if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'admin', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== this.ADMIN_HASH) { this.authError = 'Clave incorrecta'; return; }
@@ -2827,20 +2679,10 @@ if (buy) this.openCheckout(); else this.showNotification('Agregado al pedido. ¡
 changeQty(item, d) { const q = Math.max(0, (this.cart[item.name] || 0) + d); this.cart = Object.assign({}, this.cart, { [item.name]: q }); },
 selectCustomerMerchant(m) { this.selectedMerchantId=m.id; this.cart={}; this.customCart=[]; this.menuQuery=''; },
 // ===== Aprobación de publicaciones (vendedora envía · administrador aprueba) =====
-resolveSellerMerchant(list) {
-  const norm = v => String(v || '').trim().toLowerCase().replace(/\\s+/g,' ');
-  const who = norm(this.sellerName || this.authName);
-  if (!who) return null;
-  const matches = (list || []).filter(m => [m.sellerName,m.sellerUsername,m.sellerId,m.ownerName,m.ownerUsername].some(v => norm(v) === who));
-  if (matches.length === 1) { this._sellerMerchantWarningFor=''; return matches[0]; }
-  if (matches.length > 1) return null;
-  // A single-merchant installation can safely bind the only seller to its only shop.
-  return (list || []).length === 1 ? list[0] : null;
-},
 prodSig(p) { return JSON.stringify([String(p.name||'').trim(), Number(p.price)||0, p.desc||'', p.category||'', (p.images&&p.images[0])||p.image||'', (p.images||[]).length, (p.comps||[]).map(c=>[c.name,Number(c.price)||0])]); },
 dishProdId(d, mid) { return 'dish-' + mid + '-' + d.id; },
 dishStatus(d) { const p = (this.merchantProducts||[]).find(x => x.id === this.dishProdId(d, this.selectedMerchantId)); if (!p) return '📝 Sin enviar'; return this.approvalLabel(p); },
-approvalLabel(p) { const a = p.approval || 'approved'; return a === 'pending' ? '🟠 Pendiente de aprobación' : (a === 'rejected' ? '❌ No aprobado' : '🟢 APROBADO · PUBLICADO PARA CLIENTES'); },
+approvalLabel(p) { const a = p.approval || 'approved'; return a === 'pending' ? '⏳ En revisión del administrador' : (a === 'rejected' ? '❌ No aprobado' : '✅ Aprobado · visible para clientes'); },
 compsText(p) { return (p.comps||[]).map(c => c.name + ' +' + (Number(c.price)||0)).join(', '); },
 async submitMenuForApproval() {
 const m = this.merchants.find(x => x.id === this.selectedMerchantId) || this.merchants[0];
@@ -2872,113 +2714,23 @@ this.showNotification(sent || mp.buildApproval ? 'Menú enviado al administrador
 } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo enviar. Revisa Internet')); }
 },
 get pendingPublications() { const p = (this.merchantProducts||[]).filter(x => x.approval === 'pending').length; const b = (this.merchants||[]).filter(m => m.buildApproval === 'pending').length; return p + b; },
-get publicationGroups() {
-  const only = this.pubFilter === 'pending';
-  const products = this.merchantProducts || [];
-  const groups = (this.merchants || []).map(m => {
-    let items = products.filter(p => String(p.merchantId || '') === String(m.id));
-    const pending = items.filter(p => p.approval === 'pending').length + (m.buildApproval === 'pending' ? 1 : 0);
-    if (only) items = items.filter(p => p.approval === 'pending');
-    items = items.slice().sort((a,b) => (b.submittedAt||b.updatedAt||0) - (a.submittedAt||a.updatedAt||0));
-    return { merchant:m, items, pending, showBuild:m.buildApproval === 'pending' };
-  }).filter(g => g.items.length || g.showBuild);
-  const known = new Set((this.merchants || []).map(m => String(m.id)));
-  let orphaned = products.filter(p => !known.has(String(p.merchantId || '')) && (!only || p.approval === 'pending'));
-  if (orphaned.length) groups.push({ merchant:{id:'__unlinked__',name:'⚠️ Productos sin comercio vinculado',zone:'Revisar asignación'}, items:orphaned, pending:orphaned.filter(p=>p.approval==='pending').length, showBuild:false, orphaned:true });
-  return groups;
-},
-async assignProductMerchant(p) {
-  if (this.role !== 'admin') return;
-  const list = this.merchants || [];
-  if (!list.length) { this.showNotification('Primero registra el comercio.'); return; }
-  const choices = list.map((m,i)=>(i+1)+'. '+m.name).join('\\n');
-  const answer = window.prompt('¿A qué comercio pertenece este producto?\\n'+choices, '1');
-  if (answer === null) return;
-  const m = list[Number(answer)-1];
-  if (!m) { this.showNotification('Número de comercio no válido.'); return; }
-  try {
-    await window.FB.saveMerchantProduct(p.id,{merchantId:m.id,merchantName:m.name,approval:'pending',submittedAt:Date.now()});
-    this.merchantProducts=(this.merchantProducts||[]).map(x=>x.id===p.id?{...x,merchantId:m.id,merchantName:m.name,approval:'pending',submittedAt:Date.now()}:x);
-    this.showNotification('Producto asignado a '+m.name+'. Ahora aparece para aprobación.');
-  } catch(e) { this.showNotification(this.fbErr(e,'No se pudo asignar el producto.')); }
-},
-async approveProduct(p) {
-  if (this.role !== 'admin') return;
-  const merchant = (this.merchants || []).find(m => String(m.id) === String(p.merchantId));
-  if (!merchant) { this.showNotification('No se puede publicar: el producto no está vinculado a un comercio.'); return; }
-  try {
-    const approvedAt = Date.now();
-    const patch = { approval:'approved', approvedAt, rejectNote:'', available:p.available !== false };
-    await window.FB.saveMerchantProduct(p.id, patch);
-    const savedProduct = await window.FB.getMerchantProduct(p.id);
-    if (!savedProduct || savedProduct.approval !== 'approved') {
-      throw new Error('Firebase no confirmó la aprobación del producto.');
-    }
-
-    const merchantPatch = { status:'published' };
-    if (!merchant.visibility) merchantPatch.visibility = 'all';
-    await window.FB.saveMerchant(merchant.id, merchantPatch);
-    const savedMerchant = await window.FB.getMerchant(merchant.id);
-    if (!savedMerchant || savedMerchant.status !== 'published') {
-      throw new Error('Firebase no confirmó la publicación del comercio.');
-    }
-
-    this.merchantProducts = (this.merchantProducts || []).map(x =>
-      String(x.id) === String(p.id) ? {...x, ...savedProduct, approval:'approved', approvedAt} : x
-    );
-    this.merchants = (this.merchants || []).map(x =>
-      String(x.id) === String(merchant.id) ? {...x, ...savedMerchant} : x
-    );
-    this.showNotification('✅ Publicado y verificado. Ya está disponible en el menú de clientes.');
-  } catch (e) {
-    console.error('Error publicando producto:', e);
-    this.showNotification(this.fbErr(e, 'No se pudo confirmar la publicación. Revisa la conexión y vuelve a intentar.'));
-  }
-},
+get publicationGroups() { const only = this.pubFilter === 'pending'; return (this.merchants||[]).map(m => { let items = (this.merchantProducts||[]).filter(p => p.merchantId === m.id); const pending = items.filter(p => p.approval === 'pending').length + (m.buildApproval === 'pending' ? 1 : 0); if (only) items = items.filter(p => p.approval === 'pending'); items = items.slice().sort((a,b) => (b.submittedAt||b.updatedAt||0) - (a.submittedAt||a.updatedAt||0)); return { merchant: m, items, pending, showBuild: m.buildApproval === 'pending' }; }).filter(g => g.items.length || g.showBuild); },
+async approveProduct(p) { if (this.role !== 'admin') return; try { await window.FB.saveMerchantProduct(p.id, { approval: 'approved', approvedAt: Date.now(), rejectNote: '' }); this.showNotification('Aprobado: ' + p.name); } catch (e) { this.showNotification(this.fbErr(e)); } },
 async rejectProduct(p) { if (this.role !== 'admin') return; const note = window.prompt('Motivo para el comercio (opcional):', ''); if (note === null) return; try { await window.FB.saveMerchantProduct(p.id, { approval: 'rejected', rejectNote: note, rejectedAt: Date.now() }); this.showNotification('No aprobado: ' + p.name); } catch (e) { this.showNotification(this.fbErr(e)); } },
 async editProductPrice(p) { if (this.role !== 'admin') return; const v = window.prompt('Nuevo precio en Lps para "' + p.name + '":', p.price); if (v === null) return; const n = Number(String(v).replace(',', '.')); if (!isFinite(n) || n < 0 || String(v).trim() === '') { this.showNotification('Precio no válido'); return; } try { await window.FB.saveMerchantProduct(p.id, { price: n, priceBy: 'admin', sellerPrice: (p.priceBy === 'admin' && p.sellerPrice != null) ? p.sellerPrice : (Number(p.price)||0) }); this.showNotification('Precio actualizado a ' + this.formatMoney(n)); } catch (e) { this.showNotification(this.fbErr(e)); } },
-async approveAllMerchant(m) {
-  if (this.role !== 'admin' || !m || m.id === '__unlinked__') return;
-  const list = (this.merchantProducts || []).filter(x => String(x.merchantId) === String(m.id) && x.approval === 'pending');
-  if (!confirm('¿Aprobar ' + list.length + ' productos pendientes de ' + m.name + '?')) return;
-  try {
-    const approvedAt = Date.now();
-    for (const x of list) {
-      await window.FB.saveMerchantProduct(x.id, {approval:'approved',approvedAt,rejectNote:''});
-      const saved = await window.FB.getMerchantProduct(x.id);
-      if (!saved || saved.approval !== 'approved') throw new Error('No se confirmó la aprobación de ' + x.name);
-    }
-    if (list.length) {
-      const merchantPatch = {status:'published'};
-      if (!m.visibility) merchantPatch.visibility='all';
-      await window.FB.saveMerchant(m.id,merchantPatch);
-      const savedMerchant=await window.FB.getMerchant(m.id);
-      if (!savedMerchant || savedMerchant.status!=='published') throw new Error('No se confirmó la publicación del comercio.');
-      this.merchants=(this.merchants||[]).map(x=>String(x.id)===String(m.id)?{...x,...savedMerchant}:x);
-      this.merchantProducts=(this.merchantProducts||[]).map(x=>String(x.merchantId)===String(m.id)&&list.some(y=>String(y.id)===String(x.id))?{...x,approval:'approved',approvedAt,rejectNote:''}:x);
-    }
-    if (m.buildApproval === 'pending' && m.pendingBuild) await this.approveBuild(m, true);
-    this.showNotification('✅ Publicaciones aprobadas y verificadas para ' + m.name);
-  } catch (e) { this.showNotification(this.fbErr(e, 'Falló la aprobación. Firebase no confirmó todos los cambios.')); }
-},
+async approveAllMerchant(m) { if (this.role !== 'admin') return; const list = (this.merchantProducts||[]).filter(x => x.merchantId === m.id && x.approval === 'pending'); if (!confirm('¿Aprobar todo lo pendiente de ' + m.name + '?')) return; try { for (const x of list) await window.FB.saveMerchantProduct(x.id, { approval: 'approved', approvedAt: Date.now(), rejectNote: '' }); if (m.buildApproval === 'pending' && m.pendingBuild) await this.approveBuild(m, true); this.showNotification('Todo aprobado para ' + m.name); } catch (e) { this.showNotification(this.fbErr(e)); } },
 async approveBuild(m, quiet) { if (this.role !== 'admin' || !m.pendingBuild) return; try { await window.FB.publishBuild(m.pendingBuild); await window.FB.saveMerchant(m.id, { buildApproval: 'approved' }); if (!quiet) this.showNotification('Menú de complementos aprobado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
 async editBuildPrice(m) { if (this.role !== 'admin' || !m.pendingBuild) return; const v = window.prompt('Precio base de "Arma tu desayuno" (Lps):', m.pendingBuild.price); if (v === null) return; const n = Number(String(v).replace(',', '.')); if (!isFinite(n) || n < 0 || String(v).trim() === '') { this.showNotification('Precio no válido'); return; } try { await window.FB.saveMerchant(m.id, { pendingBuild: { ...m.pendingBuild, price: n } }); this.showNotification('Precio base actualizado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
 async rejectBuild(m) { if (this.role !== 'admin') return; try { await window.FB.saveMerchant(m.id, { buildApproval: 'rejected' }); this.showNotification('Menú de complementos no aprobado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
-get sellerProducts() { if (this.role !== 'seller' || !this.selectedMerchantId) return []; return (this.merchantProducts || []).filter(p => String(p.merchantId || '') === String(this.selectedMerchantId)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); },
+get sellerProducts() { return (this.merchantProducts || []).filter(p => p.merchantId === this.selectedMerchantId).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); },
 resetProductForm() { this.productForm={id:'',name:'',price:0,desc:'',category:'Platos',images:[],comps:[],available:true}; this.productEditing=false; },
 editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false}; this.productEditing=true; this.activeTab='catalog'; },
 async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);let q=.78,out=c.toDataURL('image/jpeg',q);while(out.length>135000&&q>.35){q-=.08;out=c.toDataURL('image/jpeg',q);}resolve(out);};img.onerror=reject;img.src=String(r.result||'');};r.onerror=reject;r.readAsDataURL(f);});if(data.length>145000){this.showNotification('No se pudo comprimir una foto lo suficiente');continue;}this.productForm.images.push(data);}catch(e){this.showNotification('No se pudo procesar una de las fotos');}}ev.target.value=''; },
-async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); if(this.role!=='seller'||!m){this.showNotification('Tu cuenta no tiene un comercio asignado. Contacta al Superadministrador.');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));const data={id,merchantId:m.id,merchantName:m.name,name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{
-  await window.FB.saveMerchantProduct(id,data);
-  const at=(this.merchantProducts||[]).findIndex(x=>x.id===id);
-  if(at>=0)this.merchantProducts=this.merchantProducts.map(x=>x.id===id?{...x,...data}:x);else this.merchantProducts=[...(this.merchantProducts||[]),data];
-  this.resetProductForm();
-  this.showNotification(data.approval==='pending'?'Enviado al Superadministrador. Quedó pendiente de aprobación.':'Producto actualizado correctamente.');
-}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto. Revisa la conexión.'));}},
+async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now());const data={id,merchantId:m.id,merchantName:m.name,name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
 async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{...p,available:p.available===false,updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
 async deleteMerchantProduct(p) { if(!confirm('¿Eliminar '+p.name+' del catálogo?'))return;try{await window.FB.deleteMerchantProduct(p.id);this.showNotification('Producto eliminado');}catch(e){this.showNotification(this.fbErr(e));} },
 menuQuery: '',
-get visibleMenu() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); const own=(this.merchantProducts||[]).filter(p=>String(p.merchantId||'')===String(this.selectedMerchantId) && p.available!==false && p.approval==='approved').map(p=>({...p,image:(p.images&&p.images[0])||p.image||'',comps:p.comps||[]})); if(own.length)return own; if(m && m.legacyMenu)return (this.menuItems&&this.menuItems.length?this.menuItems:this.dishes); return m ? [] : ((this.menuItems&&this.menuItems.length)?this.menuItems:this.dishes); },
+get visibleMenu() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); const own=(this.merchantProducts||[]).filter(p=>p.merchantId===this.selectedMerchantId && p.available!==false && (p.approval||'approved')==='approved').map(p=>({...p,image:(p.images&&p.images[0])||p.image||'',comps:p.comps||[]})); if(own.length)return own; if(m && m.legacyMenu)return (this.menuItems&&this.menuItems.length?this.menuItems:this.dishes); return m ? [] : ((this.menuItems&&this.menuItems.length)?this.menuItems:this.dishes); },
 get filteredMenu() {
   const q = String(this.menuQuery || '').trim().toLowerCase();
   const list = this.visibleMenu || [];
@@ -3089,12 +2841,12 @@ this.showNotification('Menú publicado para los clientes');
 // ===== Comercios / Super-Admin / despacho híbrido · Fase 1 =====
 // La migración del menú antiguo solo puede iniciarla el Super-Admin.
 async ensureLegacyMerchant() { if(this.role!=='admin'||this.merchants.length||!this.menuItems.length||this._merchantMigrationStarted)return; this._merchantMigrationStarted=true; const first=this.menuItems.find(x=>x.image); try{await window.FB.saveMerchant('golosa-default',{name:'Golosa Restaurante',description:'Comidas y desayunos',address:this.menuInfo.address||'',zone:'Comayagüela',shipFee:Number(this.cfg&&this.cfg.shipFee)||0,commissionPct:0,tempCover:first?first.image:'',cover:'',status:'published',visibility:'all',legacyMenu:true,createdAt:Date.now()});}catch(e){this._merchantMigrationStarted=false;this.showNotification(this.fbErr(e,'No se pudo migrar el menú anterior'));} },
-get publishedMerchants() { return (this.merchants || []).filter(m => m.status === 'published' && ((m.visibility || 'all') === 'all' || (m.visibility === 'zone' && (!this.custZone || String(m.zone||'').trim().toLowerCase() === String(this.custZone||'').trim().toLowerCase())))); },
+get publishedMerchants() { return (this.merchants || []).filter(m => m.status === 'published' && (m.visibility === 'all' || (m.visibility === 'zone' && (!this.custZone || m.zone === this.custZone)))); },
 get merchantAccounting() { const week = Date.now() - 7*86400000; return (this.merchants || []).map(m => { const done = this.orders.filter(o => o.merchantId === m.id && o.status === 'delivered' && (o.deliveredAt || o.createdAt) >= week); return { merchantId:m.id, name:m.name, orders:done.length, commission:done.reduce((a,o)=>a+(Number(o.platformCommission) || Number(o.total || 0)*Number(m.commissionPct || 0)/100),0) }; }); },
 resetMerchantForm() { this.merchantForm = { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }; },
 editMerchant(m) { this.merchantForm = Object.assign({},m); this.activeTab='merchants'; },
 async readMerchantCover(e) { const f=e.target.files && e.target.files[0]; if(!f) return; if(f.size>700000){this.showNotification('Usa una foto menor de 700 KB');e.target.value='';return;} const r=new FileReader(); r.onload=()=>{this.merchantForm.cover=String(r.result||'');}; r.readAsDataURL(f); },
-async saveMerchant() { if(this.role!=='admin') return; const f=this.merchantForm; if(!f.name.trim()){this.showNotification('Escribe el nombre del comercio');return;} const isNew=!f.id; const id=f.id || ('merchant-'+Date.now()); const old=this.merchants.find(x=>x.id===id)||{}; const data={...old,...f,id,name:f.name.trim(),zone:f.zone||'Comayagüela',shipFee:Math.max(0,Number(f.shipFee)||0),commissionPct:Math.min(100,Math.max(0,Number(f.commissionPct)||0)),status:isNew?'published':(f.status||old.status||'published'),visibility:f.visibility||old.visibility||'all',updatedAt:Date.now(),coverProtected:true}; try{await window.FB.saveMerchant(id,data);this.resetMerchantForm();this.showNotification(isNew?'Comercio creado y activado. Sus productos seguirán sujetos a aprobación.':'Comercio guardado');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el comercio'));} },
+async saveMerchant() { if(this.role!=='admin') return; const f=this.merchantForm; if(!f.name.trim()){this.showNotification('Escribe el nombre del comercio');return;} const id=f.id || ('merchant-'+Date.now()); const old=this.merchants.find(x=>x.id===id)||{}; const data={...old,...f,id,name:f.name.trim(),zone:f.zone||'Comayagüela',shipFee:Math.max(0,Number(f.shipFee)||0),commissionPct:Math.min(100,Math.max(0,Number(f.commissionPct)||0)),updatedAt:Date.now(),coverProtected:true}; try{await window.FB.saveMerchant(id,data);this.resetMerchantForm();this.showNotification('Comercio guardado');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el comercio'));} },
 async toggleMerchantPublish(m) { try{await window.FB.saveMerchant(m.id,{...m,status:m.status==='published'?'paused':'published',updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
 async merchantVisibility(m,v) { try{await window.FB.saveMerchant(m.id,{...m,visibility:v,updatedAt:Date.now()});this.showNotification(v==='zone'?'Visible solo en su zona':'Visible para todos');}catch(e){this.showNotification(this.fbErr(e));} },
 async saveSellerMerchant() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m)return; try{await window.FB.saveMerchant(m.id,{name:this.merchantSellerEdit.name,description:this.merchantSellerEdit.description,address:this.merchantSellerEdit.address,hours:this.merchantSellerEdit.hours,sellerUpdatedAt:Date.now()});this.showNotification('Información del restaurante guardada');}catch(e){this.showNotification(this.fbErr(e));} },
@@ -3377,7 +3129,7 @@ const app = initializeApp({
   appId: "1:1046431066702:web:f6bcc1586465a3949ef11f"
 });
 const db = getFirestore(app);
-const err = e => { console.error("Firestore:", e); try { window.dispatchEvent(new CustomEvent('golosa-firebase-error',{detail:{code:e&&e.code||'',message:e&&e.message||'Error de conexión'}})); } catch(_) {} };
+const err = e => console.error("Firestore:", e);
 const toList = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 async function api(action, data) {
   const [f, a] = await Promise.all([import(FN_URL), import(AUTH_URL)]);
@@ -3441,10 +3193,8 @@ window.FB = {
   setOrderStatus: (id, status, by) => updateDoc(doc(db, "orders", id), { status, by, confirmedAt: Date.now() }),
   // --- Comercios afiliados / Super-Admin ---
   saveMerchant: (id, data) => setDoc(doc(db, "merchants", id), { ...data, updatedAt: Date.now() }, { merge: true }),
-  getMerchant: async id => { const s = await getDoc(doc(db, "merchants", id)); return s.exists() ? {id:s.id,...s.data()} : null; },
   watchMerchants: cb => onSnapshot(collection(db, "merchants"), s => cb(toList(s)), err),
   saveMerchantProduct: (id, data) => setDoc(doc(db, "merchantProducts", id), { ...data, updatedAt: Date.now() }, { merge: true }),
-  getMerchantProduct: async id => { const s = await getDoc(doc(db, "merchantProducts", id)); return s.exists() ? {id:s.id,...s.data()} : null; },
   watchMerchantProducts: cb => onSnapshot(collection(db, "merchantProducts"), s => cb(toList(s)), err),
   deleteMerchantProduct: id => deleteDoc(doc(db, "merchantProducts", id)),
   addPhotoRequest: r => addDoc(collection(db, "merchantPhotoRequests"), r),
