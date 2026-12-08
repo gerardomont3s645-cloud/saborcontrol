@@ -660,8 +660,29 @@ body .golosa-cover-exact .cover-rider:after{animation-delay:1.2s!important}
 .profile-switch-btn{z-index:20}
 @media(prefers-reduced-motion:reduce){.golosa-stage,.gc-fx,.gc-fx *,body .golosa-stage .golosa-cover-art,.gc-title-shine:after{animation:none!important}.gc-spark,.gc-bokeh{display:none}}
 </style>
+
+<style id="golosa-admin-thanks-fix">
+/* ===== ADMINISTRADOR: pantalla completa (mismo esquema que la vendedora, solo role === 'admin') ===== */
+html:has(body.admin-fullscreen){width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.admin-fullscreen{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:0!important;box-shadow:none!important}
+body.admin-fullscreen > header{position:relative!important;top:auto!important;flex:0 0 auto!important;display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 10px!important}
+body.admin-fullscreen > header > div{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important}
+body.admin-fullscreen > header > div > div:first-child{flex:1 1 115px!important;min-width:0!important}
+body.admin-fullscreen > header > div > div:last-child{flex:1 1 100%!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;min-width:0!important}
+body.admin-fullscreen > header button{flex:0 0 auto!important;max-width:100%!important}
+body.admin-fullscreen > main{position:relative!important;flex:1 1 0%!important;display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px))!important}
+body.admin-fullscreen > nav.bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100vw!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;justify-content:stretch!important;align-items:stretch!important;gap:0!important;padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px))!important}
+body.admin-fullscreen > nav.bottom-nav > button{min-width:0!important;width:100%!important;padding:5px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:normal!important;font-size:clamp(9px,2.6vw,12px)!important;line-height:1.15!important}
+body.admin-fullscreen > nav.bottom-nav > button[style*="display: none"]{display:none!important}
+body.admin-fullscreen > nav.bottom-nav > button > span:first-child{font-size:clamp(18px,5vw,23px)!important}
+
+/* ===== CLIENTE: "¡Gracias por su compra!" con fondo 100% opaco =====
+   to-orange-100 no existe (la paleta orange fue redefinida) y el degradado quedaba transparente. */
+.golosa-thanks-overlay{background:linear-gradient(to bottom,#fef3c7 0%,#ffedd5 100%)!important;z-index:55!important;-webkit-overflow-scrolling:touch}
+.golosa-thanks-overlay > div{min-height:100dvh!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+</style>
 </head>
-<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()">
+<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()">
 
 <!-- AVISO NUEVO PEDIDO -->
 <div x-show="newOrderBanner && (role === 'seller' || role === 'admin')" x-cloak @click="activeTab = 'orders'; newOrderBanner = null" class="fixed top-2 left-2 right-2 max-w-md mx-auto z-50 bg-amber-400 text-slate-900 font-bold text-sm rounded-xl p-3 shadow-2xl cursor-pointer">🔔 <span x-text="newOrderBanner"></span> — toca para ver</div>
@@ -814,7 +835,7 @@ body .golosa-cover-exact .cover-rider:after{animation-delay:1.2s!important}
 </div>
 
 <!-- GRACIAS / GOLOSA -->
-<div x-show="showThanks && orderSent" x-cloak class="fixed inset-0 z-50 bg-gradient-to-b from-amber-100 to-orange-100 overflow-y-auto">
+<div x-show="showThanks && orderSent" x-cloak class="golosa-thanks-overlay fixed inset-0 z-50 bg-gradient-to-b from-amber-100 to-orange-100 overflow-y-auto">
 <div class="max-w-md mx-auto p-6 text-center space-y-4 min-h-screen flex flex-col justify-center">
 <h2 class="text-2xl font-extrabold text-brand-700">¡Gracias por su compra!</h2>
 <div x-show="orderStatus !== 'rejected' && orderStatus !== 'delivered' && orderStatus !== 'on_the_way'" class="space-y-2">
