@@ -231,7 +231,109 @@ body.app-shell > header { flex:0 0 auto; }
 @media (max-width:640px) {
   body.app-shell > main { padding-left:14px; padding-right:14px; }
 }
-</style></head>
+</style>
+<style>
+/* ===== AJUSTE DE PANTALLA COMPLETA: ADMINISTRADOR Y REPARTIDOR ===== */
+html, body { width:100%; max-width:100%; min-width:0; }
+html { height:100%; }
+body.app-shell {
+  height:100vh;
+  height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow:hidden !important;
+  display:flex;
+  flex-direction:column;
+}
+/* El panel del administrador ocupa todo el espacio entre encabezado y navegación. */
+body.app-shell > header { flex:0 0 auto; width:100%; }
+body.app-shell > main {
+  flex:1 1 0% !important;
+  min-height:0 !important;
+  height:auto !important;
+  max-height:none !important;
+  width:100% !important;
+  max-width:none !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
+  scrollbar-width:thin;
+}
+/* El menú inferior del administrador permanece visible y con botones cómodos. */
+body.app-shell > nav.seller-bottom-nav {
+  position:fixed !important;
+  left:0 !important; right:0 !important; bottom:0 !important;
+  width:100% !important; max-width:none !important;
+  min-height:82px !important;
+  padding:8px 5px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  z-index:50 !important;
+  background:#fff;
+}
+body.app-shell > nav.seller-bottom-nav button {
+  min-height:62px !important;
+  padding:7px 3px !important;
+  font-size:12px !important;
+  touch-action:manipulation;
+}
+body.app-shell > nav.seller-bottom-nav button i,
+body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25px !important; }
+/* GolosoDrive: el encabezado y la navegación no se desplazan; el contenido sí. */
+.rider-app {
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  max-height:100vh !important;
+  max-height:100dvh !important;
+  flex:1 1 0% !important;
+  width:100% !important;
+  max-width:none !important;
+  overflow:hidden !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+.rider-header { flex:0 0 auto !important; }
+.rider-content {
+  flex:1 1 0% !important;
+  min-height:0 !important;
+  height:auto !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch !important;
+  overscroll-behavior-y:contain;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
+  scrollbar-width:thin;
+}
+.rider-bottom-nav {
+  position:fixed !important;
+  left:0 !important; right:0 !important; bottom:0 !important;
+  transform:none !important;
+  width:100% !important; max-width:none !important;
+  min-height:76px !important;
+  padding:9px 5px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  z-index:60 !important;
+}
+.rider-bottom-nav button { min-height:54px !important; padding:5px 2px !important; touch-action:manipulation; }
+.rider-bottom-nav button span { font-size:25px !important; }
+.rider-bottom-nav button b { font-size:10px !important; line-height:1.2 !important; }
+/* Evita que formularios, listas o tarjetas sean recortados en pantallas pequeñas. */
+.rider-content section, .rider-content .rider-panel,
+.rider-content form, .rider-content input, .rider-content select,
+.rider-content textarea, .rider-content button { max-width:100%; }
+@media (max-width:640px) {
+  body.app-shell > main { padding-left:12px !important; padding-right:12px !important; }
+  .rider-content { padding-left:12px !important; padding-right:12px !important; }
+}
+@media (max-height:650px) {
+  .rider-hero { min-height:130px !important; }
+  .rider-hero-copy { padding-top:10px !important; padding-bottom:12px !important; }
+  .rider-bottom-nav { min-height:68px !important; }
+  .rider-content { padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)) !important; }
+}
+</style>
+
+</head>
 <body class="app-shell h-full w-full text-slate-800 flex flex-col bg-white min-h-screen" x-data="appData()" x-init="initApp()">
 
 <!-- AVISO NUEVO PEDIDO -->
