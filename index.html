@@ -305,6 +305,7 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
   padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
   scrollbar-width:thin;
 }
+.rider-bottom-nav[x-cloak] { display:none !important; }
 .rider-bottom-nav {
   position:fixed !important;
   left:0 !important; right:0 !important; bottom:0 !important;
@@ -1000,7 +1001,7 @@ body.app-shell > nav.seller-bottom-nav button > span:first-child { font-size:25p
   </main>
 
   <!-- Navegación inferior fija -->
-  <nav class="rider-bottom-nav" aria-label="Navegación del repartidor">
+  <nav x-show="role === 'rider' && !!riderId" x-cloak class="rider-bottom-nav" aria-label="Navegación del repartidor" :aria-hidden="!(role === 'rider' && !!riderId)">
     <button @click="riderTab='home'" :class="riderTab==='home' ? 'active' : ''"><span>⌂</span><b>Inicio</b></button>
     <button @click="riderTab='stats'" :class="riderTab==='stats' ? 'active' : ''"><span>▥</span><b>Estadísticas</b></button>
     <button @click="riderTab='earn'" :class="riderTab==='earn' ? 'active' : ''"><span>👛</span><b>Ganancias</b></button>
