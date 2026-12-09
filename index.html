@@ -27,14 +27,14 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 /* Iconos con emojis (sin librería externa) */
 .fa-solid,.fa-regular{font-style:normal;display:inline-block;line-height:1}
 .fa-solid::before,.fa-regular::before{content:"•"}
-.fa-utensils::before{content:"🍴"}.fa-bolt::before{content:"⚡"}.fa-fire::before{content:"🔥"}
+.fa-utensils::before{content:"🍴"}.fa-fire::before{content:"🔥"}
 .fa-plus::before{content:"＋"}.fa-plus-circle::before{content:"⊕"}.fa-brain::before{content:"🧠"}
 .fa-chart-line::before{content:"📈"}.fa-arrow-trend-up::before{content:"↗"}.fa-arrow-trend-down::before{content:"↘"}
 .fa-layer-group::before{content:"🧱"}.fa-boxes-packing::before{content:"📦"}.fa-triangle-exclamation::before{content:"⚠️"}
 .fa-pen::before{content:"✏️"}.fa-trash::before{content:"🗑️"}.fa-clock::before{content:"🕒"}
 .fa-basket-shopping::before{content:"🧺"}.fa-cash-register::before{content:"💵"}
 .fa-file-excel::before{content:"📄"}.fa-cart-shopping::before{content:"🛒"}.fa-bag-shopping::before{content:"🛍️"}
-.fa-chart-pie::before{content:"📊"}.fa-boxes-stacked::before{content:"📦"}.fa-burger::before{content:"🍔"}
+.fa-chart-pie::before{content:"📊"}.fa-burger::before{content:"🍔"}
 .fa-receipt::before{content:"🧾"}.fa-magnifying-glass::before{content:"🔍"}.fa-xmark::before{content:"✕"}.fa-circle-check::before{content:"✅"}
 nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 </style>
@@ -47,8 +47,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 <style>
 .home-font{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 .home-anim{background:linear-gradient(160deg,#6d28d9 0%,#5b21b6 35%,#4f46e5 70%,#7c3aed 100%);background-size:300% 300%;animation:gradShift 16s ease infinite;position:relative;overflow:hidden}
-.home-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.home-bg ~ *{position:relative;z-index:1}
 @keyframes gradShift{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes floatSil{0%,100%{transform:translate(0,0) rotate(-1.5deg)}50%{transform:translate(8px,-18px) rotate(1.5deg)}}
@@ -58,25 +56,11 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .sil{position:absolute;color:#2e1065;opacity:.42;animation:floatSil 9s ease-in-out infinite;will-change:transform}
 .sil.lt{color:#ddd6fe;opacity:.13}
 .orb{position:absolute;border-radius:9999px;filter:blur(38px);animation:orbMove 11s ease-in-out infinite}
-.rise{position:absolute;bottom:-40px;font-size:26px;animation:rise 15s linear infinite}
-.home-title{animation:fadeUp .8s .05s both}
-.home-chef{display:inline-block;font-size:72px;filter:drop-shadow(0 12px 14px rgba(15,10,40,.45));animation:floatY 3.2s ease-in-out infinite}
 .fl-btn{animation:fadeUp .7s var(--d,0s) both,floatY 4.2s calc(var(--d,0s) + .7s) ease-in-out infinite;box-shadow:0 16px 28px -10px rgba(15,10,40,.6),0 6px 10px -4px rgba(15,10,40,.35),inset 0 1px 0 rgba(255,255,255,.4);letter-spacing:.01em}
 .fl-btn:active{filter:brightness(.92)}
-.fl-soft{box-shadow:0 10px 20px -10px rgba(15,10,40,.45),inset 0 1px 0 rgba(255,255,255,.12)}
 @media (prefers-reduced-motion:reduce){.fl-btn,.sil,.orb,.rise,.home-anim,.home-chef,.home-title{animation:none!important}}
 
-.qr-wrap{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.qr-box{display:block;background:#fff;padding:6px;border-radius:14px;line-height:0;box-shadow:0 8px 20px rgba(0,0,0,.35)}
-.qr-box svg{width:120px;height:120px;display:block}
-.qr-cook{display:flex;flex-direction:column;align-items:center;gap:2px}
-.qr-point{font-size:22px;line-height:1;animation:qrPoint 1s ease-in-out infinite}
-.qr-bubble{background:#fff;color:#4c1d95;font-weight:800;font-size:12px;line-height:1.2;text-align:center;padding:6px 12px;border-radius:14px;max-width:230px;box-shadow:0 6px 14px rgba(15,10,40,.35)}
-.qr-chef{position:relative;display:inline-block;font-size:52px;line-height:1;animation:chefBounce 1.4s ease-in-out infinite}
-.qr-hand{position:absolute;right:-26px;top:-4px;font-size:30px;transform-origin:70% 80%;animation:qrWave .7s ease-in-out infinite}
-@keyframes qrWave{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(30deg)}}
-@keyframes qrPoint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.qr-point,.qr-chef,.qr-hand{animation:none!important}}
+
 </style>
 <style>
 /* ===== REPARTIDOR / RASTREO ===== */
@@ -93,37 +77,12 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 /* ===== INTRO ANIMADO ===== */
 .intro{position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#4f46e5 0%,#7c3aed 55%,#4c1d95 100%);overflow:hidden}
 .intro>svg{position:absolute;inset:0;width:100%;height:100%}
-.in-a{animation:inOut .7s 6.6s forwards}
-@keyframes inOut{to{opacity:0}}
-.in-dash{animation:inDash .5s linear infinite}@keyframes inDash{to{stroke-dashoffset:-48}}
-.in-bob{animation:inBob 1.3s ease-in-out infinite}@keyframes inBob{50%{transform:translateY(-3px)}}
-.in-wave{animation:inWave .9s ease-in-out infinite alternate}@keyframes inWave{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
-.in-wave2{animation:inWave .7s ease-in-out infinite alternate}
-.in-blink{animation:inBlink 3s infinite}@keyframes inBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-.in-wh{animation:inSpin .35s linear 6,inSpin .3s linear 4.6s 9}@keyframes inSpin{to{transform:rotate(360deg)}}
-.in-moto{animation:inMoto 7s forwards}
-@keyframes inMoto{0%{transform:translateX(-250px);animation-timing-function:cubic-bezier(.1,.7,.3,1)}30%{transform:translateX(0)}66%{transform:translateX(0);animation-timing-function:ease-in}100%{transform:translateX(560px)}}
-.in-arm{animation:inArm 7s forwards}
-@keyframes inArm{0%,34%{transform:rotate(0)}38%{transform:rotate(-28deg)}43%{transform:rotate(70deg)}56%{transform:rotate(60deg)}66%,100%{transform:rotate(0)}}
-.in-panhand{animation:inHide 7s forwards}@keyframes inHide{0%,42.8%{opacity:1}42.9%,100%{opacity:0}}
-.in-fx,.in-fy,.in-fr{opacity:0;animation:1.7s 3s forwards}
-.in-fx{animation-name:inFX;animation-timing-function:linear}.in-fy{opacity:1;animation-name:inFY}.in-fr{opacity:1;animation-name:inFR}
-@keyframes inFX{0%{opacity:1;transform:translateX(0)}45%{opacity:1;transform:translateX(-66px)}60%{opacity:1;transform:translateX(-66px)}99%{opacity:1;transform:translateX(-148px)}100%{opacity:0;transform:translateX(-148px)}}
-@keyframes inFY{0%{transform:translateY(0);animation-timing-function:ease-out}22%{transform:translateY(-50px);animation-timing-function:ease-in}45%{transform:translateY(41px)}60%{transform:translateY(41px)}100%{transform:translateY(93px)}}
-@keyframes inFR{0%{transform:rotate(0)}45%{transform:rotate(540deg)}60%{transform:rotate(540deg) scale(1)}100%{transform:rotate(560deg) scale(.35)}}
-.in-catch{animation:inCatch 7s forwards}
-@keyframes inCatch{0%,40%{transform:rotate(0)}46%{transform:rotate(-45deg)}58%{transform:rotate(-45deg)}66%,100%{transform:rotate(0)}}
 .in-b{position:absolute;left:0;right:0;top:20%;text-align:center;color:#fff;opacity:0;animation:inPop .9s 7s cubic-bezier(.2,1.3,.4,1) forwards}
 @keyframes inPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 .in-flag{display:inline-block;transform-origin:0 50%;animation:inFlag 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @keyframes inFlag{from{transform:skewY(-4deg) scaleX(.96)}to{transform:skewY(4deg) scaleX(1.03)}}
 .in-title{font-size:56px;font-weight:900;letter-spacing:-1px;line-height:1;background:linear-gradient(90deg,#fde047,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 8px rgba(15,10,40,.45))}
-.in-c{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff}
-.in-c .ch{display:inline-block;font-size:33px;opacity:0;margin:0 2px;animation:inJump .7s cubic-bezier(.2,1.4,.4,1) forwards,floatY 2.4s ease-in-out infinite}
-@keyframes inJump{from{opacity:0;transform:translateY(60px) scale(.3)}to{opacity:1;transform:none}}
 .in-bien{display:inline-block;margin-bottom:14px;padding:10px 22px;border-radius:9999px;background:#fff;color:#6d28d9;font-weight:900;font-size:24px;box-shadow:0 12px 26px rgba(15,10,40,.45);opacity:0;animation:inPop .7s 9.4s cubic-bezier(.2,1.3,.4,1) forwards}
-.fl-slide{animation:slideInL .95s var(--d,0s) cubic-bezier(.2,.9,.25,1.12) both,floatY 4.2s calc(var(--d,0s) + .95s) ease-in-out infinite}
-@keyframes slideInL{from{opacity:0;transform:translateX(-115vw)}to{opacity:1;transform:none}}
 .admin-chef{width:46px;height:46px;border-radius:9999px;background:rgba(15,10,40,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:24px;animation:floatY 3.6s ease-in-out infinite;box-shadow:0 8px 16px rgba(15,10,40,.4)}
 .admin-chef .ck{position:absolute;right:-2px;bottom:-2px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}}
@@ -142,8 +101,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .nav-cust .nav-item.active{color:#6324ab}
 .nav-cust .nav-center{width:52px;height:52px;border-radius:9999px;background:#ff7633;color:#fff;box-shadow:0 8px 18px -6px rgba(255,118,51,.55);margin-top:-18px;border:4px solid #fff}
 .chip-soft{background:#f5f0fa;color:#6324ab;font-weight:700;font-size:11px;border-radius:9999px;padding:4px 10px}
-.text-ink{color:#1c1528}.text-muted-ink{color:#685e73}
-
+.text-ink{color:#1c1528}
 </style>
 
 <style>
@@ -376,20 +334,6 @@ body.rider-fullscreen .rider-bottom-nav {
 /* Rediseño visual de portada: conserva intactas las acciones y la lógica Alpine */
 .home-anim{background:radial-gradient(ellipse at 50% 18%,#6416c9 0%,#30006f 46%,#10002e 100%)!important;background-size:180% 180%!important;animation:golosaAurora 12s ease-in-out infinite!important;padding:calc(22px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px))!important;justify-content:flex-start!important;gap:14px!important;min-height:100dvh!important;}
 @keyframes golosaAurora{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
-.home-bg{opacity:.48!important;background:radial-gradient(circle at 15% 18%,#a855f7 0 2px,transparent 3px),radial-gradient(circle at 85% 28%,#f0abfc 0 2px,transparent 3px),radial-gradient(circle at 10% 76%,#c084fc 0 3px,transparent 4px);background-size:120px 150px,170px 180px,190px 210px}
-.home-bg .sil{opacity:.08!important;color:#e9d5ff!important}
-.home-bg .orb{filter:blur(55px)!important;opacity:.42!important}
-.home-bg .rise{filter:drop-shadow(0 0 9px #f0abfc);animation-duration:10s!important}
-.home-title{z-index:2;position:relative;margin-top:3px!important;}
-.home-chef{font-size:clamp(100px,30vw,150px)!important;line-height:1.12;filter:drop-shadow(0 15px 18px rgba(0,0,0,.45))!important;animation:chefHero 3s ease-in-out infinite!important;position:relative}
-.home-chef:after{content:"✨";position:absolute;font-size:25px;right:-20px;top:16px;animation:glint 1.8s ease-in-out infinite}
-@keyframes chefHero{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(2deg)}}
-@keyframes glint{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(25deg)}}
-.home-title h1{font-size:clamp(2rem,8vw,2.8rem)!important;line-height:1.05!important;font-weight:900!important;text-shadow:0 4px 0 #6b21a8,0 8px 22px rgba(0,0,0,.45)!important;}
-.home-title h1 span{display:inline-block}
-.home-title h1 span:after{content:"";display:block;width:70%;height:5px;border-radius:99px;background:linear-gradient(90deg,#facc15,#fb923c);margin:8px auto 0;box-shadow:0 0 15px #facc15;transform:skewX(-25deg)}
-.home-title p.text-base{font-size:1.1rem!important;font-weight:800!important;margin-top:14px!important}
-.home-title p.text-sm{font-size:.92rem!important;letter-spacing:.02em;color:#f3e8ff!important}
 .home-anim>template + div,.home-anim>div:not(.home-bg){position:relative;z-index:2}
 .home-anim .space-y-3{display:flex;flex-direction:column;gap:13px!important;position:relative;z-index:3}
 .home-anim .fl-btn{min-height:68px!important;border-radius:24px!important;font-size:clamp(1.05rem,4.5vw,1.3rem)!important;font-weight:900!important;letter-spacing:-.02em!important;animation:fadeUp .7s var(--d,0s) both,buttonFloat 4s calc(var(--d,0s) + .7s) ease-in-out infinite!important;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.55)!important}
@@ -403,7 +347,7 @@ body.rider-fullscreen .rider-bottom-nav {
 .home-anim button[style*="box-shadow:none"]{min-height:40px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:1rem!important;color:#fff!important;text-shadow:0 2px 8px #2e1065}
 .home-anim .qr-wrap{background:rgba(30,0,70,.7)!important;border:1px solid rgba(255,255,255,.25)!important;padding:14px!important;border-radius:22px!important}
 .home-anim .admin-chef{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:50%!important;box-shadow:0 0 22px #d946ef!important}
-@media(max-height:760px){.home-anim{gap:8px!important;padding-top:10px!important}.home-chef{font-size:88px!important}.home-anim .fl-btn{min-height:57px!important}.home-title h1{font-size:1.8rem!important}}
+@media(max-height:760px){.home-anim{gap:8px!important;padding-top:10px!important}.home-anim .fl-btn{min-height:57px!important}}
 @media(prefers-reduced-motion:reduce){.home-anim,.home-chef,.home-chef:after,.home-anim .fl-btn,.home-anim .fl-btn:before{animation:none!important}}
 </style>
 
@@ -758,6 +702,8 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p class="text-slate-600" x-text="custGps ? '✅ Ubicación compartida (±' + Math.round(custGps.acc || 0) + ' m). El repartidor llegará exacto a tu puerta y podrás ver su recorrido en el mapa.' : 'Compártela para que el repartidor te encuentre fácil y puedas seguir su recorrido en el mapa.'"></p>
 <button type="button" @click="custGetGps()" class="w-full bg-sky-600 text-white font-bold py-2 rounded-lg active:scale-95 transition" x-text="custGps ? '🔄 Actualizar mi ubicación' : '📍 Compartir mi ubicación GPS'"></button>
 <p x-show="custGpsMsg" class="text-rose-600" x-text="custGpsMsg"></p>
+<button type="button" x-show="custGpsMsg && !custGps" @click="openAddressModal()" class="w-full bg-white border border-brand-300 text-brand-700 font-bold py-2 rounded-lg active:scale-95 transition">✍️ Escribir mi dirección manualmente</button>
+<div x-show="custGps && custOutOfZone" x-cloak class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-800 font-bold">⚠️ Tu ubicación parece estar fuera de nuestra zona de cobertura (≈ <span x-text="custDistKm"></span> km del centro de servicio). Puedes hacer tu pedido, pero la entrega podría tardar más o no estar disponible; te confirmaremos.</div>
 </div>
 <div class="bg-brand-50 border border-brand-100 rounded-xl p-3 space-y-1"><div class="flex justify-between text-xs text-slate-600"><span>Productos</span><span x-text="formatMoney(cartTotal)"></span></div><div class="flex justify-between text-xs text-slate-600"><span>🛵 Envío a domicilio</span><span x-text="formatMoney(shipFee)"></span></div><div class="flex justify-between items-center border-t border-brand-100 pt-1"><span class="text-sm text-brand-800">Total a pagar</span><strong class="text-brand-700" x-text="formatMoney(grandTotal)"></strong></div></div>
 <div class="grid grid-cols-2 gap-2">
@@ -794,7 +740,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <template x-for="o in myOrders" :key="o.id">
 <div class="border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
 <div class="flex justify-between"><span class="text-slate-500" x-text="formatDateTime(new Date(o.createdAt).toISOString())"></span><span class="font-bold" :class="o.status === 'rejected' ? 'text-rose-600' : (o.status === 'pending' ? 'text-amber-600' : 'text-emerald-600')" x-text="statusLabel(o.status)"></span></div>
-<template x-for="(it, k) in o.items" :key="k"><p class="text-slate-800" x-text="it.qty + ' x ' + it.name"></p></template>
+<template x-for="(it, k) in o.items" :key="k"><p class="text-slate-800" x-text="it.qty + ' x ' + it.name + (it.note ? ' (' + it.note + ')' : '')"></p></template>
 <p x-show="o.note" class="text-slate-500" x-text="'📝 ' + o.note"></p>
 <div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500" x-text="'Pago: ' + payLabel(o)"></span><strong class="text-brand-700" x-text="formatMoney(o.total)"></strong></div>
 </div>
@@ -1077,7 +1023,8 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </template>
 </div>
 
-<div><label class="block text-xs font-bold text-slate-700 mb-1">Notas especiales o detalles para la cocina</label>
+<template x-if="cartItems.length > 0"><div class="space-y-2"><label class="block text-xs font-bold text-slate-700">📝 Nota por producto (opcional)</label><template x-for="it in cartItems" :key="it.name"><div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1"><p class="text-xs font-bold text-slate-800" x-text="it.qty + ' x ' + it.name"></p><input type="text" maxlength="120" :value="itemNotes[it.name] || ''" @input="itemNotes[it.name] = $event.target.value" placeholder="Ej: sin cebolla, bien tostado..." class="w-full text-base p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none"></div></template></div></template>
+<div><label class="block text-xs font-bold text-slate-700 mb-1">Nota general del pedido (cocina)</label>
 <textarea x-model="orderNote" rows="2" placeholder="Ej: Frijoles fritos con queso, tortilla bien caliente..." class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea></div>
 
 <div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3"><span class="text-sm text-brand-800">Total</span><strong class="text-brand-700 text-base" x-text="formatMoney(cartTotal)"></strong></div>
@@ -1135,6 +1082,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <template x-for="(it, k) in o.items" :key="k"><p class="text-slate-800" x-text="it.qty + ' x ' + it.name"></p></template>
 <p x-show="o.address" class="text-slate-500" x-text="'📍 ' + o.address"></p>
 <div class="flex justify-between pt-2 border-t border-slate-100"><span class="text-slate-500" x-text="'Pago: ' + payLabel(o)"></span><strong class="text-brand-700 font-extrabold" x-text="formatMoney(o.total)"></strong></div>
+<button type="button" @click="reorderFrom(o)" class="w-full mt-1 bg-brand-50 border border-brand-200 text-brand-700 font-bold py-2 rounded-xl active:scale-95 transition">🔁 Pedir de nuevo</button>
 </div>
 </template>
 </div>
@@ -1263,12 +1211,24 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
 <button @click="openRiderMap(o)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">🗺️ Abrir mapa y ruta al cliente</button>
-<div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
-<a :href="'tel:' + o.phone" class="bg-slate-100 text-slate-700 rounded-lg py-2">📞 Llamar</a>
-<a :href="navUrl(o)" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">🗺️ Maps</a>
+<div class="grid grid-cols-3 gap-1 text-center text-[10px] font-bold">
+<div class="rounded-lg py-1 bg-emerald-100 text-emerald-700">① Aceptado ✔</div>
+<div class="rounded-lg py-1" :class="o.arrivedAt ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'" x-text="o.arrivedAt ? '② Llegaste ✔' : '② En camino'"></div>
+<div class="rounded-lg py-1" :class="o.arrivedAt ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'">③ Entregar</div>
+</div>
+<p class="text-[11px] font-bold text-slate-600">Paso 1 · Ve a la dirección del cliente</p>
+<div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
+<a :href="navUrl(o)" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">🗺️ Google Maps</a>
 <a :href="wazeUrl(o)" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">🚘 Waze</a>
 </div>
-<button @click="riderDeliver(o)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Marcar entregado</button>
+<p class="text-[11px] font-bold text-slate-600">Contactar al cliente</p>
+<div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
+<a :href="'tel:' + o.phone" class="bg-slate-100 text-slate-700 rounded-lg py-2">📞 Llamar</a>
+<a :href="riderWaUrl(o)" target="_blank" rel="noopener" class="bg-emerald-100 text-emerald-700 rounded-lg py-2">💬 WhatsApp</a>
+</div>
+<button x-show="!o.arrivedAt" @click="riderArrive(o)" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📍 Paso 2 · Ya llegué con el cliente</button>
+<button x-show="o.arrivedAt" x-cloak @click="riderDeliver(o)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Paso 3 · Entregado y cobrado</button>
+<p x-show="!o.arrivedAt" class="text-[10px] text-slate-400 text-center">El botón de entrega aparece cuando marcas que llegaste.</p>
 </div>
 </template>
 <p x-show="riderMine.length > 0" class="text-[11px] text-slate-400 text-center">Usa el mapa de la app para no salir de ella: si abres Maps o Waze, el GPS compartido puede pausarse.</p>
@@ -1742,12 +1702,14 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone + ' · ' + formatDateTime(new Date(o.createdAt).toISOString())"></p></div><span class="font-extrabold text-brand-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-white border border-amber-200 rounded-lg p-2">📍 Dirección: <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 El cliente compartió su GPS · ver en mapa</a>
+<p x-show="o.outOfZone" class="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg p-2">⚠️ Según su GPS, el cliente está fuera de la zona de cobertura. Confirma con él antes de aceptar.</p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-white border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <template x-if="o.payMethod === 'cash'"><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-xs"><span class="font-bold text-emerald-800">💵 Pago en Efectivo</span><br><span x-text="'Llevar cambio de: ' + formatMoney(o.change) + ' (Paga con: ' + formatMoney(o.paidWith) + ')'"></span></div></template>
 <template x-if="o.payMethod === 'transfer'"><div class="bg-sky-50 border border-sky-200 rounded-lg p-2 text-xs space-y-1.5"><span class="font-bold text-sky-800">🏦 Pago por Transferencia</span><div class="flex space-x-2"><button @click="viewProof(o)" class="flex-1 bg-white border border-sky-300 text-sky-700 font-bold py-1.5 rounded-lg">👁 Ver comprobante</button><button @click="markPaid(o)" :disabled="o.paid" :class="o.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-600 text-white'" class="flex-1 font-bold py-1.5 rounded-lg" x-text="o.paid ? '✔ Pago recibido' : 'Confirmar pago recibido'"></button></div></div></template>
 <template x-if="!o.payMethod"><p class="text-[11px] text-slate-400">Método de pago no indicado</p></template>
 <div class="flex items-center space-x-2"><label class="text-[11px] font-bold text-slate-600">Minutos</label><input type="number" inputmode="numeric" min="1" :value="o.prepMinutes || 15" @input="etaInputs[o.id] = $event.target.value" class="w-16 text-base p-1.5 border border-slate-300 rounded-lg text-center"><button @click="updateEta(o)" class="flex-1 bg-brand-600 text-white font-bold py-1.5 rounded-lg text-xs">Actualizar tiempo</button></div>
+<div class="space-y-1"><p class="text-[11px] font-bold text-slate-600">⏱ Tiempo de preparación al confirmar</p><div class="grid grid-cols-3 gap-2"><template x-for="m in [15, 25, 35]" :key="m"><button type="button" @click="prepChoice[o.id] = m" :class="(prepChoice[o.id] || o.prepMinutes || 15) === m ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-300'" class="border-2 rounded-lg py-1.5 text-xs font-bold" x-text="m + ' min'"></button></template></div></div>
 <div class="flex space-x-2 pt-1"><button @click="confirmOrder(o)" :disabled="o.payMethod === 'transfer' && !o.paid" class="flex-1 bg-emerald-600 disabled:opacity-40 text-white font-bold py-2 rounded-xl text-xs">✔ Confirmar</button><button @click="rejectOrder(o)" class="flex-1 bg-rose-100 text-rose-700 font-bold py-2 rounded-xl text-xs">✖ Rechazar</button></div>
 </div>
 </template>
@@ -1780,6 +1742,17 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div class="flex justify-between text-slate-600"><span>Ventas de mostrador</span><strong x-text="formatMoney(liquidation.counter)"></strong></div>
 <div class="flex justify-between text-slate-600"><span>Pedidos en línea confirmados</span><strong x-text="formatMoney(liquidation.online)"></strong></div>
 <div class="flex justify-between text-emerald-800 text-sm border-t border-emerald-200 pt-1.5"><span class="font-bold">Total a liquidar</span><strong x-text="formatMoney(liquidation.total)"></strong></div>
+</div>
+<div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 space-y-1.5 text-xs">
+<p class="font-bold text-slate-800 text-sm">🧾 Cierre de caja del día</p>
+<div class="flex justify-between text-slate-600"><span x-text="'💵 Efectivo online (' + cashClose.cash.n + ' pedidos)'"></span><strong x-text="formatMoney(cashClose.cash.total)"></strong></div>
+<div class="flex justify-between text-slate-600"><span>🏪 Mostrador (se asume efectivo)</span><strong x-text="formatMoney(cashClose.counter)"></strong></div>
+<div class="flex justify-between text-emerald-800 border-t border-slate-200 pt-1.5"><span class="font-bold">Total efectivo en caja</span><strong x-text="formatMoney(cashClose.cashTotal)"></strong></div>
+<div class="flex justify-between text-sky-800 pt-1"><span class="font-bold" x-text="'🏦 Total transferencias (' + cashClose.transfer.n + ')'"></span><strong x-text="formatMoney(cashClose.transferTotal)"></strong></div>
+<div x-show="cashClose.other.n > 0" class="flex justify-between text-slate-500"><span>Sin método indicado</span><strong x-text="formatMoney(cashClose.other.total)"></strong></div>
+<div class="flex justify-between text-slate-900 text-sm border-t border-slate-300 pt-1.5"><span class="font-bold">Total del día</span><strong x-text="formatMoney(cashClose.total)"></strong></div>
+<p x-show="cashClosedToday" class="text-[11px] font-bold text-emerald-700" x-text="cashClosedToday ? '✔ Caja cerrada a las ' + new Date(cashClosedToday.closedAt).toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' }) + ' · Efectivo ' + formatMoney(cashClosedToday.cash) + ' · Transf. ' + formatMoney(cashClosedToday.transfer) : ''"></p>
+<div class="grid grid-cols-2 gap-2 pt-1"><button type="button" @click="closeCash()" class="bg-slate-800 text-white font-bold py-2 rounded-xl active:scale-95 transition" x-text="cashClosedToday ? '🔄 Actualizar cierre' : '🔒 Cerrar caja'"></button><button type="button" @click="shareCashClose()" class="bg-white border border-slate-300 text-slate-700 font-bold py-2 rounded-xl active:scale-95 transition">📤 Compartir resumen</button></div>
 </div>
 </div>
 
@@ -2280,6 +2253,7 @@ try {
     if (this.cust && !this.cust.address) this.cust.address = '';
   }
 } catch (e) {}
+this.restoreCustDraft(); this.bindCustDraft(); this.loadCashClosures();
 try {
   const coverSeen = localStorage.getItem('golosa_cover_seen') === '1';
   if (!coverSeen) { this.authView = 'home'; localStorage.setItem('golosa_cover_seen', '1'); }
@@ -2291,7 +2265,7 @@ if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
 role: null, authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
 cust: null, custForm: { name: '', phone: '', pass: '', ref: '' }, showCustPass: false,
-menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', orderSent: null, orderMsg: '', myOrders: [], busy: false,
+menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [],
 WA: '50494149886',
 SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
@@ -2544,7 +2518,7 @@ intro: true, qrOpen: false,
 riders: [], riderForm: { name: '', phone: '', id: '', pass: '', zone:'Comayagüela' }, riderCreated: null, riderMsg: '', assignSel: {},
 riderUser: '', riderDev: null, riderPin: '', riderPinTries: 0, riderPending: null, riderNew1: '', riderNew2: '', riderOld: '', riderPinNew: '', riderSecMsg: '', showRiderSec: false,
 riderId: '', riderName: '', riderPhone: '', riderVehicle: 'moto', riderTab: 'home', riderOnline: true, riderBusy: false, riderPos: null, riderGpsErr: '',
-custGps: null, custGpsMsg: '',
+custGps: null, custGpsMsg: '', custOutOfZone: false, custDistKm: 0,
 showTrack: false, trackMode: 'customer', trackOrder: null, trackMe: null, trackFollow: true, trackRoute: null,
 vehicleByKey(k) { return VEHICLE_LIST.find(v => v.key === k) || VEHICLE_LIST[0]; },
 vehicleOf(o) { return this.vehicleByKey(o && o.vehicle); },
@@ -2834,13 +2808,41 @@ return 2 * R * Math.asin(Math.sqrt(a));
 },
 
 // ---------- CLIENTE: GPS y rastreo ----------
-custGetGps() {
-this.custGpsMsg = '';
-if (!navigator.geolocation) { this.custGpsMsg = 'Este dispositivo no tiene GPS'; return; }
-navigator.geolocation.getCurrentPosition(
-p => { this.custGps = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; this.custGpsMsg = ''; },
-e => { this.custGps = null; this.custGpsMsg = e && e.code === 1 ? 'Permiso de ubicación denegado. Actívalo en los ajustes para que el repartidor te encuentre.' : 'No se pudo obtener tu ubicación. Intenta de nuevo.'; },
-{ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+custGetGps(isRetry) {
+  this.custGpsMsg = ''; this.custOutOfZone = false;
+  const manual = ' Puedes continuar tu pedido escribiendo la dirección manualmente.';
+  const offline = (typeof navigator.onLine === 'boolean' && !navigator.onLine) ? 'Sin conexión a Internet. ' : '';
+  if (!navigator.geolocation) { this.custGps = null; this.custGpsMsg = 'Este dispositivo no tiene GPS.' + manual; return; }
+  const ok = p => {
+    this.custGps = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; this.custGpsMsg = '';
+    this.custCheckCoverage();
+  };
+  const fail = e => {
+    const c = e && e.code;
+    if ((c === 2 || c === 3) && !isRetry) {
+      // segundo intento con menor precisión (red/wifi), útil cuando el GPS no tiene señal
+      navigator.geolocation.getCurrentPosition(ok, e2 => {
+        this.custGps = null;
+        this.custGpsMsg = offline + (e2 && e2.code === 3 ? 'La ubicación tardó demasiado.' : 'No se pudo determinar tu ubicación (sin señal de GPS o red).') + ' Toca «Actualizar» para reintentar.' + manual;
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+      return;
+    }
+    this.custGps = null;
+    this.custGpsMsg = c === 1
+      ? 'Permiso de ubicación denegado. Actívalo en los ajustes si quieres que el repartidor te encuentre mejor.' + manual
+      : offline + 'No se pudo obtener tu ubicación. Toca «Actualizar» para reintentar.' + manual;
+  };
+  navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+},
+coverageCfg() {
+  const c = this.cfg || {}; const n = (v, d) => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v))) ? d : Number(v);
+  return { lat: n(c.coverLat, 14.0723), lng: n(c.coverLng, -87.1921), km: n(c.coverKm, 15) };
+},
+custCheckCoverage() {
+  if (!this.custGps) { this.custOutOfZone = false; return; }
+  const cv = this.coverageCfg();
+  const d = this.distM(cv.lat, cv.lng, this.custGps.lat, this.custGps.lng) / 1000;
+  this.custDistKm = Math.round(d * 10) / 10; this.custOutOfZone = d > cv.km;
 },
 get trackableOrder() { return this.myOrders.find(o => o.status === 'on_the_way' || (o.status === 'confirmed' && o.riderId)) || null; },
 custNotifyRider(list) {
@@ -3186,7 +3188,100 @@ this.riderCleanup(); this.closeTrack();
 this.unsubs.forEach(u => { try { u(); } catch (e) {} }); this.unsubs = [];
 this.role = null; this.authView = this.preferredAuthView(); if (this.authView === 'riderLogin') this.riderLoadDev(); this.authPass = ''; this.authName = ''; this.orders = []; this.myOrders = []; this.offers = []; this.referrals = []; this.cart = {}; this.orderSent = null; this.showCustPass = false;
 },
-itemsText(o) { return (o.items || []).map(i => i.qty + ' x ' + i.name).join(', '); },
+itemsText(o) { return (o.items || []).map(i => i.qty + ' x ' + i.name + (i.note ? ' (' + i.note + ')' : '')).join(', '); },
+// ---------- Persistencia local del cliente ----------
+DRAFT_KEY: 'golosa_draft_v1',
+get draftSnapshot() {
+  const cart = {}; Object.keys(this.cart || {}).forEach(k => { if (this.cart[k] > 0) cart[k] = this.cart[k]; });
+  const names = Object.keys(cart).concat((this.customCart || []).map(c => c.name)); const notes = {};
+  Object.keys(this.itemNotes || {}).forEach(k => { if (names.includes(k) && this.itemNotes[k]) notes[k] = this.itemNotes[k]; });
+  return JSON.stringify({ cart, customCart: this.customCart || [], orderNote: this.orderNote || '', itemNotes: notes, merchantId: this.selectedMerchantId || '', address: (this.cust && this.cust.address) || '', name: (this.cust && this.cust.name) || (this.custForm && this.custForm.name) || '', phone: (this.cust && this.cust.phone) || (this.custForm && this.custForm.phone) || '' });
+},
+saveCustDraft(snap) {
+  try {
+    const d = JSON.parse(snap); let old = {};
+    try { old = JSON.parse(localStorage.getItem(this.DRAFT_KEY) || '{}') || {}; } catch (e) {}
+    if (this.role !== 'customer') { d.cart = old.cart || {}; d.customCart = old.customCart || []; d.orderNote = old.orderNote || ''; d.itemNotes = old.itemNotes || {}; d.merchantId = old.merchantId || d.merchantId; }
+    d.address = d.address || old.address || ''; d.name = d.name || old.name || ''; d.phone = d.phone || old.phone || ''; d.ts = Date.now();
+    localStorage.setItem(this.DRAFT_KEY, JSON.stringify(d));
+  } catch (e) {}
+},
+restoreCustDraft() {
+  try {
+    const raw = localStorage.getItem(this.DRAFT_KEY); if (!raw) return;
+    const d = JSON.parse(raw) || {};
+    if (d.cart && typeof d.cart === 'object') { const c = {}; Object.keys(d.cart).forEach(k => { const q = Math.floor(Number(d.cart[k])); if (q > 0) c[k] = q; }); this.cart = c; }
+    if (Array.isArray(d.customCart)) this.customCart = d.customCart.filter(x => x && x.name).map(x => ({ name: String(x.name), price: Number(x.price) || 0, qty: Math.max(1, Math.floor(Number(x.qty)) || 1) }));
+    if (typeof d.orderNote === 'string') this.orderNote = d.orderNote;
+    if (d.itemNotes && typeof d.itemNotes === 'object') this.itemNotes = d.itemNotes;
+    if (d.merchantId) this.selectedMerchantId = d.merchantId;
+    if (this.cust && !this.cust.address && d.address) this.cust.address = d.address;
+    if (d.name && !this.custForm.name) this.custForm.name = d.name;
+    if (d.phone && !this.custForm.phone) this.custForm.phone = d.phone;
+  } catch (e) {}
+},
+bindCustDraft() {
+  this.$watch('draftSnapshot', v => this.saveCustDraft(v));
+  // si el comercio guardado ya no existe, volver al primero disponible
+  this.$watch('merchants', l => { if (l && l.length && this.selectedMerchantId && !l.some(m => m.id === this.selectedMerchantId)) this.selectedMerchantId = l[0].id; });
+},
+// ---------- Pedir de nuevo ----------
+reorderFrom(o) {
+  if (!o || !(o.items || []).length) return;
+  if (o.merchantId && o.merchantId !== this.selectedMerchantId && this.merchants.some(m => m.id === o.merchantId)) this.selectedMerchantId = o.merchantId;
+  const menu = this.visibleMenu || [];
+  const cart = Object.assign({}, this.cart), custom = (this.customCart || []).slice(), notes = Object.assign({}, this.itemNotes);
+  let added = 0, missing = 0;
+  o.items.forEach(it => {
+    const q = Math.max(1, Math.floor(Number(it.qty)) || 1); const m = menu.find(x => x.name === it.name);
+    if (m) { cart[m.name] = (cart[m.name] || 0) + q; added++; if (it.note) notes[m.name] = it.note; }
+    else if (/ \+ /.test(it.name) || String(it.name).indexOf('Desayuno a tu gusto') === 0) { custom.push({ name: it.name, price: Number(it.price) || 0, qty: q }); added++; if (it.note) notes[it.name] = it.note; }
+    else missing++;
+  });
+  this.cart = cart; this.customCart = custom; this.itemNotes = notes;
+  if (o.note && !this.orderNote) this.orderNote = o.note;
+  this.custTab = 'menu';
+  this.showNotification(added ? ('🔁 ' + added + ' producto(s) agregados a tu carrito' + (missing ? ' · ' + missing + ' ya no disponible(s)' : '')) : 'Esos productos ya no están disponibles');
+},
+// ---------- Cierre de caja (vendedora) ----------
+get cashDayKey() { return (this.selectedMerchantId || '_') + '|' + new Date().toLocaleDateString('en-CA'); },
+get cashClose() {
+  const list = this.confirmedToday.filter(o => o.status !== 'rejected');
+  const sum = f => { const a = list.filter(f); return { n: a.length, total: a.reduce((s, o) => s + (Number(o.total) || 0), 0) }; };
+  const cash = sum(o => o.payMethod === 'cash'), transfer = sum(o => o.payMethod === 'transfer'), other = sum(o => o.payMethod !== 'cash' && o.payMethod !== 'transfer');
+  const counter = this.liquidation.counter, cashTotal = cash.total + counter;
+  return { cash, transfer, other, counter, cashTotal, transferTotal: transfer.total, total: cashTotal + transfer.total + other.total };
+},
+get cashClosedToday() { return (this.cashClosures || {})[this.cashDayKey] || null; },
+loadCashClosures() { try { this.cashClosures = JSON.parse(localStorage.getItem('golosa_cierres_v1') || '{}') || {}; } catch (e) { this.cashClosures = {}; } },
+closeCash() {
+  const c = this.cashClose;
+  if (!window.confirm('¿Cerrar la caja de hoy?\nEfectivo: ' + this.formatMoney(c.cashTotal) + '\nTransferencia: ' + this.formatMoney(c.transferTotal) + '\nTotal: ' + this.formatMoney(c.total))) return;
+  const rec = { closedAt: Date.now(), by: this.sellerName || '', cash: c.cashTotal, cashOnline: c.cash.total, counter: c.counter, transfer: c.transferTotal, other: c.other.total, total: c.total, orders: c.cash.n + c.transfer.n + c.other.n };
+  const all = Object.assign({}, this.cashClosures); all[this.cashDayKey] = rec;
+  Object.entries(all).sort((a, b) => (b[1].closedAt || 0) - (a[1].closedAt || 0)).slice(60).forEach(e => { delete all[e[0]]; });
+  this.cashClosures = all;
+  try { localStorage.setItem('golosa_cierres_v1', JSON.stringify(all)); this.showNotification('🧾 Caja cerrada y guardada'); } catch (e) { this.showNotification('Caja cerrada, pero no se pudo guardar en este dispositivo'); }
+},
+cashCloseText() {
+  const c = this.cashClose; const m = this.merchants.find(x => x.id === this.selectedMerchantId);
+  return ['🧾 Cierre de caja · ' + (m ? m.name : 'Golosa') + ' · ' + new Date().toLocaleDateString('es-HN'),
+    '💵 Efectivo online: ' + this.formatMoney(c.cash.total) + ' (' + c.cash.n + ')', '🏪 Mostrador: ' + this.formatMoney(c.counter),
+    '💵 TOTAL EFECTIVO: ' + this.formatMoney(c.cashTotal), '🏦 TOTAL TRANSFERENCIA: ' + this.formatMoney(c.transferTotal) + ' (' + c.transfer.n + ')',
+    (c.other.n ? 'Sin método indicado: ' + this.formatMoney(c.other.total) + '\n' : '') + 'TOTAL DEL DÍA: ' + this.formatMoney(c.total)].join('\n');
+},
+async shareCashClose() {
+  const txt = this.cashCloseText();
+  try { if (navigator.share) { await navigator.share({ title: 'Cierre de caja', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt); this.showNotification('Resumen copiado'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
+},
+// ---------- Repartidor: pasos de entrega y contacto ----------
+riderPhoneDigits(p) { const d = String(p || '').replace(/\D/g, ''); return d.length === 8 ? '504' + d : d; },
+riderWaUrl(o) { return 'https://wa.me/' + this.riderPhoneDigits(o && o.phone) + '?text=' + encodeURIComponent('Hola ' + ((o && o.customerName) || '') + ', soy ' + (this.riderName || 'tu repartidor') + ' de Golosa. Voy en camino con tu pedido.'); },
+async riderArrive(o) {
+  try { await window.FB.updateOrder(o.id, { arrivedAt: Date.now() }); this.showNotification('📍 Marcaste que llegaste. Ahora entrega el pedido'); }
+  catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
+},
 openItem(item) { this.itemSel = item; this.itemComps = []; this.showItem = true; },
 toggleComp(i) { const k = this.itemComps.indexOf(i); if (k >= 0) this.itemComps.splice(k, 1); else this.itemComps.push(i); },
 get itemPrice() { const it = this.itemSel; if (!it) return 0; return (Number(it.price) || 0) + (it.comps || []).reduce((a, c, i) => a + (this.itemComps.includes(i) ? (Number(c.price) || 0) : 0), 0); },
@@ -3258,7 +3353,7 @@ get filteredMenu() {
   if (!q) return list;
   return list.filter(i => (i.name || '').toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
 },
-get cartItems() { return this.visibleMenu.filter(i => (this.cart[i.name] || 0) > 0).map(i => ({ name: i.name, price: i.price, qty: this.cart[i.name] })).concat(this.customCart.map(c => ({ name: c.name, price: c.price, qty: c.qty }))); },
+get cartItems() { return this.visibleMenu.filter(i => (this.cart[i.name] || 0) > 0).map(i => ({ name: i.name, price: i.price, qty: this.cart[i.name], note: String(this.itemNotes[i.name] || '').trim() })).concat(this.customCart.map(c => ({ name: c.name, price: c.price, qty: c.qty, note: String(this.itemNotes[c.name] || '').trim() }))); },
 get cartTotal() { return this.cartItems.reduce((a, i) => a + i.price * i.qty, 0); },
 openCheckout() {
 this.orderMsg = '';
@@ -3308,11 +3403,12 @@ const activeMerchant = this.merchants.find(m => m.id === this.selectedMerchantId
 const order = { merchantId: activeMerchant ? activeMerchant.id : '', merchantName: activeMerchant ? activeMerchant.name : 'Golosa Restaurante', merchantZone: activeMerchant ? activeMerchant.zone : 'Comayagüela', merchantCommissionPct: activeMerchant ? Number(activeMerchant.commissionPct)||0 : 0, customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
 if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.grandTotal; }
 order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee; order.custPhoto = (this.cust && this.cust.photo) || '';
+if (this.custGps && this.custOutOfZone) order.outOfZone = true;
 if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
 await window.FB.addOrder(order);
-this.orderSent = order; this.cart = {}; this.customCart = []; this.orderNote = ''; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
+this.orderSent = order; this.cart = {}; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
 } catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
 this.busy = false;
 },
@@ -3333,6 +3429,7 @@ return { counter, online, total: counter + online };
 async confirmOrder(o) {
 if (o.status !== 'pending') return;
 try { await window.FB.setOrderStatus(o.id, 'confirmed', this.sellerName); } catch (e) { this.showNotification('No se pudo confirmar. Revisa Internet'); return; }
+try { const pm = parseInt(this.prepChoice[o.id] ?? this.etaInputs[o.id] ?? o.prepMinutes ?? 15); if (pm >= 1 && pm <= 180) await window.FB.updateOrder(o.id, { prepMinutes: pm, etaAt: Date.now() + pm * 60000 }); } catch (e) {}
 try { window.FB.markFirstOrder(o.phone, o.total).catch(() => {}); } catch (e) {}
 let cost = 0;
 (o.items || []).forEach(i => { const d = this.dishes.find(x => x.name === i.name); if (d) cost += this.calculateDishCost(d) * i.qty; });
