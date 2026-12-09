@@ -1039,9 +1039,18 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div x-show="custTab === 'status'" class="p-5 space-y-4 flex-1">
 <h2 class="font-bold text-slate-800 text-base">Estado de tu Pedido</h2>
 <div x-show="cfg.sellerPhoto || cfg.sellerDisplay" class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><img x-show="cfg.sellerPhoto" :src="cfg.sellerPhoto" class="w-10 h-10 rounded-full object-cover" alt=""><p class="text-xs text-slate-700">Te atiende <b x-text="cfg.sellerDisplay || 'la vendedora'"></b> 👩‍🍳</p></div>
-<template x-if="trackableOrder"><div class="bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-4 space-y-2 shadow-sm">
-<div class="flex items-center gap-3"><span class="text-3xl" x-text="vehIcon(trackableOrder)"></span><div class="min-w-0"><p class="font-extrabold text-slate-800 text-sm" x-text="trackableOrder.status === 'on_the_way' ? '¡Tu pedido va en camino!' : 'Tu pedido ya tiene repartidor'"></p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + ' · ' + (trackableOrder.status === 'on_the_way' ? vehVerb(trackableOrder) : 'saldrá en cuanto acepte la entrega')"></p></div></div>
-<button @click="openTrack(trackableOrder)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📍 Rastrear pedido</button>
+<template x-if="trackableOrder"><div class="rounded-2xl overflow-hidden border border-sky-200 shadow-sm bg-white">
+<div class="relative" style="height:min(62vh,500px)">
+<div id="trkMapInline" class="absolute inset-0" style="isolation:isolate"></div>
+<div x-show="trackInline && !trackHasPos" class="absolute left-3 right-14 top-3 z-10 bg-white/95 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 shadow-lg text-center" x-text="trackWaitText"></div>
+<button x-show="trackInline && !trackFollow && trackHasPos" @click="trackRecenter()" class="absolute right-3 bottom-3 z-10 bg-white text-sky-700 font-bold text-xs px-3 py-2 rounded-xl shadow-lg border border-slate-200 active:scale-95 transition">🎯 Seguir repartidor</button>
+<div x-show="!trackInline" class="absolute inset-0 z-20 bg-slate-50 flex flex-col items-center justify-center gap-2 p-4 text-center"><p class="text-xs font-bold text-slate-600">⏳ Cargando el mapa en vivo...</p><button @click="openTrack(trackableOrder)" class="bg-sky-600 text-white font-bold text-xs px-4 py-2 rounded-xl">📍 Abrir mapa en pantalla completa</button></div>
+</div>
+<div class="p-3 flex items-center gap-3 border-t border-slate-100">
+<img x-show="trackableOrder.riderPhoto" :src="trackableOrder.riderPhoto || ''" class="w-12 h-12 rounded-full object-cover border-2 border-sky-400 shrink-0" alt="Repartidor"><div x-show="!trackableOrder.riderPhoto" class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="vehIcon(trackableOrder)"></div>
+<div class="min-w-0 flex-1"><p class="font-extrabold text-sm text-slate-800" x-text="trackableOrder.status === 'on_the_way' ? '¡Tu pedido va en camino!' : 'Tu pedido ya tiene repartidor'"></p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + (trackableOrder.status === 'on_the_way' ? ' · ' + vehVerb(trackableOrder) : ' · saldrá en cuanto acepte')"></p><p class="text-[11px] text-slate-500" x-text="trackInline ? trackSubLine : 'Conectando con el mapa...'"></p></div>
+<a x-show="trackableOrder.riderPhone" :href="'tel:' + (trackableOrder.riderPhone || '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
+</div>
 </div></template>
 <template x-if="!currentOrder"><div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2"><span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p><p class="text-xs text-slate-400">Pide tu desayuno desde la pestaña Menú</p><button @click="custTab = 'menu'" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button></div></template>
 <template x-if="currentOrder">
@@ -1191,6 +1200,16 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
+<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
+<p class="text-[11px] font-extrabold text-amber-900" x-text="'🏪 Recoger en: ' + ((merchantOf(o) && merchantOf(o).name) || o.merchantName || 'el comercio')"></p>
+<p class="text-[11px] text-slate-700" x-text="'📍 ' + ((merchantOf(o) && merchantOf(o).address) || 'Sin dirección escrita')"></p>
+<template x-if="pickupLL(o)"><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+<button type="button" @click="openRiderMap(o, true)" class="bg-violet-600 text-white rounded-lg py-2 active:scale-95 transition">🗺️ En la app</button>
+<a :href="mapsLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">Maps</a>
+<a :href="wazeLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">Waze</a>
+</div></template>
+<template x-if="!pickupLL(o)"><p class="text-[11px] font-bold text-rose-700">⚠️ Este comercio aún no guardó su ubicación GPS. Guíate por la dirección o llama a la vendedora.</p></template>
+</div>
 <button @click="riderAccept(o)" :disabled="riderBusy || !riderOnline" :class="riderBusy || !riderOnline ? 'bg-slate-300 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'" class="w-full text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition" x-text="!riderOnline ? 'Ponte En línea para aceptar pedidos' : (riderBusy ? 'Un momento...' : '✅ Aceptar entrega ' + vehicleByKey(riderVehicle).icon)"></button>
 </div>
 </template>
@@ -1210,6 +1229,16 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
+<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
+<p class="text-[11px] font-extrabold text-amber-900" x-text="'🏪 Recoger en: ' + ((merchantOf(o) && merchantOf(o).name) || o.merchantName || 'el comercio')"></p>
+<p class="text-[11px] text-slate-700" x-text="'📍 ' + ((merchantOf(o) && merchantOf(o).address) || 'Sin dirección escrita')"></p>
+<template x-if="pickupLL(o)"><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+<button type="button" @click="openRiderMap(o, true)" class="bg-violet-600 text-white rounded-lg py-2 active:scale-95 transition">🗺️ En la app</button>
+<a :href="mapsLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">Maps</a>
+<a :href="wazeLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">Waze</a>
+</div></template>
+<template x-if="!pickupLL(o)"><p class="text-[11px] font-bold text-rose-700">⚠️ Este comercio aún no guardó su ubicación GPS. Guíate por la dirección o llama a la vendedora.</p></template>
+</div>
 <button @click="openRiderMap(o)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">🗺️ Abrir mapa y ruta al cliente</button>
 <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-bold">
 <div class="rounded-lg py-1 bg-emerald-100 text-emerald-700">① Aceptado ✔</div>
@@ -1325,9 +1354,9 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <!-- FIN REPARTIDOR (GOLOSODRIVE DASHBOARD) -->
 
 <!-- MAPA DE RASTREO (cliente y repartidor) -->
-<div x-show="showTrack" x-cloak class="fixed inset-0 z-[60] bg-white flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl">
+<div x-show="showTrack && !trackInline" x-cloak class="fixed inset-0 z-[60] bg-white flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl">
 <div class="bg-gradient-to-r from-brand-800 via-indigo-700 to-sky-600 text-white px-4 pb-3 flex items-center justify-between shrink-0" style="padding-top:calc(.75rem + env(safe-area-inset-top,0px))">
-<div><p class="font-extrabold text-sm" x-text="trackMode === 'rider' ? '🗺️ Ruta al cliente' : '📍 Rastreando tu pedido'"></p><p class="text-[11px] text-brand-100" x-text="trackStatusText"></p></div>
+<div><p class="font-extrabold text-sm" x-text="trackMode === 'rider' ? (trackDestMode === 'pickup' ? '🏪 Ruta al comercio' : '🗺️ Ruta al cliente') : '📍 Rastreando tu pedido'"></p><p class="text-[11px] text-brand-100" x-text="trackStatusText"></p></div>
 <button @click="closeTrack()" aria-label="Cerrar mapa" class="bg-white/20 hover:bg-white/30 w-9 h-9 rounded-xl font-bold active:scale-95 transition">✕</button>
 </div>
 <div class="relative flex-1 min-h-0">
@@ -1347,12 +1376,12 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <!-- tarjeta inferior: repartidor -->
 <div x-show="trackMode === 'rider'" class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
 <div class="flex items-center gap-3">
-<div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-2xl shrink-0">🏠</div>
-<div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800" x-text="trackOrder ? trackOrder.customerName : ''"></p><p class="text-xs text-slate-500" x-text="trackClientSub"></p></div>
-<a x-show="trackOrder" :href="'tel:' + (trackOrder ? trackOrder.phone : '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
+<div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-2xl shrink-0" x-text="trackDestMode === 'pickup' ? '🏪' : '🏠'"></div>
+<div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800" x-text="trackDestMode === 'pickup' ? ((merchantOf(trackOrder) && merchantOf(trackOrder).name) || 'Comercio') : (trackOrder ? trackOrder.customerName : '')"></p><p class="text-xs text-slate-500" x-text="trackClientSub"></p></div>
+<a x-show="trackOrder && trackDestMode !== 'pickup'" :href="'tel:' + (trackOrder ? trackOrder.phone : '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
 </div>
-<p x-show="trackOrder && trackOrder.address" class="text-[11px] text-slate-500" x-text="'📍 ' + (trackOrder ? trackOrder.address : '')"></p>
-<button @click="riderDeliverFromMap()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Marcar entregado</button>
+<p x-show="trackOrder && (trackDestMode === 'pickup' ? (merchantOf(trackOrder) && merchantOf(trackOrder).address) : trackOrder.address)" class="text-[11px] text-slate-500" x-text="'📍 ' + (trackDestMode === 'pickup' ? ((merchantOf(trackOrder) && merchantOf(trackOrder).address) || '') : (trackOrder ? trackOrder.address : ''))"></p>
+<button x-show="trackDestMode !== 'pickup'" @click="riderDeliverFromMap()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Marcar entregado</button>
 </div>
 </div>
 
@@ -1667,7 +1696,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </div>
 
 <!-- PERFIL DEL COMERCIO (VENDEDOR) -->
-<div x-show="activeTab === 'merchant' && role === 'seller'" x-cloak class="space-y-3"><div class="bg-white border rounded-2xl p-4 space-y-2"><h2 class="font-bold text-slate-800">🏪 Mi restaurante</h2><button @click="activeTab='catalog'" class="w-full bg-violet-100 text-violet-900 font-bold py-2 rounded-xl text-xs">🍽️ Administrar mi catálogo</button><p class="text-xs text-slate-500">Puedes actualizar descripción, dirección y horario. La portada oficial y la tarifa de envío las controla el Super-Admin.</p><input x-model="merchantSellerEdit.name" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border rounded-xl"><textarea x-model="merchantSellerEdit.description" placeholder="Descripción" class="w-full text-base p-2.5 border rounded-xl"></textarea><input x-model="merchantSellerEdit.address" placeholder="Dirección" class="w-full text-base p-2.5 border rounded-xl"><input x-model="merchantSellerEdit.hours" placeholder="Horario" class="w-full text-base p-2.5 border rounded-xl"><button @click="saveSellerMerchant()" class="w-full bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar información</button><button @click="requestMerchantPhotos()" class="w-full bg-amber-100 text-amber-900 font-bold py-2.5 rounded-xl text-xs">📸 Solicitar ayuda con fotos</button></div></div>
+<div x-show="activeTab === 'merchant' && role === 'seller'" x-cloak class="space-y-3"><div class="bg-white border rounded-2xl p-4 space-y-2"><h2 class="font-bold text-slate-800">🏪 Mi restaurante</h2><button @click="activeTab='catalog'" class="w-full bg-violet-100 text-violet-900 font-bold py-2 rounded-xl text-xs">🍽️ Administrar mi catálogo</button><p class="text-xs text-slate-500">Puedes actualizar descripción, dirección y horario. La portada oficial y la tarifa de envío las controla el Super-Admin.</p><input x-model="merchantSellerEdit.name" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border rounded-xl"><textarea x-model="merchantSellerEdit.description" placeholder="Descripción" class="w-full text-base p-2.5 border rounded-xl"></textarea><input x-model="merchantSellerEdit.address" placeholder="Dirección" class="w-full text-base p-2.5 border rounded-xl"><div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2"><p class="text-xs font-extrabold text-sky-900">📍 Ubicación GPS del restaurante</p><p class="text-[11px]" :class="merchantHasGps(sellerMerchantRec) ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'" x-text="merchantHasGps(sellerMerchantRec) ? '✅ Guardada: ' + Number(sellerMerchantRec.lat).toFixed(5) + ', ' + Number(sellerMerchantRec.lng).toFixed(5) + (sellerMerchantRec.locAcc ? ' (±' + sellerMerchantRec.locAcc + ' m)' : '') : '⚠️ Aún no guardada: los repartidores no sabrán cómo llegar a recoger los pedidos.'"></p><button type="button" @click="saveMerchantGps()" :disabled="merchantGpsBusy" class="w-full bg-sky-600 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs" x-text="merchantGpsBusy ? 'Obteniendo GPS...' : '📍 Guardar mi ubicación actual (estando en el restaurante)'"></button><input x-model="merchantLocText" placeholder="O pega coordenadas / enlace de Google Maps" class="w-full text-base p-2.5 border rounded-xl"><button type="button" @click="saveMerchantLocText()" class="w-full bg-white border border-sky-300 text-sky-800 font-bold py-2 rounded-xl text-xs">Guardar coordenadas pegadas</button><a x-show="merchantHasGps(sellerMerchantRec)" :href="mapsLink(sellerMerchantRec && sellerMerchantRec.lat, sellerMerchantRec && sellerMerchantRec.lng)" target="_blank" rel="noopener" class="block text-center text-[11px] font-bold text-sky-700 underline">Ver en Google Maps</a></div><input x-model="merchantSellerEdit.hours" placeholder="Horario" class="w-full text-base p-2.5 border rounded-xl"><button @click="saveSellerMerchant()" class="w-full bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar información</button><button @click="requestMerchantPhotos()" class="w-full bg-amber-100 text-amber-900 font-bold py-2.5 rounded-xl text-xs">📸 Solicitar ayuda con fotos</button></div></div>
 
 <!-- REFERIDOS (ADMIN) -->
 <div x-show="activeTab === 'referrals' && role === 'admin'" x-cloak class="space-y-4">
@@ -2253,7 +2282,7 @@ try {
     if (this.cust && !this.cust.address) this.cust.address = '';
   }
 } catch (e) {}
-this.restoreCustDraft(); this.bindCustDraft(); this.loadCashClosures();
+this.restoreCustDraft(); this.bindCustDraft(); this.loadCashClosures(); this.bindInlineTrack();
 try {
   const coverSeen = localStorage.getItem('golosa_cover_seen') === '1';
   if (!coverSeen) { this.authView = 'home'; localStorage.setItem('golosa_cover_seen', '1'); }
@@ -2519,7 +2548,7 @@ riders: [], riderForm: { name: '', phone: '', id: '', pass: '', zone:'Comayagüe
 riderUser: '', riderDev: null, riderPin: '', riderPinTries: 0, riderPending: null, riderNew1: '', riderNew2: '', riderOld: '', riderPinNew: '', riderSecMsg: '', showRiderSec: false,
 riderId: '', riderName: '', riderPhone: '', riderVehicle: 'moto', riderTab: 'home', riderOnline: true, riderBusy: false, riderPos: null, riderGpsErr: '',
 custGps: null, custGpsMsg: '', custOutOfZone: false, custDistKm: 0,
-showTrack: false, trackMode: 'customer', trackOrder: null, trackMe: null, trackFollow: true, trackRoute: null,
+showTrack: false, trackInline: false, trackDestMode: 'customer', merchantLocText: '', merchantGpsBusy: false, trackMode: 'customer', trackOrder: null, trackMe: null, trackFollow: true, trackRoute: null,
 vehicleByKey(k) { return VEHICLE_LIST.find(v => v.key === k) || VEHICLE_LIST[0]; },
 vehicleOf(o) { return this.vehicleByKey(o && o.vehicle); },
 vehIcon(o) { return o && o.vehicle ? this.vehicleByKey(o.vehicle).icon : '🛵'; },
@@ -2717,8 +2746,8 @@ if (o.payMethod === 'cash') return '💵 Cobrar al cliente: ' + this.formatMoney
 if (o.payMethod === 'transfer') return '🏦 Ya pagado por transferencia, no cobres. Tu pago: ' + this.formatMoney(this.riderPayOf(o)) + ' (pendiente, se paga cada semana)';
 return 'Método de pago no indicado';
 },
-navUrl(o) { return o && o.custLat ? 'https://www.google.com/maps/dir/?api=1&destination=' + o.custLat + ',' + o.custLng : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent((o && o.address) || ''); },
-wazeUrl(o) { return o && o.custLat ? 'https://waze.com/ul?ll=' + o.custLat + ',' + o.custLng + '&navigate=yes' : 'https://waze.com/ul?q=' + encodeURIComponent((o && o.address) || '') + '&navigate=yes'; },
+navUrl(o) { return this.mapsLink(o && o.custLat, o && o.custLng, o && o.address); },
+wazeUrl(o) { return this.wazeLink(o && o.custLat, o && o.custLng, o && o.address); },
 riderSetVehicle(k) {
 this.riderVehicle = k;
 try { localStorage.setItem('golosa_rider_vehicle', k); } catch (e) {}
@@ -2849,7 +2878,7 @@ custNotifyRider(list) {
 const prev = RIDER.cprev;
 if (prev) list.forEach(o => {
 const b = prev[o.id]; if (!b) return;
-if (o.status === 'on_the_way' && b.s !== 'on_the_way') { this.showNotification('🛵 ¡Tu pedido va en camino! Toca "Rastrear pedido"'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
+if (o.status === 'on_the_way' && b.s !== 'on_the_way') { this.showNotification('🛵 ¡Tu pedido va en camino! Míralo en el mapa de la pestaña Pedido'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
 else if (o.status === 'confirmed' && o.riderId && !b.r) { this.showNotification('🛵 ' + (o.riderName || 'Un repartidor') + ' será tu repartidor'); }
 });
 RIDER.cprev = {}; list.forEach(o => { RIDER.cprev[o.id] = { s: o.status, r: o.riderId || '' }; });
@@ -2863,6 +2892,7 @@ const o = this.trackOrder; return o && o.status === 'confirmed' ? '⏳ El repart
 get trackStatusText() { const o = this.trackOrder; if (!o) return ''; if (this.trackMode === 'rider') return o.status === 'delivered' ? '🎉 Entregado' : 'Entrega en curso'; return o.status === 'delivered' ? '🎉 ¡Entregado!' : (o.status === 'on_the_way' ? '🛵 En camino' : (o.riderId ? '📌 Repartidor asignado' : this.statusLabel(o.status))); },
 get trackRiderLine() { const o = this.trackOrder; if (!o) return ''; if (o.status === 'delivered') return '¡Tu pedido fue entregado!'; return (o.riderName || 'Tu repartidor') + (o.vehicle ? ' ' + this.vehVerb(o) : ' · asignado'); },
 trackDestLL(o) {
+if (this.trackMode === 'rider' && this.trackDestMode === 'pickup') return this.pickupLL(o);
 if (o && Number.isFinite(o.custLat) && Number.isFinite(o.custLng)) return [o.custLat, o.custLng];
 if (this.trackMode === 'customer' && this.trackMe) return [this.trackMe.lat, this.trackMe.lng];
 return null;
@@ -2897,7 +2927,7 @@ riderIcon(k) {
 const v = this.vehicleByKey(k);
 return L.divIcon({ className: '', html: '<div class="rider-pin" style="--c:' + v.color + '"><span>' + v.icon + '</span></div>', iconSize: [50, 50], iconAnchor: [25, 25] });
 },
-destIcon() { return L.divIcon({ className: '', html: '<div class="dest-pin"><span>🏠</span></div>', iconSize: [42, 42], iconAnchor: [21, 50] }); },
+destIcon(em) { return L.divIcon({ className: '', html: '<div class="dest-pin"><span>' + (em || '🏠') + '</span></div>', iconSize: [42, 42], iconAnchor: [21, 50] }); },
 openTrack(o) {
 if (!o) return;
 if (!window.L) { this.showNotification('El mapa no cargó. Revisa tu Internet'); return; }
@@ -2913,25 +2943,25 @@ this.trackLocateMe();
 if (window.FB) TRK.unsub = window.FB.watchOrder(o.id, d => this.trackApply(d));
 }, 80);
 },
-openRiderMap(o) {
+openRiderMap(o, toPickup) {
 if (!o) return;
 if (!window.L) { this.showNotification('El mapa no cargó. Revisa tu Internet'); return; }
 if (this.showTrack) this.closeTrack();
-this.trackMode = 'rider'; this.trackOrder = Object.assign({}, o); this.trackFollow = true; this.trackMe = null; this.trackRoute = null; this.showTrack = true;
+this.trackMode = 'rider'; this.trackDestMode = toPickup ? 'pickup' : 'customer'; if (toPickup && RIDER.watchId === null) this.riderStartGps(); this.trackOrder = Object.assign({}, o); this.trackFollow = true; this.trackMe = null; this.trackRoute = null; this.showTrack = true;
 this.nowTs = Date.now();
 TRK.timer = setInterval(() => { this.nowTs = Date.now(); }, 1000);
 setTimeout(() => { if (!this.showTrack) return; this.trackBuildMap(); this.riderMapPush(); }, 80);
 },
 riderMapPush() {
 if (!this.showTrack || this.trackMode !== 'rider' || !this.trackOrder) return;
-const base = this.riderMine.find(x => x.id === this.trackOrder.id);
+const base = this.riderMine.find(x => x.id === this.trackOrder.id) || (this.trackDestMode === 'pickup' ? this.riderQueue.find(x => x.id === this.trackOrder.id) : null);
 if (!base) { this.closeTrack(); return; }
 const o = Object.assign({}, base, { vehicle: this.riderVehicle });
 const p = this.riderPos; if (p) { o.riderLat = p.lat; o.riderLng = p.lng; o.riderUpdatedAt = p.ts; }
 this.trackApply(o);
 },
 trackBuildMap() {
-const el = document.getElementById('trkMap'); if (!el) return;
+const el = document.getElementById(this.trackInline ? 'trkMapInline' : 'trkMap'); if (!el) return;
 TRK.map = L.map(el, { zoomControl: false, attributionControl: true }).setView([14.0723, -87.1921], 13);
 const base = {
 '🌈 Colorido': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }),
@@ -2942,7 +2972,7 @@ base['🌈 Colorido'].addTo(TRK.map);
 L.control.layers(base, null, { position: 'topright', collapsed: true }).addTo(TRK.map);
 L.control.zoom({ position: 'bottomleft' }).addTo(TRK.map);
 TRK.routeCase = L.polyline([], { color: '#ffffff', weight: 12, opacity: .95, lineCap: 'round', lineJoin: 'round' }).addTo(TRK.map);
-TRK.routeLine = L.polyline([], { color: '#0a84ff', weight: 7, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(TRK.map);
+TRK.routeLine = L.polyline([], { color: '#7c3aed', weight: 7, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(TRK.map);
 TRK.trail = L.polyline([], { color: '#f97316', weight: 4, opacity: .85, dashArray: '2 9', lineCap: 'round' }).addTo(TRK.map);
 TRK.map.on('dragstart', () => { TRK.follow = false; this.trackFollow = false; });
 TRK.follow = true; TRK.fitted = false; TRK.routeAt = 0; TRK.routeFrom = null;
@@ -2974,7 +3004,7 @@ this.trackFetchRoute(o);
 trackSyncDest(o) {
 const d = this.trackDestLL(o);
 if (!d || !TRK.map) return;
-if (!TRK.dest) { TRK.dest = L.marker(d, { icon: this.destIcon(), keyboard: false, zIndexOffset: 500 }).addTo(TRK.map).bindTooltip(this.trackMode === 'rider' ? 'Cliente' : 'Aquí te entregamos', { permanent: true, direction: 'top', offset: [0, -48] }); }
+if (!TRK.dest) { TRK.dest = L.marker(d, { icon: this.destIcon(this.trackMode === 'rider' && this.trackDestMode === 'pickup' ? '🏪' : '🏠'), keyboard: false, zIndexOffset: 500 }).addTo(TRK.map).bindTooltip(this.trackMode === 'rider' ? (this.trackDestMode === 'pickup' ? 'Comercio' : 'Cliente') : 'Aquí te entregamos', { permanent: true, direction: 'top', offset: [0, -48] }); }
 else TRK.dest.setLatLng(d);
 },
 trackFitOnce(ll) {
@@ -3038,7 +3068,7 @@ if (TRK.timer) { clearInterval(TRK.timer); TRK.timer = null; }
 if (TRK.anim) { cancelAnimationFrame(TRK.anim); TRK.anim = null; }
 try { if (TRK.map) TRK.map.remove(); } catch (e) {}
 TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.dest = null; TRK.routeLine = null; TRK.routeCase = null; TRK.routeBusy = false; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true;
-this.showTrack = false; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer';
+this.showTrack = false; this.trackInline = false; this.trackDestMode = 'customer'; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer';
 },
 // =================== FIN REPARTIDOR ===================
 build: { price: 60, options: [] }, menuBuild: { price: 60, options: [] }, newOpt: { name: '', cat: 'Proteína' },
@@ -3276,6 +3306,66 @@ async shareCashClose() {
   try { await navigator.clipboard.writeText(txt); this.showNotification('Resumen copiado'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
 },
 // ---------- Repartidor: pasos de entrega y contacto ----------
+// ---------- Mapa en vivo dentro de la pestaña Pedido (cliente) ----------
+get inlineTrackKey() { return (this.role === 'customer' && this.custTab === 'status' && !(this.showTrack && !this.trackInline) && this.trackableOrder) ? this.trackableOrder.id : ''; },
+bindInlineTrack() {
+  this.$watch('inlineTrackKey', k => {
+    if (k) { const o = this.trackableOrder; this.$nextTick(() => setTimeout(() => { if (this.inlineTrackKey === k && o) this.openTrackInline(o); }, 60)); }
+    else if (this.trackInline) this.closeTrack();
+  });
+},
+openTrackInline(o) {
+  if (!o || !window.L) return;
+  if (this.showTrack) this.closeTrack();
+  this.trackMode = 'customer'; this.trackInline = true; this.trackOrder = o; this.trackFollow = true; this.trackMe = null; this.trackRoute = null; this.showTrack = true;
+  this.nowTs = Date.now();
+  TRK.timer = setInterval(() => { this.nowTs = Date.now(); }, 1000);
+  setTimeout(() => {
+    if (!this.showTrack || !this.trackInline) return;
+    if (!document.getElementById('trkMapInline')) { this.closeTrack(); return; }
+    this.trackBuildMap(); this.trackApply(o);
+    if (!Number.isFinite(o.custLat)) this.trackLocateMe();
+    if (window.FB) TRK.unsub = window.FB.watchOrder(o.id, d => { if (d) this.trackApply(d); });
+  }, 120);
+},
+// ---------- Enlaces de navegación ----------
+numOrNaN(v) { return (v === null || v === undefined || v === '') ? NaN : Number(v); },
+mapsLink(lat, lng, q) { const a = this.numOrNaN(lat), b = this.numOrNaN(lng); return Number.isFinite(a) && Number.isFinite(b) ? 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + a + ',' + b : 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q || ''); },
+wazeLink(lat, lng, q) { const a = this.numOrNaN(lat), b = this.numOrNaN(lng); return Number.isFinite(a) && Number.isFinite(b) ? 'waze://?ll=' + a + ',' + b + '&navigate=yes' : 'waze://?q=' + encodeURIComponent(q || '') + '&navigate=yes'; },
+// ---------- Ubicación GPS del comercio (para recoger pedidos) ----------
+merchantHasGps(m) { return !!m && Number.isFinite(this.numOrNaN(m.lat)) && Number.isFinite(this.numOrNaN(m.lng)); },
+merchantOf(o) { return (this.merchants || []).find(x => x.id === (o && o.merchantId)) || null; },
+pickupLL(o) { const m = this.merchantOf(o); return this.merchantHasGps(m) ? [Number(m.lat), Number(m.lng)] : null; },
+saveMerchantGps() {
+  const m = this.sellerMerchantRec || this.merchants.find(x => x.id === this.selectedMerchantId) || this.merchants[0];
+  if (!m) { this.showNotification('No se encontró tu restaurante'); return; }
+  if (!navigator.geolocation) { this.showNotification('Este dispositivo no tiene GPS. Pega las coordenadas abajo.'); return; }
+  this.merchantGpsBusy = true;
+  navigator.geolocation.getCurrentPosition(async p => {
+    try {
+      const acc = Math.round(p.coords.accuracy || 0);
+      if (acc > 150 && !window.confirm('La precisión es baja (±' + acc + ' m). Sal a un lugar abierto o acércate a una ventana. ¿Guardar de todos modos?')) { this.merchantGpsBusy = false; return; }
+      await window.FB.saveMerchant(m.id, { lat: p.coords.latitude, lng: p.coords.longitude, locAcc: acc, locAt: Date.now(), locBy: this.sellerName || '' });
+      this.showNotification('📍 Ubicación del restaurante guardada (±' + acc + ' m)');
+    } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar la ubicación')); }
+    this.merchantGpsBusy = false;
+  }, e => {
+    this.merchantGpsBusy = false;
+    this.showNotification(e && e.code === 1 ? 'Permiso de ubicación denegado. Actívalo en los ajustes o pega las coordenadas.' : 'No se pudo obtener el GPS. Inténtalo afuera o pega las coordenadas.');
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+},
+async saveMerchantLocText() {
+  const m = this.sellerMerchantRec || this.merchants.find(x => x.id === this.selectedMerchantId) || this.merchants[0];
+  if (!m) return;
+  const s = String(this.merchantLocText || '');
+  const r = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || s.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if (!r) { this.showNotification('No encontré coordenadas. Los enlaces cortos no sirven: abre el enlace en Maps y copia las coordenadas (ej: 14.0723, -87.1921).'); return; }
+  const lat = Number(r[1]), lng = Number(r[2]);
+  if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)) { this.showNotification('Coordenadas no válidas'); return; }
+  if (!(lat > 12 && lat < 16.6 && lng > -89.5 && lng < -83) && !window.confirm('Esas coordenadas quedan fuera de Honduras. ¿Guardar de todos modos?')) return;
+  try { await window.FB.saveMerchant(m.id, { lat, lng, locAcc: null, locAt: Date.now(), locBy: this.sellerName || '' }); this.merchantLocText = ''; this.showNotification('📍 Ubicación del restaurante guardada'); }
+  catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar la ubicación')); }
+},
 riderPhoneDigits(p) { const d = String(p || '').replace(/\D/g, ''); return d.length === 8 ? '504' + d : d; },
 riderWaUrl(o) { return 'https://wa.me/' + this.riderPhoneDigits(o && o.phone) + '?text=' + encodeURIComponent('Hola ' + ((o && o.customerName) || '') + ', soy ' + (this.riderName || 'tu repartidor') + ' de Golosa. Voy en camino con tu pedido.'); },
 async riderArrive(o) {
