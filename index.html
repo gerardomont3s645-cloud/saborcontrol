@@ -651,6 +651,11 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()">
 
+<!-- V2: ALARMAS ACTIVAS (pedidos, llegadas, entrega) -->
+<div x-show="v2Alerts && v2Alerts.length" x-cloak class="fixed left-2 right-2 max-w-md mx-auto z-[95] space-y-2" style="top:calc(.5rem + env(safe-area-inset-top,0px))">
+<template x-for="a in v2Alerts" :key="a.key"><div :class="a.color || 'bg-rose-600'" class="text-white rounded-2xl shadow-2xl p-3 flex items-center gap-3 animate-pulse"><span class="text-3xl" x-text="a.icon"></span><div class="min-w-0 flex-1"><p class="font-black text-sm leading-tight" x-text="a.text"></p><p class="text-[11px] opacity-95 leading-tight mt-0.5" x-text="a.sub"></p></div><button type="button" @click="v2Go(a)" class="bg-white/25 font-bold text-xs px-3 py-2 rounded-xl active:scale-95">Ver</button><button type="button" x-show="a.mutable" @click="v2Mute(a)" class="bg-white/25 font-bold text-xs px-3 py-2 rounded-xl active:scale-95" aria-label="Silenciar">🔕</button></div></template>
+</div>
+
 <!-- AVISO NUEVO PEDIDO -->
 <div x-show="newOrderBanner && (role === 'seller' || role === 'admin')" x-cloak @click="activeTab = 'orders'; newOrderBanner = null" class="fixed top-2 left-2 right-2 max-w-md mx-auto z-50 bg-amber-400 text-slate-900 font-bold text-sm rounded-xl p-3 shadow-2xl cursor-pointer">🔔 <span x-text="newOrderBanner"></span> — toca para ver</div>
 
@@ -1039,7 +1044,18 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div x-show="custTab === 'status'" class="p-5 space-y-4 flex-1">
 <h2 class="font-bold text-slate-800 text-base">Estado de tu Pedido</h2>
 <div x-show="cfg.sellerPhoto || cfg.sellerDisplay" class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><img x-show="cfg.sellerPhoto" :src="cfg.sellerPhoto" class="w-10 h-10 rounded-full object-cover" alt=""><p class="text-xs text-slate-700">Te atiende <b x-text="cfg.sellerDisplay || 'la vendedora'"></b> 👩‍🍳</p></div>
-<template x-if="trackableOrder"><div class="rounded-2xl overflow-hidden border border-sky-200 shadow-sm bg-white">
+<template x-if="trackableOrder && !v2Picked(trackableOrder)"><div class="rounded-2xl border border-sky-200 bg-white p-4 space-y-3 shadow-sm">
+<p class="font-extrabold text-sm text-slate-800" x-text="v2CustStage(trackableOrder).t"></p>
+<p class="text-xs text-slate-600" x-text="v2CustStage(trackableOrder).s"></p>
+<div class="grid grid-cols-4 gap-1 text-center text-[9px] font-bold">
+<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">📌 Asignado</div>
+<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">🛵 Al comercio</div>
+<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">🏪 En el comercio</div>
+<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 4 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">📦 Entregado a él</div>
+</div>
+<p class="text-[11px] text-slate-500">Cuando el repartidor reciba tu pedido podrás ver su ubicación, su nombre y su celular.</p>
+</div></template>
+<template x-if="trackableOrder && v2Picked(trackableOrder)"><div class="rounded-2xl overflow-hidden border border-sky-200 shadow-sm bg-white">
 <div class="relative" style="height:min(62vh,500px)">
 <div id="trkMapInline" class="absolute inset-0" style="isolation:isolate"></div>
 <div x-show="trackInline && !trackHasPos" class="absolute left-3 right-14 top-3 z-10 bg-white/95 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 shadow-lg text-center" x-text="trackWaitText"></div>
@@ -1049,8 +1065,15 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div class="p-3 flex items-center gap-3 border-t border-slate-100">
 <img x-show="trackableOrder.riderPhoto" :src="trackableOrder.riderPhoto || ''" class="w-12 h-12 rounded-full object-cover border-2 border-sky-400 shrink-0" alt="Repartidor"><div x-show="!trackableOrder.riderPhoto" class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="vehIcon(trackableOrder)"></div>
 <div class="min-w-0 flex-1"><p class="font-extrabold text-sm text-slate-800" x-text="trackableOrder.status === 'on_the_way' ? '¡Tu pedido va en camino!' : 'Tu pedido ya tiene repartidor'"></p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + (trackableOrder.status === 'on_the_way' ? ' · ' + vehVerb(trackableOrder) : ' · saldrá en cuanto acepte')"></p><p class="text-[11px] text-slate-500" x-text="trackInline ? trackSubLine : 'Conectando con el mapa...'"></p></div>
-<a x-show="trackableOrder.riderPhone" :href="'tel:' + (trackableOrder.riderPhone || '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">📞 Llamar</a>
+<div x-show="trackableOrder.riderPhone" class="flex flex-col gap-1 shrink-0"><a :href="'tel:' + (trackableOrder.riderPhone || '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl text-center">📞 Llamar</a><a :href="waUrl(trackableOrder.riderPhone, 'Hola ' + (trackableOrder.riderName || '') + ', soy ' + (cust && cust.name ? cust.name : 'tu cliente') + ' de Golosa, ¿cómo vas con mi pedido?')" target="_blank" rel="noopener" class="bg-green-100 text-green-700 font-bold text-xs px-3 py-2 rounded-xl text-center">💬 WhatsApp</a></div>
 </div>
+</div></template>
+<template x-if="trackableOrder && v2Picked(trackableOrder)"><div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-center space-y-1">
+<p class="text-xs font-bold text-amber-800">🔐 Tu código de seguridad de entrega</p>
+<p class="text-4xl font-black tracking-[.35em] text-amber-900" x-text="v2CodeOf(trackableOrder) || '····'"></p>
+<p class="text-[11px] text-slate-600">Dáselo al repartidor solo cuando esté frente a ti. Sin este código no puede entregarte el pedido.</p>
+<button type="button" x-show="!v2CodeOf(trackableOrder)" @click="v2NewCode(trackableOrder)" class="mt-1 bg-amber-500 text-white font-bold text-xs px-4 py-2 rounded-xl">Ver / generar mi código</button>
+<div x-show="trackableOrder.arrivedAt" class="bg-emerald-600 text-white rounded-xl p-2 text-xs font-extrabold">🛵 ¡Tu repartidor ya llegó! Sal a recibirlo.</div>
 </div></template>
 <template x-if="!currentOrder"><div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2"><span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p><p class="text-xs text-slate-400">Pide tu desayuno desde la pestaña Menú</p><button @click="custTab = 'menu'" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button></div></template>
 <template x-if="currentOrder">
@@ -1129,6 +1152,16 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <input type="text" x-model="setF.name" placeholder="Nombre" class="w-full text-base p-2.5 border border-slate-300 rounded-xl">
 <template x-if="role === 'customer'"><div class="space-y-2"><input type="tel" x-model="setF.phone" placeholder="Número de celular" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><p class="text-[10px] text-slate-400">Si cambias tu número, vuelve a entrar con el nuevo.</p><input type="text" x-model="setF.address" placeholder="Dirección escrita" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><button @click="custGetGps()" class="w-full bg-sky-100 text-sky-700 font-bold py-2 rounded-xl text-xs" x-text="custGps ? '✅ Ubicación GPS lista (se guarda al presionar Guardar)' : '📍 Actualizar mi ubicación GPS'"></button></div></template>
 <template x-if="role === 'seller'"><div class="space-y-2 bg-violet-50 border border-violet-200 rounded-2xl p-3"><p class="text-[12px] font-extrabold text-violet-900">🏪 Mi comercio</p><p class="text-[10px] text-slate-500">Puedes actualizar nombre, descripción, dirección y horario. La portada oficial y la tarifa de envío las controla el Super-Admin.</p><input type="text" x-model="merchantSellerEdit.name" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><textarea x-model="merchantSellerEdit.description" placeholder="Descripción" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"></textarea><input type="text" x-model="merchantSellerEdit.address" placeholder="Dirección" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><input type="text" x-model="merchantSellerEdit.hours" placeholder="Horario" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><button type="button" @click="saveSellerMerchant()" class="w-full bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar información</button><button type="button" @click="requestMerchantPhotos()" class="w-full bg-amber-100 text-amber-900 font-bold py-2.5 rounded-xl text-xs">📸 Solicitar ayuda con fotos</button></div></template>
+<template x-if="role === 'seller'"><div class="space-y-2 bg-sky-50 border border-sky-200 rounded-2xl p-3">
+<p class="text-[12px] font-extrabold text-sky-900">📍 Ubicación GPS y teléfono del comercio</p>
+<p class="text-[11px]" :class="merchantHasGps(sellerMerchantRec) ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'" x-text="merchantHasGps(sellerMerchantRec) ? '✅ Guardada: ' + Number(sellerMerchantRec.lat).toFixed(5) + ', ' + Number(sellerMerchantRec.lng).toFixed(5) + (sellerMerchantRec.locAcc ? ' (±' + sellerMerchantRec.locAcc + ' m)' : '') : '⚠️ Aún no guardada: los repartidores no sabrán cómo llegar a recoger los pedidos.'"></p>
+<button type="button" @click="saveMerchantGps()" :disabled="merchantGpsBusy" class="w-full bg-sky-600 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs" x-text="merchantGpsBusy ? 'Obteniendo GPS...' : '📍 Guardar mi ubicación actual (estando en el restaurante)'"></button>
+<input type="text" x-model="merchantLocText" placeholder="O pega coordenadas / enlace de Google Maps" class="w-full text-base p-2.5 border border-slate-300 rounded-xl">
+<button type="button" @click="saveMerchantLocText()" class="w-full bg-white border border-sky-300 text-sky-800 font-bold py-2 rounded-xl text-xs">Guardar coordenadas pegadas</button>
+<p class="text-[11px] font-bold text-slate-600 pt-1">📞 Teléfono del comercio (lo ve el repartidor)</p>
+<input type="tel" inputmode="tel" :value="v2MerchPhoneEdit === null ? ((sellerMerchantRec && sellerMerchantRec.phone) || '') : v2MerchPhoneEdit" @input="v2MerchPhoneEdit = $event.target.value" placeholder="Ej: 9999-9999" class="w-full text-base p-2.5 border border-slate-300 rounded-xl">
+<button type="button" @click="saveMerchantPhone()" class="w-full bg-violet-700 text-white font-bold py-2 rounded-xl text-xs">Guardar teléfono</button>
+</div></template>
 <p class="text-[11px] font-bold text-slate-600">Cambiar clave (opcional)</p>
 <input type="password" x-model="setF.cur" placeholder="Clave actual" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><input type="password" x-model="setF.new1" placeholder="Nueva clave" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><input type="password" x-model="setF.new2" placeholder="Repite la nueva clave" class="w-full text-base p-2.5 border border-slate-300 rounded-xl">
 <button @click="saveSettings()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl">Guardar cambios</button>
@@ -1194,13 +1227,37 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <template x-for="o in riderQueue" :key="o.id">
 <div :class="o.riderId ? 'border-sky-400 ring-2 ring-sky-200' : 'border-emerald-200'" class="bg-white border rounded-2xl p-4 space-y-2 shadow-sm">
 <span :class="o.riderId ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="o.riderId ? '📌 Asignado a ti por la vendedora' : 'Sin asignar · puedes tomarlo'"></span>
+<div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 space-y-1.5 text-slate-800">
+<p class="text-[10px] font-extrabold uppercase tracking-wide text-amber-700">① Primero: recoge el pedido en el comercio</p>
+<p class="font-black text-base text-slate-900 leading-tight" x-text="'🏪 ' + v2MerchName(o)"></p>
+<p class="text-xs font-bold text-slate-800" x-text="'📍 ' + v2MerchAddr(o)"></p>
+<div x-show="v2MerchPhone(o)" class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold"><a :href="'tel:' + v2MerchPhone(o)" class="bg-white border border-amber-300 text-slate-800 rounded-lg py-2" x-text="'📞 ' + v2MerchPhone(o)"></a><a :href="waUrl(v2MerchPhone(o), 'Hola, soy ' + (riderName || 'el repartidor') + ' de Golosa, voy por el pedido de ' + o.customerName)" target="_blank" rel="noopener" class="bg-green-100 text-green-700 rounded-lg py-2">💬 WhatsApp</a></div>
+<p x-show="!v2MerchPhone(o)" class="text-[11px] text-slate-500">📞 Teléfono del comercio aún no registrado</p>
+<template x-if="pickupLL(o)"><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+<button type="button" @click="openRiderMap(o, true)" class="bg-violet-600 text-white rounded-lg py-2 active:scale-95 transition">🗺️ En la app</button>
+<a :href="mapsLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">Maps</a>
+<a :href="wazeLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">Waze</a>
+</div></template>
+<template x-if="!pickupLL(o)"><p class="text-[11px] font-bold text-rose-700">⚠️ El comercio aún no tiene ubicación GPS. Guíate por la dirección escrita o llámalos.</p></template>
+<p class="text-[11px] text-slate-600">② Después entregarás a: <b x-text="o.customerName"></b> (datos abajo)</p>
+</div>
+
 <div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 El cliente compartió su GPS (verás el punto exacto en el mapa)' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
-<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
+<div class="rounded-xl bg-emerald-50 border border-emerald-300 p-2.5 text-[11px] space-y-0.5 text-slate-800">
+<p class="font-extrabold text-emerald-900">💰 Cobros de este pedido</p>
+<div class="flex justify-between gap-2"><span>Total del cliente (productos + envío)</span><b x-text="formatMoney(gt(o))"></b></div>
+<div class="flex justify-between gap-2"><span x-text="'Pago del restaurante (productos' + ((Number(o.merchantCommissionPct) || 0) ? ' − comisión' : '') + ')'"></span><b x-text="formatMoney(v2RestPay(o))"></b></div>
+<div class="flex justify-between gap-2"><span>Envío</span><b x-text="formatMoney(o.shipFee || 0)"></b></div>
+<div class="flex justify-between gap-2 text-sky-800"><span>Tu pago (repartidor)</span><b x-text="formatMoney(riderPayOf(o))"></b></div>
+<div class="flex justify-between gap-2 border-t border-emerald-300 pt-1 mt-1 font-extrabold" :class="o.payMethod === 'cash' ? 'text-emerald-800' : 'text-sky-800'"><span x-text="o.payMethod === 'cash' ? '💵 Cobras al cliente' : (o.payMethod === 'transfer' ? '🏦 Cliente ya pagó (no cobres)' : 'Pago no indicado')"></span><b x-text="o.payMethod === 'cash' ? formatMoney(gt(o)) : formatMoney(0)"></b></div>
+<p x-show="o.payMethod === 'cash' && o.paidWith" class="text-slate-600" x-text="'Paga con ' + formatMoney(o.paidWith) + ' · Cambio: ' + formatMoney(o.change)"></p>
+</div>
+<div x-show="false" class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
 <p class="text-[11px] font-extrabold text-amber-900" x-text="'🏪 Recoger en: ' + ((merchantOf(o) && merchantOf(o).name) || o.merchantName || 'el comercio')"></p>
 <p class="text-[11px] text-slate-700" x-text="'📍 ' + ((merchantOf(o) && merchantOf(o).address) || 'Sin dirección escrita')"></p>
 <template x-if="pickupLL(o)"><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
@@ -1223,13 +1280,51 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <template x-if="riderMine.length === 0"><p class="text-center py-10 text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">No tienes entregas en curso.</p></template>
 <template x-for="o in riderMine" :key="o.id">
 <div class="bg-white border border-sky-200 rounded-2xl p-4 space-y-2 shadow-sm">
+<div class="rounded-2xl border-2 p-3 space-y-2" :class="v2Picked(o) ? 'border-emerald-400 bg-emerald-50' : 'border-amber-400 bg-amber-50'">
+<div class="grid grid-cols-4 gap-1 text-center text-[9px] font-bold">
+<div class="rounded-lg py-1 bg-emerald-100 text-emerald-700">✔ Aceptado</div>
+<div class="rounded-lg py-1" :class="o.atMerchantAt || !o.v2 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'" x-text="o.atMerchantAt || !o.v2 ? '✔ En comercio' : '🛵 Al comercio'"></div>
+<div class="rounded-lg py-1" :class="v2Picked(o) ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'" x-text="v2Picked(o) ? '✔ Recibido' : 'Recibir'"></div>
+<div class="rounded-lg py-1" :class="o.arrivedAt ? 'bg-emerald-100 text-emerald-700' : (v2Picked(o) ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400')" x-text="o.arrivedAt ? '✔ Llegaste' : 'Al cliente'"></div>
+</div>
+<template x-if="!v2Picked(o)"><div class="space-y-2">
+<div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 space-y-1.5 text-slate-800">
+<p class="text-[10px] font-extrabold uppercase tracking-wide text-amber-700">① Primero: recoge el pedido en el comercio</p>
+<p class="font-black text-base text-slate-900 leading-tight" x-text="'🏪 ' + v2MerchName(o)"></p>
+<p class="text-xs font-bold text-slate-800" x-text="'📍 ' + v2MerchAddr(o)"></p>
+<div x-show="v2MerchPhone(o)" class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold"><a :href="'tel:' + v2MerchPhone(o)" class="bg-white border border-amber-300 text-slate-800 rounded-lg py-2" x-text="'📞 ' + v2MerchPhone(o)"></a><a :href="waUrl(v2MerchPhone(o), 'Hola, soy ' + (riderName || 'el repartidor') + ' de Golosa, voy por el pedido de ' + o.customerName)" target="_blank" rel="noopener" class="bg-green-100 text-green-700 rounded-lg py-2">💬 WhatsApp</a></div>
+<p x-show="!v2MerchPhone(o)" class="text-[11px] text-slate-500">📞 Teléfono del comercio aún no registrado</p>
+<template x-if="pickupLL(o)"><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+<button type="button" @click="openRiderMap(o, true)" class="bg-violet-600 text-white rounded-lg py-2 active:scale-95 transition">🗺️ En la app</button>
+<a :href="mapsLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-sky-100 text-sky-700 rounded-lg py-2">Maps</a>
+<a :href="wazeLink(pickupLL(o)[0], pickupLL(o)[1])" target="_blank" rel="noopener" class="bg-indigo-100 text-indigo-700 rounded-lg py-2">Waze</a>
+</div></template>
+<template x-if="!pickupLL(o)"><p class="text-[11px] font-bold text-rose-700">⚠️ El comercio aún no tiene ubicación GPS. Guíate por la dirección escrita o llámalos.</p></template>
+<p class="text-[11px] text-slate-600">② Después entregarás a: <b x-text="o.customerName"></b> (datos abajo)</p>
+</div>
+
+<template x-if="!o.atMerchantAt"><div class="space-y-1"><button type="button" @click="riderAtMerchant(o)" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">🏪 Llegué al comercio</button><p class="text-[11px] text-slate-600 text-center">Al llegar dile al comercio el nombre del cliente: <b x-text="o.customerName"></b></p></div></template>
+<template x-if="o.atMerchantAt && !o.handedAt"><p class="text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-xl p-3 text-center">⏳ Avisaste que llegaste. Esperando que el comercio te entregue el pedido de <span x-text="o.customerName"></span>…</p></template>
+<template x-if="o.handedAt"><button type="button" @click="riderPickup(o)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Recibí el pedido</button></template>
+</div></template>
+<template x-if="v2Picked(o)"><p class="text-xs font-extrabold text-emerald-800">✅ Pedido recogido — ahora ve con el cliente</p></template>
+</div>
 <div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 GPS del cliente disponible' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
 <p class="text-xs font-bold" :class="o.payMethod === 'cash' ? 'text-emerald-700' : 'text-sky-700'" x-text="riderPayText(o)"></p>
-<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
+<div class="rounded-xl bg-emerald-50 border border-emerald-300 p-2.5 text-[11px] space-y-0.5 text-slate-800">
+<p class="font-extrabold text-emerald-900">💰 Cobros de este pedido</p>
+<div class="flex justify-between gap-2"><span>Total del cliente (productos + envío)</span><b x-text="formatMoney(gt(o))"></b></div>
+<div class="flex justify-between gap-2"><span x-text="'Pago del restaurante (productos' + ((Number(o.merchantCommissionPct) || 0) ? ' − comisión' : '') + ')'"></span><b x-text="formatMoney(v2RestPay(o))"></b></div>
+<div class="flex justify-between gap-2"><span>Envío</span><b x-text="formatMoney(o.shipFee || 0)"></b></div>
+<div class="flex justify-between gap-2 text-sky-800"><span>Tu pago (repartidor)</span><b x-text="formatMoney(riderPayOf(o))"></b></div>
+<div class="flex justify-between gap-2 border-t border-emerald-300 pt-1 mt-1 font-extrabold" :class="o.payMethod === 'cash' ? 'text-emerald-800' : 'text-sky-800'"><span x-text="o.payMethod === 'cash' ? '💵 Cobras al cliente' : (o.payMethod === 'transfer' ? '🏦 Cliente ya pagó (no cobres)' : 'Pago no indicado')"></span><b x-text="o.payMethod === 'cash' ? formatMoney(gt(o)) : formatMoney(0)"></b></div>
+<p x-show="o.payMethod === 'cash' && o.paidWith" class="text-slate-600" x-text="'Paga con ' + formatMoney(o.paidWith) + ' · Cambio: ' + formatMoney(o.change)"></p>
+</div>
+<div x-show="false" class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
 <p class="text-[11px] font-extrabold text-amber-900" x-text="'🏪 Recoger en: ' + ((merchantOf(o) && merchantOf(o).name) || o.merchantName || 'el comercio')"></p>
 <p class="text-[11px] text-slate-700" x-text="'📍 ' + ((merchantOf(o) && merchantOf(o).address) || 'Sin dirección escrita')"></p>
 <template x-if="pickupLL(o)"><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
@@ -1239,6 +1334,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </div></template>
 <template x-if="!pickupLL(o)"><p class="text-[11px] font-bold text-rose-700">⚠️ Este comercio aún no guardó su ubicación GPS. Guíate por la dirección o llama a la vendedora.</p></template>
 </div>
+<div x-show="v2Picked(o)" class="space-y-2">
 <button @click="openRiderMap(o)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">🗺️ Abrir mapa y ruta al cliente</button>
 <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-bold">
 <div class="rounded-lg py-1 bg-emerald-100 text-emerald-700">① Aceptado ✔</div>
@@ -1256,8 +1352,10 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <a :href="riderWaUrl(o)" target="_blank" rel="noopener" class="bg-emerald-100 text-emerald-700 rounded-lg py-2">💬 WhatsApp</a>
 </div>
 <button x-show="!o.arrivedAt" @click="riderArrive(o)" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📍 Paso 2 · Ya llegué con el cliente</button>
+<div x-show="o.arrivedAt" x-cloak class="rounded-xl border-2 border-amber-400 bg-amber-50 p-3 space-y-1.5"><p class="text-[11px] font-extrabold text-amber-900">🔐 Pídele al cliente su código de seguridad</p><input type="text" inputmode="numeric" maxlength="4" x-model="codeIn[o.id]" placeholder="Código de 4 dígitos" class="w-full text-center text-2xl font-black tracking-[.4em] p-2 border-2 border-amber-300 rounded-xl text-slate-800 bg-white"><p class="text-[10px] text-slate-500 text-center">Sin el código correcto no podrás marcar la entrega.</p></div>
 <button x-show="o.arrivedAt" x-cloak @click="riderDeliver(o)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📦 Paso 3 · Entregado y cobrado</button>
 <p x-show="!o.arrivedAt" class="text-[10px] text-slate-400 text-center">El botón de entrega aparece cuando marcas que llegaste.</p>
+</div>
 </div>
 </template>
 <p x-show="riderMine.length > 0" class="text-[11px] text-slate-400 text-center">Usa el mapa de la app para no salir de ella: si abres Maps o Waze, el GPS compartido puede pausarse.</p>
@@ -1298,6 +1396,13 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
     <!-- Soporte -->
     <section x-show="riderTab === 'support'" class="rider-panel space-y-3">
       <div class="rider-section-heading"><div><h2>🎧 Centro de soporte</h2><p>Ayuda rápida para tu jornada</p></div></div>
+<div class="bg-white rounded-2xl p-3 space-y-2 text-slate-800"><p class="text-sm font-extrabold text-violet-900">💬 Chat con soporte Golosa</p><p class="text-[11px] text-slate-500">Escríbenos y te respondemos aquí mismo.</p><div class="space-y-2">
+<div class="max-h-72 min-h-[8rem] overflow-y-auto space-y-1.5 p-2 bg-slate-50 border border-slate-200 rounded-xl" x-effect="supMsgsOf('rider_' + riderId).length; $nextTick(() => { $el.scrollTop = $el.scrollHeight })">
+<p x-show="supMsgsOf('rider_' + riderId).length === 0" class="text-center text-[11px] text-slate-400 py-6">Aún no hay mensajes. Escribe tu consulta 👇</p>
+<template x-for="m in supMsgsOf('rider_' + riderId)" :key="m.id"><div :class="m.from === (role === 'admin' ? 'admin' : 'user') ? 'text-right' : 'text-left'"><div class="inline-block max-w-[85%] text-left text-xs rounded-2xl px-3 py-1.5" :class="m.from === (role === 'admin' ? 'admin' : 'user') ? 'bg-violet-600 text-white' : 'bg-white border border-slate-200 text-slate-800'"><p class="text-[9px] font-bold opacity-70" x-text="m.name"></p><p x-text="m.text" class="whitespace-pre-wrap break-words"></p><p class="text-[9px] opacity-60 text-right" x-text="supTime(m.at)"></p></div></div></template>
+</div>
+<div class="flex gap-2"><input type="text" x-model="supText" @keydown.enter="supSend('rider_' + riderId)" maxlength="800" placeholder="Escribe tu mensaje..." class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl text-slate-800 bg-white"><button type="button" @click="supSend('rider_' + riderId)" class="bg-violet-700 text-white font-bold px-4 rounded-xl text-sm active:scale-95">Enviar</button></div>
+</div></div>
       <div class="rider-help-card"><span>📦</span><div><b>¿No aparecen pedidos?</b><p>Verifica que estés En línea y que tengas conexión a Internet. Los pedidos aparecen cuando la vendedora los confirma.</p><button @click="riderTab='avail'" class="rider-help-link">Ver pedidos →</button></div></div>
       <div class="rider-help-card"><span>📡</span><div><b>¿Problemas con el GPS?</b><p>Activa la ubicación del teléfono y permite el acceso al GPS desde el navegador. El seguimiento se activa al tener una entrega en curso.</p><button @click="riderOpenActiveRoute()" class="rider-help-link">Abrir mi ruta →</button></div></div>
       <div class="rider-help-card"><span>💰</span><div><b>¿Dudas sobre tus pagos?</b><p>En Mis Ganancias puedes revisar lo generado, lo pendiente y registrar el efectivo entregado.</p><button @click="riderTab='earn'" class="rider-help-link">Ver mis ganancias →</button></div></div>
@@ -1629,6 +1734,13 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
   <p class="text-[10px] text-slate-500">Debe coincidir con el usuario que utiliza el restaurante para iniciar sesión.</p>
   <div class="grid grid-cols-2 gap-2"><select x-model="merchantForm.zone" class="min-w-0 text-base p-2.5 border rounded-xl"><template x-for="z in merchantZones" :key="z"><option :value="z" x-text="z"></option></template></select><input type="number" min="0" step="0.01" x-model.number="merchantForm.shipFee" placeholder="Envío Lps." class="min-w-0 text-base p-2.5 border rounded-xl"></div>
   <input type="number" min="0" max="100" step="0.1" x-model.number="merchantForm.commissionPct" placeholder="Comisión %" class="w-full text-base p-2.5 border rounded-xl">
+  <input type="tel" inputmode="tel" x-model="merchantForm.phone" placeholder="Teléfono / WhatsApp del comercio" class="w-full text-base p-2.5 border rounded-xl">
+  <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2"><p class="text-xs font-extrabold text-sky-900">📍 Ubicación GPS del comercio (control del administrador)</p>
+   <div class="grid grid-cols-2 gap-2"><input type="number" step="any" x-model.number="merchantForm.lat" placeholder="Latitud" class="min-w-0 text-base p-2.5 border rounded-xl"><input type="number" step="any" x-model.number="merchantForm.lng" placeholder="Longitud" class="min-w-0 text-base p-2.5 border rounded-xl"></div>
+   <button type="button" @click="adminMerchantUseMyGps()" class="w-full bg-sky-600 text-white font-bold py-2 rounded-xl text-xs">📍 Usar mi ubicación actual (si estoy en el comercio)</button>
+   <input x-model="merchantLocText" placeholder="O pega coordenadas / enlace largo de Google Maps" class="w-full text-base p-2.5 border rounded-xl">
+   <button type="button" @click="adminMerchantParseLoc()" class="w-full bg-white border border-sky-300 text-sky-800 font-bold py-2 rounded-xl text-xs">Cargar coordenadas pegadas</button>
+   <p class="text-[10px] text-slate-500">Después toca «Guardar comercio». También puedes fijarla directo con el botón 📍 de cada comercio en la lista.</p></div>
   <label class="block text-xs font-bold text-slate-600">Foto oficial de portada (opcional)<input type="file" accept="image/*" @change="readMerchantCover($event)" class="block w-full text-xs mt-1"></label>
   <img x-show="merchantForm.cover" :src="merchantForm.cover" class="w-full h-32 object-cover rounded-xl" alt="Portada del comercio">
   <p class="text-[10px] text-slate-500">Si no se carga una foto oficial, se conserva la primera foto del menú anterior como portada temporal.</p>
@@ -1637,10 +1749,44 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
  <template x-for="m in merchants" :key="m.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
   <div class="flex gap-3"><img :src="m.cover || m.tempCover || ''" x-show="m.cover || m.tempCover" class="w-16 h-16 rounded-xl object-cover"><div class="min-w-0 flex-1"><b class="text-sm" x-text="m.name"></b><p class="text-xs text-slate-500" x-text="m.zone + ' · ' + (m.address || 'Sin dirección')"></p><p class="text-[10px] text-slate-500" x-text="m.cover ? 'Foto oficial protegida' : 'Foto temporal del menú anterior'"></p></div></div>
   <div class="grid grid-cols-2 gap-2 text-xs"><span class="bg-slate-50 p-2 rounded-lg">Envío: <b x-text="formatMoney(m.shipFee || 0)"></b></span><span class="bg-slate-50 p-2 rounded-lg">Comisión: <b x-text="(m.commissionPct || 0) + '%' "></b></span></div>
-  <div class="flex flex-wrap gap-2"><button @click="editMerchant(m)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-2 text-xs font-bold">Editar</button><button @click="toggleMerchantPublish(m)" class="rounded-lg px-3 py-2 text-xs font-bold" :class="m.status === 'published' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'" x-text="m.status === 'published' ? 'Publicado · pausar' : 'Oculto · publicar'"></button><button @click="merchantVisibility(m,'zone')" class="bg-violet-100 text-violet-800 rounded-lg px-3 py-2 text-xs font-bold">Solo zona</button><button @click="merchantVisibility(m,'all')" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-2 text-xs font-bold">Todos</button></div>
+  <div class="flex flex-wrap gap-2"><span class="w-full text-[11px] font-bold" :class="merchantHasGps(m) ? 'text-emerald-700' : 'text-rose-600'" x-text="merchantHasGps(m) ? ('📍 GPS: ' + Number(m.lat).toFixed(5) + ', ' + Number(m.lng).toFixed(5) + (m.phone ? ' · 📞 ' + m.phone : '')) : ('⚠️ Sin ubicación GPS' + (m.phone ? ' · 📞 ' + m.phone : ' · sin teléfono'))"></span><button @click="adminSetMerchantLoc(m)" class="bg-amber-100 text-amber-900 rounded-lg px-3 py-2 text-xs font-bold">📍 Fijar ubicación</button><a x-show="merchantHasGps(m)" :href="mapsLink(m.lat, m.lng)" target="_blank" rel="noopener" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-2 text-xs font-bold">🗺️ Ver</a><button @click="editMerchant(m)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-2 text-xs font-bold">Editar</button><button @click="toggleMerchantPublish(m)" class="rounded-lg px-3 py-2 text-xs font-bold" :class="m.status === 'published' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'" x-text="m.status === 'published' ? 'Publicado · pausar' : 'Oculto · publicar'"></button><button @click="merchantVisibility(m,'zone')" class="bg-violet-100 text-violet-800 rounded-lg px-3 py-2 text-xs font-bold">Solo zona</button><button @click="merchantVisibility(m,'all')" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-2 text-xs font-bold">Todos</button></div>
  </article></template>
  <div class="bg-white border rounded-2xl p-4 space-y-2"><h3 class="font-bold text-sm">📸 Solicitudes de fotos</h3><template x-for="q in merchantPhotoRequests" :key="q.id"><div class="text-xs border-b py-2"><b x-text="q.merchantName"></b><p x-text="q.note || 'Solicita apoyo para fotografías' "></p><button @click="resolvePhotoRequest(q)" class="text-emerald-700 underline font-bold">Marcar atendida</button></div></template><p x-show="!merchantPhotoRequests.length" class="text-xs text-slate-400">No hay solicitudes pendientes.</p></div>
  <div class="bg-white border rounded-2xl p-4 space-y-2"><h3 class="font-bold text-sm">🧾 Contabilidad privada · cuota semanal</h3><p class="text-xs text-slate-500">Las comisiones se generan automáticamente al marcar una orden como entregada.</p><template x-for="a in merchantAccounting" :key="a.merchantId"><div class="flex justify-between text-xs border-b py-2"><span x-text="a.name + ' · ' + a.orders + ' pedidos' "></span><b x-text="formatMoney(a.commission)"></b></div></template></div>
+</div>
+
+<!-- SOPORTE (vendedor / administrador) -->
+<div x-show="activeTab === 'support' && (role === 'seller' || role === 'admin')" x-cloak class="space-y-3">
+<div><h2 class="font-bold text-slate-800 text-base">🎧 Soporte</h2><p class="text-xs text-slate-500" x-text="role === 'admin' ? 'Atiende por separado a repartidores y a comercios' : 'Escríbele al administrador de Golosa'"></p></div>
+<template x-if="role === 'seller'"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2"><p class="text-sm font-extrabold text-violet-900">💬 Chat con soporte Golosa</p><div class="space-y-2">
+<div class="max-h-72 min-h-[8rem] overflow-y-auto space-y-1.5 p-2 bg-slate-50 border border-slate-200 rounded-xl" x-effect="supMsgsOf('store_' + selectedMerchantId).length; $nextTick(() => { $el.scrollTop = $el.scrollHeight })">
+<p x-show="supMsgsOf('store_' + selectedMerchantId).length === 0" class="text-center text-[11px] text-slate-400 py-6">Aún no hay mensajes. Escribe tu consulta 👇</p>
+<template x-for="m in supMsgsOf('store_' + selectedMerchantId)" :key="m.id"><div :class="m.from === (role === 'admin' ? 'admin' : 'user') ? 'text-right' : 'text-left'"><div class="inline-block max-w-[85%] text-left text-xs rounded-2xl px-3 py-1.5" :class="m.from === (role === 'admin' ? 'admin' : 'user') ? 'bg-violet-600 text-white' : 'bg-white border border-slate-200 text-slate-800'"><p class="text-[9px] font-bold opacity-70" x-text="m.name"></p><p x-text="m.text" class="whitespace-pre-wrap break-words"></p><p class="text-[9px] opacity-60 text-right" x-text="supTime(m.at)"></p></div></div></template>
+</div>
+<div class="flex gap-2"><input type="text" x-model="supText" @keydown.enter="supSend('store_' + selectedMerchantId)" maxlength="800" placeholder="Escribe tu mensaje..." class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl text-slate-800 bg-white"><button type="button" @click="supSend('store_' + selectedMerchantId)" class="bg-violet-700 text-white font-bold px-4 rounded-xl text-sm active:scale-95">Enviar</button></div>
+</div></div></template>
+<template x-if="role === 'admin'"><div class="space-y-3">
+<div class="grid grid-cols-2 gap-2">
+<button type="button" @click="supAdminTab = 'rider'; supThread = ''" :class="supAdminTab === 'rider' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="rounded-xl py-2.5 text-xs font-bold relative">🛵 Repartidores <span x-show="supUnreadTotal('rider') > 0" class="ml-1 bg-rose-500 text-white rounded-full px-1.5 text-[10px]" x-text="supUnreadTotal('rider')"></span></button>
+<button type="button" @click="supAdminTab = 'store'; supThread = ''" :class="supAdminTab === 'store' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="rounded-xl py-2.5 text-xs font-bold relative">🏪 Comercios <span x-show="supUnreadTotal('store') > 0" class="ml-1 bg-rose-500 text-white rounded-full px-1.5 text-[10px]" x-text="supUnreadTotal('store')"></span></button>
+</div>
+<div x-show="supThread" class="bg-white border-2 border-violet-300 rounded-2xl p-3 space-y-2">
+<div class="flex items-center justify-between"><p class="text-sm font-extrabold text-violet-900" x-text="supThreadName()"></p><button type="button" @click="supThread = ''" class="text-slate-400 text-lg" aria-label="Cerrar chat">✕</button></div>
+<template x-if="supThread"><div><div class="space-y-2">
+<div class="max-h-72 min-h-[8rem] overflow-y-auto space-y-1.5 p-2 bg-slate-50 border border-slate-200 rounded-xl" x-effect="supMsgsOf(supThread).length; $nextTick(() => { $el.scrollTop = $el.scrollHeight })">
+<p x-show="supMsgsOf(supThread).length === 0" class="text-center text-[11px] text-slate-400 py-6">Aún no hay mensajes. Escribe tu consulta 👇</p>
+<template x-for="m in supMsgsOf(supThread)" :key="m.id"><div :class="m.from === (role === 'admin' ? 'admin' : 'user') ? 'text-right' : 'text-left'"><div class="inline-block max-w-[85%] text-left text-xs rounded-2xl px-3 py-1.5" :class="m.from === (role === 'admin' ? 'admin' : 'user') ? 'bg-violet-600 text-white' : 'bg-white border border-slate-200 text-slate-800'"><p class="text-[9px] font-bold opacity-70" x-text="m.name"></p><p x-text="m.text" class="whitespace-pre-wrap break-words"></p><p class="text-[9px] opacity-60 text-right" x-text="supTime(m.at)"></p></div></div></template>
+</div>
+<div class="flex gap-2"><input type="text" x-model="supText" @keydown.enter="supSend(supThread)" maxlength="800" placeholder="Escribe tu mensaje..." class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl text-slate-800 bg-white"><button type="button" @click="supSend(supThread)" class="bg-violet-700 text-white font-bold px-4 rounded-xl text-sm active:scale-95">Enviar</button></div>
+</div></div></template>
+</div>
+<p x-show="supAdminList().length === 0" class="text-center text-xs text-slate-400 py-6" x-text="supAdminTab === 'rider' ? 'No hay repartidores registrados.' : 'No hay comercios registrados.'"></p>
+<template x-for="t in supAdminList()" :key="t.thread"><div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
+<div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800 truncate" x-text="t.name"></p><p class="text-[11px] text-slate-500 truncate" x-text="t.last ? t.last : ('Sin mensajes · ' + t.sub)"></p></div>
+<span x-show="t.unread > 0" class="bg-rose-500 text-white text-[10px] font-bold rounded-full px-2 py-0.5" x-text="t.unread"></span>
+<button type="button" @click="supOpenThread(t.thread)" class="bg-violet-700 text-white font-bold text-xs px-3 py-2 rounded-xl active:scale-95">💬 Chat</button>
+</div></template>
+</div></template>
 </div>
 
 <!-- PUBLICACIONES DE COMERCIOS / APROBACIÓN (ADMIN) -->
@@ -1720,6 +1866,8 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 
 <!-- PEDIDOS EN LINEA -->
 <div x-show="activeTab === 'orders'" x-cloak class="space-y-4">
+<div x-show="role === 'seller' && sellerMerchantRec && !merchantHasGps(sellerMerchantRec)" x-cloak class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-xs text-rose-800 space-y-1.5"><p class="font-extrabold">⚠️ Tu comercio no tiene ubicación GPS</p><p>Los repartidores la necesitan para llegar a recoger los pedidos.</p><button type="button" @click="openSettings()" class="bg-rose-600 text-white font-bold px-3 py-2 rounded-xl">📍 Guardarla ahora en Ajustes</button></div>
+
 <div class="grid grid-cols-2 gap-2"><button @click="openWallet()" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs shadow active:scale-95 transition">💼 Cartera y pagos</button><button @click="activeTab = 'done'" class="bg-brand-600 text-white font-bold py-2.5 rounded-xl text-xs shadow active:scale-95 transition">📜 Pedidos realizados</button></div>
 <template x-if="pendingResets.length"><div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2"><p class="text-xs font-extrabold text-amber-900" x-text="'🔑 Solicitudes de clave (' + pendingResets.length + ')'"></p>
 <template x-for="r in pendingResets" :key="r.id"><div class="flex items-center justify-between gap-2 bg-white rounded-xl p-2 text-xs"><div class="min-w-0"><p class="font-bold truncate" x-text="r.name"></p><p class="text-slate-400" x-text="(r.kind === 'rider' ? 'Repartidor #' : 'Cliente ') + r.key"></p></div><button @click="resetGenerate(r)" class="bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg shrink-0">Generar clave</button></div></template></div></template>
@@ -1762,6 +1910,13 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p x-show="activeRiders.length === 0" class="text-[11px] text-slate-400">No hay repartidores registrados. El administrador los crea con el botón 🛵.</p>
 </div></template>
 <div class="flex items-center space-x-2"><label class="text-[11px] font-bold text-slate-600">Minutos</label><input type="number" inputmode="numeric" min="1" :value="o.prepMinutes || 15" @input="etaInputs[o.id] = $event.target.value" class="w-16 text-base p-1.5 border border-slate-300 rounded-lg text-center"><button @click="updateEta(o)" class="flex-1 bg-brand-600 text-white font-bold py-1.5 rounded-lg text-xs">Actualizar tiempo</button></div>
+<template x-if="o.status === 'on_the_way'"><div class="rounded-xl border-2 border-violet-300 bg-violet-50 p-2 space-y-1.5">
+<p class="text-[11px] font-extrabold text-violet-900" x-text="o.atMerchantAt ? ('🛵 ' + (o.riderName || 'El repartidor') + ' llegó por el pedido de ' + o.customerName) : ('🛵 ' + (o.riderName || 'El repartidor') + ' va hacia tu comercio')"></p>
+<div x-show="o.riderPhone" class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold"><a :href="'tel:' + (o.riderPhone || '')" class="bg-white border border-violet-300 text-slate-700 rounded-lg py-1.5">📞 Llamar</a><a :href="waUrl(o.riderPhone, 'Hola, soy del comercio ' + v2MerchName(o) + ', sobre el pedido de ' + o.customerName)" target="_blank" rel="noopener" class="bg-green-100 text-green-700 rounded-lg py-1.5">💬 WhatsApp</a></div>
+<button type="button" x-show="o.v2 && !o.handedAt" @click="merchantHand(o)" class="w-full bg-violet-700 text-white font-bold py-2 rounded-lg text-xs active:scale-95 transition">📦 Entregado al repartidor</button>
+<p x-show="o.v2 && o.handedAt && !o.pickedAt" class="text-[11px] font-bold text-amber-700 text-center">⏳ Esperando que el repartidor confirme que lo recibió</p>
+<p x-show="o.v2 && o.pickedAt" class="text-[11px] font-bold text-emerald-700 text-center">✅ El repartidor ya recibió el pedido</p>
+</div></template>
 <button @click="markDelivered(o)" class="w-full bg-emerald-600 text-white font-bold py-1.5 rounded-lg text-xs">📦 Marcar entregado</button>
 </div></template>
 </div>
@@ -1887,6 +2042,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Catálogo</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
+<button @click="activeTab = 'support'" :class="activeTab === 'support' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🎧</span><span>Soporte</span><span x-show="supUnreadTotal() > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="supUnreadTotal()"></span></button>
 </nav>
 
 <!-- MODAL INSUMO -->
@@ -2103,6 +2259,37 @@ const VEHICLE_LIST = [
 ];
 const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, visBound: false, devKey: 'golosa_rider_dev' };
 const TRK = { map: null, marker: null, trail: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
+// ================= GOLOSA V2: alarmas, flujo comercio→repartidor→cliente, soporte =================
+const V2 = { timers: {}, muted: {}, ctx: null, audio: null, unlocked: false, seen: {}, codeBusy: {}, prevCust: null, supKey: '', supUnsub: null, supGot: false, supReady: false, supLatest: 0, alertSig: '', notifTag: {} };
+function v2Ctx() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!V2.ctx) V2.ctx = new C(); if (V2.ctx.state === 'suspended') V2.ctx.resume(); return V2.ctx; } catch (e) { return null; } }
+function v2Tone(c, t, f, d, type, vol) { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + 0.015); g.gain.setValueAtTime(Math.max(vol, 0.0002), t + Math.max(0.02, d - 0.04)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03); }
+function v2Siren(c, t) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + 0.05); g.gain.setValueAtTime(0.9, t + 2.3); g.gain.linearRampToValueAtTime(0.0001, t + 2.4); o.frequency.setValueAtTime(700, t); for (let i = 0; i < 3; i++) { o.frequency.linearRampToValueAtTime(1500, t + i * 0.8 + 0.4); o.frequency.linearRampToValueAtTime(700, t + i * 0.8 + 0.8); } o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 2.45); }
+const V2_SND = {
+  siren:   { ms: 2600, f: v2Siren, vib: [600, 200, 600, 200, 600] },
+  rider:   { ms: 2300, f: (c, t) => { [988, 1319, 988, 1319, 1568].forEach((fr, i) => v2Tone(c, t + i * 0.32, fr, 0.28, 'square', 0.55)); }, vib: [400, 150, 400, 150, 400] },
+  pit:     { ms: 1600, f: (c, t) => { [0, 0.26, 0.52].forEach(d => v2Tone(c, t + d, 1800, 0.14, 'square', 0.75)); }, vib: [120, 100, 120, 100, 120] },
+  msg:     { ms: 0,    f: (c, t) => { v2Tone(c, t, 880, 0.18, 'sine', 0.55); v2Tone(c, t + 0.2, 659, 0.32, 'sine', 0.55); }, vib: [150, 80, 150] },
+  arrive:  { ms: 2700, f: (c, t) => { [784, 659, 523].forEach((fr, i) => v2Tone(c, t + i * 0.45, fr, 0.4, 'triangle', 0.8)); v2Tone(c, t + 1.5, 1046, 0.55, 'triangle', 0.8); }, vib: [300, 100, 300] },
+  handoff: { ms: 2300, f: (c, t) => { [523, 659, 784, 1046].forEach((fr, i) => v2Tone(c, t + i * 0.2, fr, 0.25, 'square', 0.55)); }, vib: [250, 100, 250, 100, 250] }
+};
+function v2Play(kind) { const s = V2_SND[kind], c = v2Ctx(); if (!s || !c) return; try { s.f(c, c.currentTime + 0.03); } catch (e) {} try { if (navigator.vibrate && s.vib) navigator.vibrate(s.vib); } catch (e) {} }
+function v2Loop(key, kind) { if (V2.timers[key]) return; const s = V2_SND[kind]; v2Play(kind); V2.timers[key] = setInterval(() => v2Play(kind), Math.max(1300, s.ms)); }
+function v2Stop(key) { if (V2.timers[key]) { clearInterval(V2.timers[key]); delete V2.timers[key]; } }
+function v2Notify(title, body, tag) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opt = { body: body, tag: tag || title, renotify: true, requireInteraction: true, vibrate: [300, 150, 300] };
+    try { new Notification(title, opt); }
+    catch (e) { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => { if (r) r.showNotification(title, opt); }).catch(() => {}); }
+  } catch (e) {}
+}
+function v2SilentUrl() { const sr = 8000, n = sr, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+function v2Unlock() {
+  v2Ctx();
+  if (!V2.unlocked) { V2.unlocked = true; try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
+  try { if (V2.audio && V2.audio.paused && V2.wantKeep) V2.audio.play().catch(() => {}); } catch (e) {}
+}
+
 function appData() {
 return {
 activeTab: 'orders',
@@ -2282,7 +2469,7 @@ try {
     if (this.cust && !this.cust.address) this.cust.address = '';
   }
 } catch (e) {}
-this.restoreCustDraft(); this.bindCustDraft(); this.loadCashClosures(); this.bindInlineTrack();
+this.restoreCustDraft(); this.bindCustDraft(); this.loadCashClosures(); this.bindInlineTrack(); this.v2Init();
 try {
   const coverSeen = localStorage.getItem('golosa_cover_seen') === '1';
   if (!coverSeen) { this.authView = 'home'; localStorage.setItem('golosa_cover_seen', '1'); }
@@ -3493,6 +3680,7 @@ const activeMerchant = this.merchants.find(m => m.id === this.selectedMerchantId
 const order = { merchantId: activeMerchant ? activeMerchant.id : '', merchantName: activeMerchant ? activeMerchant.name : 'Golosa Restaurante', merchantZone: activeMerchant ? activeMerchant.zone : 'Comayagüela', merchantCommissionPct: activeMerchant ? Number(activeMerchant.commissionPct)||0 : 0, customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
 if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.grandTotal; }
 order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee; order.custPhoto = (this.cust && this.cust.photo) || '';
+try { const _dc = String(Math.floor(1000 + Math.random() * 9000)); order.delCodeH = await this.sha('dc:' + order.createdAt + ':' + _dc); localStorage.setItem('golosa_dc_' + order.createdAt, _dc); } catch (e) {}
 if (this.custGps && this.custOutOfZone) order.outOfZone = true;
 if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
@@ -3818,7 +4006,350 @@ document.body.appendChild(a); a.click(); document.body.removeChild(a);
 formatMoney(amount) { return 'Lps. ' + (parseFloat(amount) || 0).toFixed(2); },
 formatDate(s) { if (!s) return ''; return new Date(s).toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric' }); },
 formatDateTime(s) { if (!s) return ''; const d = new Date(s); return d.toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' }); },
-todayDateFormatted() { return new Date().toLocaleDateString('es-HN', { weekday: 'short', day: 'numeric', month: 'short' }); }
+todayDateFormatted() { return new Date().toLocaleDateString('es-HN', { weekday: 'short', day: 'numeric', month: 'short' }); },
+// =====================================================================
+// GOLOSA V2 — flujo comercio → repartidor → cliente, alarmas y soporte
+// (Estas definiciones van al final: si una función ya existía arriba, esta la reemplaza.)
+// =====================================================================
+v2Alerts: [], v2CodeTick: 0, v2MerchPhoneEdit: null,
+supAll: [], supText: '', supThread: '', supAdminTab: 'rider', supTick: 0,
+codeIn: {},
+v2Init() {
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, v2Unlock, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { v2Ctx(); try { if (V2.audio && V2.audio.paused && V2.wantKeep) V2.audio.play().catch(() => {}); } catch (e) {} this.v2Tick(); } });
+  setInterval(() => this.v2Tick(), 1500);
+},
+v2KeepAlive(on) {
+  V2.wantKeep = on;
+  try {
+    if (on) { if (!V2.audio) { V2.audio = new Audio(v2SilentUrl()); V2.audio.loop = true; V2.audio.volume = 0.02; } if (V2.unlocked && V2.audio.paused) V2.audio.play().catch(() => {}); }
+    else if (V2.audio && !V2.audio.paused) V2.audio.pause();
+  } catch (e) {}
+},
+v2NotifyOnce(key, title, body) { if (V2.notifTag[key]) return; V2.notifTag[key] = 1; v2Notify(title, body, key); },
+v2Tick() {
+  try {
+    if (!this.role) {
+      ['pending', 'rider', 'handoff', 'atm'].forEach(v2Stop); Object.keys(V2.timers).forEach(k => { if (k.indexOf('pit') === 0) v2Stop(k); });
+      if (this.v2Alerts.length) this.v2Alerts = [];
+      V2.alertSig = ''; V2.prevCust = null; V2.notifTag = {}; this.v2KeepAlive(false);
+      if (V2.supUnsub) { try { V2.supUnsub(); } catch (e) {} V2.supUnsub = null; } V2.supKey = ''; V2.supGot = false; V2.supReady = false; this.supAll = [];
+      return;
+    }
+    this.v2KeepAlive(true);
+    const alerts = [];
+    if (this.role === 'seller' || this.role === 'admin') this.v2TickStaff(alerts);
+    else if (this.role === 'rider') this.v2TickRider(alerts);
+    else if (this.role === 'customer') this.v2TickCust(alerts);
+    this.v2TickSupport(alerts);
+    const sig = JSON.stringify(alerts);
+    if (sig !== V2.alertSig) { V2.alertSig = sig; this.v2Alerts = alerts; }
+  } catch (e) { console.error('v2Tick', e); }
+},
+v2TickStaff(alerts) {
+  if (this.role !== 'seller') return;
+  const pend = this.pendingOrders || [];
+  if (pend.length) {
+    v2Loop('pending', 'siren');
+    alerts.push({ key: 'pending', icon: '🚨', text: '¡PEDIDO NUEVO! (' + pend.length + ')', sub: pend[0].customerName + ' · ' + this.formatMoney(pend[0].total) + ' — acéptalo o recházalo para silenciar', mutable: false, color: 'bg-rose-600', go: 'orders' });
+    this.v2NotifyOnce('pend:' + pend[0].id, '🚨 Nuevo pedido', pend[0].customerName + ': ' + this.itemsText(pend[0]));
+  } else v2Stop('pending');
+  const wait = (this.orders || []).filter(o => o.status === 'on_the_way' && o.v2 && o.merchantId === this.selectedMerchantId && o.atMerchantAt && !o.handedAt && !V2.muted['atm' + o.id]);
+  if (wait.length) {
+    v2Loop('atm', 'arrive');
+    alerts.push({ key: 'atm', icon: '🛵', text: (wait[0].riderName || 'El repartidor') + ' llegó por el pedido de ' + wait[0].customerName, sub: 'Entrégale el pedido y toca «Entregado al repartidor»', mutable: true, ids: wait.map(o => 'atm' + o.id), color: 'bg-violet-700', go: 'orders' });
+    this.v2NotifyOnce('atm:' + wait[0].id, '🛵 Llegó el repartidor', 'Pedido de ' + wait[0].customerName);
+  } else v2Stop('atm');
+},
+v2TickRider(alerts) {
+  const assigned = this.riderAssigned || [], avail = this.riderOnline ? (this.riderAvailable || []) : [];
+  const q = assigned.concat(avail);
+  if (q.length) {
+    v2Loop('rider', 'rider');
+    alerts.push({ key: 'rider', icon: '🛵', text: '¡NUEVO PEDIDO! (' + q.length + ')', sub: assigned.length ? 'Te lo asignaron: acéptalo para silenciar' : 'Acéptalo para silenciar la alarma', mutable: false, color: 'bg-orange-600', go: 'avail' });
+    this.v2NotifyOnce('rq:' + q[0].id + (q[0].riderId || ''), '🛵 Nuevo pedido', (this.v2MerchName(q[0])) + ' → ' + q[0].customerName);
+  } else v2Stop('rider');
+  const h = (this.riderMine || []).filter(o => o.v2 && o.handedAt && !o.pickedAt);
+  if (h.length) {
+    v2Loop('handoff', 'handoff');
+    alerts.push({ key: 'handoff', icon: '📦', text: 'El comercio te entregó el pedido de ' + h[0].customerName, sub: 'Toca «Recibí el pedido» para confirmar', mutable: false, color: 'bg-emerald-600', go: 'mine' });
+    this.v2NotifyOnce('hd:' + h[0].id, '📦 Pedido listo', 'Confírmalo en la app: ' + h[0].customerName);
+  } else v2Stop('handoff');
+},
+v2TickCust(alerts) {
+  const list = this.myOrders || [], prev = V2.prevCust, cur = {};
+  list.forEach(o => {
+    cur[o.id] = { s: o.status, a: !!o.atMerchantAt, h: !!o.handedAt, p: !!o.pickedAt, r: !!o.arrivedAt };
+    const b = prev && prev[o.id];
+    if (b) {
+      if (o.atMerchantAt && !b.a) { v2Play('msg'); this.showNotification('🏪 Tu repartidor llegó al comercio'); v2Notify('🏪 Tu repartidor llegó al comercio', 'Ya está por recoger tu pedido', 'a' + o.id); }
+      if (o.pickedAt && !b.p) { v2Play('msg'); this.showNotification('🛵 ¡Tu pedido va en camino! Ya puedes ver al repartidor'); v2Notify('🛵 Tu pedido va en camino', 'Ya puedes ver al repartidor en el mapa', 'p' + o.id); }
+      if (o.status === 'delivered' && b.s !== 'delivered') { v2Play('msg'); v2Notify('🎉 Pedido entregado', '¡Buen provecho!', 'd' + o.id); }
+    }
+    if ((o.status === 'confirmed' || o.status === 'on_the_way') && !o.delCodeH && !V2.codeBusy[o.id]) this.v2NewCode(o, true);
+    if (o.status === 'on_the_way') {
+      const me = Number.isFinite(o.custLat) ? [o.custLat, o.custLng] : (this.custGps ? [this.custGps.lat, this.custGps.lng] : null);
+      if (me && Number.isFinite(o.riderLat) && this.v2Picked(o) && !o.arrivedAt && !V2.seen['near' + o.id] && this.distM(o.riderLat, o.riderLng, me[0], me[1]) < 300) {
+        V2.seen['near' + o.id] = 1; v2Play('pit'); this.showNotification('🛵 ¡Tu repartidor está cerca!'); v2Notify('🛵 Tu repartidor está cerca', 'Ten listo tu código de seguridad', 'n' + o.id);
+      }
+    }
+  });
+  V2.prevCust = cur;
+  const arr = list.filter(o => o.status === 'on_the_way' && o.arrivedAt && !V2.muted['pit' + o.id]);
+  if (arr.length) {
+    v2Loop('pit', 'pit');
+    const code = this.v2CodeOf(arr[0]);
+    alerts.push({ key: 'pit', icon: '🛵', text: '¡Tu repartidor llegó!', sub: code ? 'Dale tu código de seguridad: ' + code : 'Sal a recibir tu pedido', mutable: true, ids: arr.map(o => 'pit' + o.id), color: 'bg-emerald-600', go: 'status' });
+    this.v2NotifyOnce('arr:' + arr[0].id, '🛵 ¡Tu repartidor llegó!', code ? 'Tu código: ' + code : 'Sal a recibir tu pedido');
+  } else v2Stop('pit');
+},
+v2Go(a) {
+  if (!a) return;
+  if (a.go === 'orders') this.activeTab = 'orders';
+  else if (a.go === 'avail' || a.go === 'mine') { this.riderTab = a.go; try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+  else if (a.go === 'status') this.custTab = 'status';
+},
+v2Mute(a) { if (!a) return; (a.ids || []).forEach(k => { V2.muted[k] = true; }); v2Stop(a.key); this.v2Alerts = this.v2Alerts.filter(x => x.key !== a.key); V2.alertSig = JSON.stringify(this.v2Alerts); },
+
+// ---------- Datos del comercio / flujo ----------
+v2MerchName(o) { const m = this.merchantOf(o); return (m && m.name) || (o && o.merchantName) || 'Comercio'; },
+v2MerchAddr(o) { const m = this.merchantOf(o); return (m && m.address) || 'Sin dirección escrita'; },
+v2MerchPhone(o) { const m = this.merchantOf(o); return String((m && (m.phone || m.whatsapp)) || (o && o.merchantPhone) || '').trim(); },
+v2Picked(o) { return !o || !o.v2 || !!o.pickedAt; },
+v2RestPay(o) { const pct = Number(o && o.merchantCommissionPct) || 0; return Math.max(0, Number((o && o.total) || 0) * (1 - pct / 100)); },
+waUrl(phone, msg) { return 'https://wa.me/' + this.riderPhoneDigits(phone) + (msg ? '?text=' + encodeURIComponent(msg) : ''); },
+v2CustStage(o) {
+  if (!o) return { t: '', s: '', n: 0 };
+  if (o.status === 'confirmed') return { t: '📌 Ya tienes repartidor asignado', s: 'En cuanto acepte, saldrá hacia el comercio por tu pedido.', n: 1 };
+  if (!o.atMerchantAt) return { t: '🛵 Tu repartidor va hacia el comercio', s: 'Aún no ha recogido tu pedido.', n: 2 };
+  if (!o.handedAt) return { t: '🏪 Tu repartidor ya llegó al comercio', s: 'Está esperando que le entreguen tu pedido.', n: 3 };
+  return { t: '📦 El comercio ya entregó tu pedido', s: 'El repartidor lo está recibiendo. En un momento podrás verlo en el mapa.', n: 4 };
+},
+async riderAtMerchant(o) {
+  try { await window.FB.updateOrder(o.id, { atMerchantAt: Date.now(), v2: true }); this.showNotification('🏪 Avisaste al comercio y al cliente que llegaste'); }
+  catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
+},
+async merchantHand(o) {
+  try { await window.FB.updateOrder(o.id, { handedAt: Date.now(), handedBy: this.sellerName || '' }); this.showNotification('📦 Marcado: entregado al repartidor'); }
+  catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
+},
+async riderPickup(o) {
+  try { await window.FB.updateOrder(o.id, { pickedAt: Date.now() }); this.showNotification('✅ Pedido recibido. ¡Ahora ve con el cliente!'); }
+  catch (e) { this.showNotification('No se pudo confirmar. Revisa Internet'); }
+},
+riderOpenActiveRoute() {
+  if (this.riderMine.length > 0) { const o = this.riderMine[0]; this.openRiderMap(o, !this.v2Picked(o)); }
+  else { this.showNotification('No tienes entregas activas. Elige un pedido primero'); this.riderTab = 'avail'; }
+},
+
+// ---------- Código de seguridad de entrega ----------
+v2CodeOf(o) { this.v2CodeTick; try { return (o && localStorage.getItem('golosa_dc_' + o.createdAt)) || ''; } catch (e) { return ''; } },
+async v2NewCode(o, silent) {
+  if (!o) return; V2.codeBusy[o.id] = 1;
+  try {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const h = await this.sha('dc:' + o.createdAt + ':' + code);
+    await window.FB.updateOrder(o.id, { delCodeH: h, delCodeAt: Date.now() });
+    try { localStorage.setItem('golosa_dc_' + o.createdAt, code); } catch (e) {}
+    this.v2CodeTick++;
+    if (!silent) this.showNotification('🔐 Nuevo código generado');
+  } catch (e) { setTimeout(() => { delete V2.codeBusy[o.id]; }, 15000); }
+},
+async riderDeliver(o) {
+  if (o.v2 && !o.pickedAt) { this.showNotification('Primero confirma que recibiste el pedido en el comercio'); return; }
+  if (o.delCodeH) {
+    const code = String((this.codeIn && this.codeIn[o.id]) || '').trim();
+    if (!/^\d{4}$/.test(code)) { this.showNotification('🔐 Pídele al cliente su código de 4 dígitos y escríbelo en «Mi ruta»'); this.riderTab = 'mine'; return; }
+    let h = ''; try { h = await this.sha('dc:' + o.createdAt + ':' + code); } catch (e) {}
+    if (h !== o.delCodeH) { this.showNotification('❌ Código incorrecto. Pídeselo de nuevo al cliente'); return; }
+  }
+  try { const deliveredAt = Date.now(); await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt, deliveredBy: this.riderName, codeOk: !!o.delCodeH, platformCommission: Number(o.total || 0) * (Number(o.merchantCommissionPct) || 0) / 100, weeklyFeeStatus: 'accrued' }); this.showNotification('Pedido entregado ✅'); if (this.codeIn) this.codeIn[o.id] = ''; }
+  catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
+},
+async riderAccept(o) {
+  if (this.riderBusy) return;
+  this.riderBusy = true;
+  try {
+    let pos = null;
+    try { pos = await this.riderGetPos(); }
+    catch (e) {
+      if (e && e.code === 0) { this.showNotification('Este dispositivo no tiene GPS disponible'); return; }
+      if (e && e.code === 1) { this.showNotification('Activa el permiso de ubicación (GPS) para aceptar entregas'); return; }
+    }
+    const now = Date.now();
+    const f = { status: 'on_the_way', v2: true, riderId: this.riderId, riderName: this.riderName, riderPhone: this.riderPhone, vehicle: this.riderVehicle, acceptedAt: now, riderPay: this.riderPayOf(o), riderPhoto: (this.riderDoc && this.riderDoc.photo) || '' };
+    if (pos) { f.riderLat = pos.coords.latitude; f.riderLng = pos.coords.longitude; f.riderAcc = pos.coords.accuracy || null; f.riderHeading = Number.isFinite(pos.coords.heading) ? pos.coords.heading : null; f.riderUpdatedAt = now; this.riderPos = { lat: f.riderLat, lng: f.riderLng, acc: f.riderAcc, ts: now }; }
+    try { await window.FB.acceptOrder(o.id, f); }
+    catch (e) {
+      if (e && e.message === 'tomado') this.showNotification('Este pedido ya fue tomado o asignado a otro repartidor');
+      else this.showNotification('No se pudo aceptar. Revisa Internet');
+      return;
+    }
+    this.showNotification('Entrega aceptada. Ve primero al comercio ' + this.vehicleByKey(this.riderVehicle).icon);
+    this.riderTab = 'mine';
+    this.riderStartGps();
+  } finally { this.riderBusy = false; }
+},
+
+// ---------- GPS del repartidor estable (sin saltos) ----------
+riderOnPos(p) {
+  const c = p.coords, now = Date.now();
+  this.riderGpsErr = '';
+  if (!RIDER.last) RIDER.smooth = null;
+  const prev = RIDER.smooth;
+  let lat = c.latitude, lng = c.longitude;
+  if (prev) {
+    if (c.accuracy > 120 && now - prev.ts < 20000) return;
+    const d = this.distM(prev.lat, prev.lng, lat, lng), dt = Math.max(1, (now - prev.ts) / 1000);
+    if (d / dt > 45 && c.accuracy > 40) return;
+    if (d < Math.max(5, c.accuracy * 0.25)) { lat = prev.lat; lng = prev.lng; }
+    else { const k = c.accuracy <= 15 ? 0.85 : (c.accuracy <= 40 ? 0.6 : 0.4); lat = prev.lat + (lat - prev.lat) * k; lng = prev.lng + (lng - prev.lng) * k; }
+  }
+  RIDER.smooth = { lat: lat, lng: lng, ts: now };
+  this.riderPos = { lat: lat, lng: lng, acc: c.accuracy, ts: now };
+  if (this.showTrack && this.trackMode === 'rider') this.riderMapPush();
+  const last = RIDER.last;
+  if (last) { const dt = now - last.ts, moved = this.distM(last.lat, last.lng, lat, lng); if (dt < 3000) return; if (dt < 12000 && moved < 10) return; }
+  RIDER.last = { lat: lat, lng: lng, ts: now };
+  try { if (this.riderId && window.FB.updateRider) window.FB.updateRider(this.riderId, { online: true, riderLat: lat, riderLng: lng, riderAcc: c.accuracy || null, riderUpdatedAt: now, zone: (this.riderDoc && this.riderDoc.zone) || 'Comayagüela' }).catch(() => {}); } catch (e) {}
+  const f = { riderLat: lat, riderLng: lng, riderAcc: c.accuracy || null, online: true, riderUpdatedAt: now, riderHeading: Number.isFinite(c.heading) ? c.heading : null, riderSpeed: Number.isFinite(c.speed) ? c.speed : null };
+  this.riderMine.forEach(o => { window.FB.updateOrder(o.id, f).catch(() => {}); });
+},
+
+// ---------- Visor del cliente: sin parpadeo y solo después de recoger el pedido ----------
+get inlineTrackKey() { const o = this.trackableOrder; return (this.role === 'customer' && this.custTab === 'status' && !(this.showTrack && !this.trackInline) && o && this.v2Picked(o)) ? o.id : ''; },
+trackMove(to) {
+  const m = TRK.marker; if (!m || !TRK.map) return;
+  const from = m.getLatLng(), t0 = performance.now(), now = Date.now();
+  const dur = Math.min(3000, Math.max(900, TRK.lastMoveAt ? now - TRK.lastMoveAt : 1500)); TRK.lastMoveAt = now;
+  if (TRK.anim) cancelAnimationFrame(TRK.anim);
+  const step = t => {
+    if (!TRK.marker || !TRK.map) return;
+    const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    TRK.marker.setLatLng([from.lat + (to[0] - from.lat) * e, from.lng + (to[1] - from.lng) * e]);
+    if (k < 1) TRK.anim = requestAnimationFrame(step);
+  };
+  TRK.anim = requestAnimationFrame(step);
+  if (TRK.follow) {
+    try {
+      const sz = TRK.map.getSize(), pt = TRK.map.latLngToContainerPoint(to);
+      if (pt.x < sz.x * .25 || pt.x > sz.x * .75 || pt.y < sz.y * .25 || pt.y > sz.y * .75) TRK.map.panTo(to, { animate: true, duration: 1.2, easeLinearity: .25, noMoveStart: true });
+    } catch (e) {}
+  }
+},
+trackApply(o) {
+  if (!o) return;
+  const prevStatus = this.trackOrder ? this.trackOrder.status : null;
+  this.trackOrder = o;
+  if (this.trackMode === 'customer' && o.status === 'delivered' && prevStatus && prevStatus !== 'delivered') { this.showNotification('🎉 ¡Tu pedido fue entregado!'); }
+  if (!TRK.map) return;
+  this.trackSyncDest(o);
+  const hidden = this.trackMode === 'customer' && !this.v2Picked(o);
+  if (hidden || !Number.isFinite(o.riderLat) || !Number.isFinite(o.riderLng)) { this.trackFitOnce(null); return; }
+  if (TRK.lastTs && o.riderUpdatedAt && o.riderUpdatedAt < TRK.lastTs) return;
+  if (o.riderUpdatedAt) TRK.lastTs = o.riderUpdatedAt;
+  const ll = [o.riderLat, o.riderLng], v = this.vehicleByKey(o.vehicle);
+  if (!TRK.marker) {
+    TRK.marker = L.marker(ll, { icon: this.riderIcon(o.vehicle), zIndexOffset: 1000, keyboard: false }).addTo(TRK.map);
+    TRK.vehicle = o.vehicle; TRK.pts = [ll]; TRK.trail.setLatLngs(TRK.pts); TRK.trail.setStyle({ color: v.color });
+    if (!this.trackFitOnce(ll)) TRK.map.setView(ll, 16);
+  } else {
+    if (TRK.vehicle !== o.vehicle && o.vehicle) { TRK.marker.setIcon(this.riderIcon(o.vehicle)); TRK.vehicle = o.vehicle; TRK.trail.setStyle({ color: v.color }); }
+    const last = TRK.pts[TRK.pts.length - 1];
+    const dm = last ? this.distM(last[0], last[1], ll[0], ll[1]) : 999;
+    if (dm >= 4) { TRK.pts.push(ll); if (TRK.pts.length > 300) TRK.pts.shift(); TRK.trail.setLatLngs(TRK.pts); this.trackMove(ll); }
+  }
+  this.trackFetchRoute(o);
+},
+closeTrack() {
+  try { if (TRK.unsub) TRK.unsub(); } catch (e) {} TRK.unsub = null;
+  if (TRK.timer) { clearInterval(TRK.timer); TRK.timer = null; }
+  if (TRK.anim) { cancelAnimationFrame(TRK.anim); TRK.anim = null; }
+  try { if (TRK.map) TRK.map.remove(); } catch (e) {}
+  TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.dest = null; TRK.routeLine = null; TRK.routeCase = null; TRK.routeBusy = false; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true; TRK.lastTs = 0; TRK.lastMoveAt = 0;
+  this.showTrack = false; this.trackInline = false; this.trackDestMode = 'customer'; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer';
+},
+
+// ---------- Ubicación del comercio (vendedor y administrador) ----------
+async saveMerchantPhone() {
+  const m = this.sellerMerchantRec; if (!m) { this.showNotification('No se encontró tu restaurante'); return; }
+  const v = String(this.v2MerchPhoneEdit === null ? (m.phone || '') : this.v2MerchPhoneEdit).trim();
+  try { await window.FB.saveMerchant(m.id, { phone: v, sellerUpdatedAt: Date.now() }); this.showNotification('📞 Teléfono del comercio guardado'); }
+  catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar')); }
+},
+v2ParseLoc(s) {
+  s = String(s || '');
+  const r = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || s.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if (!r) return null; const lat = Number(r[1]), lng = Number(r[2]);
+  return (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) ? { lat, lng } : null;
+},
+adminMerchantUseMyGps() {
+  if (!navigator.geolocation) { this.showNotification('Este dispositivo no tiene GPS'); return; }
+  navigator.geolocation.getCurrentPosition(p => { this.merchantForm.lat = p.coords.latitude; this.merchantForm.lng = p.coords.longitude; this.merchantForm.locAcc = Math.round(p.coords.accuracy || 0); this.showNotification('📍 Ubicación cargada. Toca «Guardar comercio»'); }, () => this.showNotification('No se pudo leer el GPS. Pega las coordenadas.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+},
+adminMerchantParseLoc() {
+  const r = this.v2ParseLoc(this.merchantLocText); if (!r) { this.showNotification('No encontré coordenadas. Ej: 14.0723, -87.1921 (los enlaces cortos no sirven)'); return; }
+  this.merchantForm.lat = r.lat; this.merchantForm.lng = r.lng; this.merchantLocText = ''; this.showNotification('📍 Coordenadas cargadas. Toca «Guardar comercio»');
+},
+async adminSetMerchantLoc(m) {
+  if (this.role !== 'admin') return;
+  const s = window.prompt('Ubicación de «' + m.name + '»\nPega las coordenadas (ej: 14.0723, -87.1921) o un enlace largo de Google Maps.\nDeja vacío y acepta para usar TU ubicación actual (si estás en el comercio):', '');
+  if (s === null) return;
+  let r = null;
+  if (String(s).trim() === '') {
+    r = await new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0) }), () => res(null), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }); });
+  } else r = this.v2ParseLoc(s);
+  if (!r) { this.showNotification('No se pudo obtener la ubicación'); return; }
+  try { await window.FB.saveMerchant(m.id, { lat: r.lat, lng: r.lng, locAcc: r.acc || null, locAt: Date.now(), locBy: 'Admin' }); this.showNotification('📍 Ubicación de ' + m.name + ' guardada'); }
+  catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar la ubicación')); }
+},
+
+// ---------- Soporte (repartidores / comercios ↔ administrador) ----------
+supSeenMap() { try { return JSON.parse(localStorage.getItem('golosa_sup_seen') || '{}') || {}; } catch (e) { return {}; } },
+supMsgsOf(thread) { return (this.supAll || []).filter(m => m.thread === thread).sort((a, b) => (a.at || 0) - (b.at || 0)); },
+supUnread(thread) { this.supTick; const seen = this.supSeenMap()[thread] || 0, me = this.role === 'admin' ? 'admin' : 'user'; return this.supMsgsOf(thread).filter(m => m.from !== me && (m.at || 0) > seen).length; },
+supMarkSeen(thread) { if (!thread) return; const mp = this.supSeenMap(), last = this.supMsgsOf(thread).reduce((a, x) => Math.max(a, x.at || 0), 0); if ((mp[thread] || 0) < last) { mp[thread] = last; try { localStorage.setItem('golosa_sup_seen', JSON.stringify(mp)); } catch (e) {} this.supTick++; } },
+supMyThread() { return this.role === 'rider' ? 'rider_' + this.riderId : (this.role === 'seller' ? 'store_' + (this.selectedMerchantId || '') : ''); },
+supUnreadTotal(kind) { this.supTick; if (this.role === 'rider' || this.role === 'seller') return this.supUnread(this.supMyThread()); const ths = {}; (this.supAll || []).forEach(m => { if (!kind || m.thread.indexOf(kind + '_') === 0) ths[m.thread] = 1; }); return Object.keys(ths).reduce((a, t) => a + this.supUnread(t), 0); },
+supAdminList() {
+  this.supTick; const kind = this.supAdminTab;
+  const src = kind === 'rider' ? (this.riders || []).map(r => ({ thread: 'rider_' + r.id, name: r.name || ('Repartidor ' + r.id), sub: '#' + r.id })) : (this.merchants || []).map(m => ({ thread: 'store_' + m.id, name: m.name, sub: m.zone || '' }));
+  return src.map(t => { const ms = this.supMsgsOf(t.thread), last = ms[ms.length - 1]; return Object.assign({}, t, { last: last ? last.text : '', lastAt: last ? last.at : 0, unread: this.supUnread(t.thread) }); }).sort((a, b) => (b.unread - a.unread) || (b.lastAt - a.lastAt));
+},
+supOpenThread(t) { this.supThread = t; this.supMarkSeen(t); },
+supThreadName() { const t = this.supThread || ''; if (t.indexOf('rider_') === 0) { const r = (this.riders || []).find(x => 'rider_' + x.id === t); return '🛵 ' + (r ? r.name : t); } const m = (this.merchants || []).find(x => 'store_' + x.id === t); return '🏪 ' + (m ? m.name : t); },
+supTime(at) { return at ? new Date(at).toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' }) : ''; },
+async supSend(thread) {
+  const t = String(this.supText || '').trim(); if (!t || !thread) return;
+  const adm = this.role === 'admin';
+  const name = adm ? 'Soporte Golosa' : (this.role === 'rider' ? (this.riderName || 'Repartidor') : (this.heroName || this.sellerName || 'Comercio'));
+  this.supText = '';
+  try { await window.FB.addSupportMsg({ thread: thread, kind: thread.split('_')[0], from: adm ? 'admin' : 'user', name: name, text: t.slice(0, 800), at: Date.now() }); }
+  catch (e) { this.supText = t; this.showNotification('No se pudo enviar. Revisa Internet'); }
+},
+v2TickSupport(alerts) {
+  const key = this.role === 'rider' ? 'rider_' + this.riderId : (this.role === 'seller' ? 'store_' + (this.selectedMerchantId || '') : (this.role === 'admin' ? '*' : ''));
+  if (!key || key === 'store_') return;
+  if (V2.supKey !== key) {
+    if (V2.supUnsub) { try { V2.supUnsub(); } catch (e) {} V2.supUnsub = null; }
+    V2.supKey = key; V2.supGot = false; V2.supReady = false; this.supAll = [];
+    if (window.FB && window.FB.watchSupport) V2.supUnsub = window.FB.watchSupport(key === '*' ? null : key, l => { this.supAll = l; V2.supGot = true; });
+  }
+  let open = '';
+  if (this.role === 'rider' && this.riderTab === 'support') open = key;
+  else if (this.role === 'seller' && this.activeTab === 'support') open = key;
+  else if (this.role === 'admin' && this.activeTab === 'support' && this.supThread) open = this.supThread;
+  if (open) this.supMarkSeen(open);
+  if (!V2.supGot) return;
+  const me = this.role === 'admin' ? 'admin' : 'user';
+  const inc = (this.supAll || []).filter(m => m.from !== me), latest = inc.reduce((a, m) => Math.max(a, m.at || 0), 0);
+  if (!V2.supReady) { V2.supReady = true; V2.supLatest = latest; }
+  else if (latest > V2.supLatest) {
+    V2.supLatest = latest; const m = inc.find(x => x.at === latest);
+    if (m) { v2Play('msg'); this.showNotification('💬 ' + (m.name || 'Soporte') + ': ' + String(m.text).slice(0, 80)); v2Notify('💬 ' + (m.name || 'Soporte Golosa'), String(m.text).slice(0, 140), 'sup' + latest); }
+  }
+}
+
 }
 }
 </script>
@@ -3848,6 +4379,8 @@ async function api(action, data) {
 window.FB = {
   SECURE, api,
   addOrder: o => addDoc(collection(db, "orders"), o),
+  addSupportMsg: m => addDoc(collection(db, "supportMsgs"), m),
+  watchSupport: (thread, cb) => onSnapshot(thread ? query(collection(db, "supportMsgs"), where("thread", "==", thread)) : collection(db, "supportMsgs"), s => cb(toList(s)), err),
   addReferral: async r => { const ref = doc(db, "referrals", r.friendPhone); const s = await getDoc(ref); if (!s.exists()) await setDoc(ref, r); },
   updateReferral: (id, f) => updateDoc(doc(db, "referrals", id), f),
   markFirstOrder: async (phone, total) => { const ref = doc(db, "referrals", phone); const s = await getDoc(ref); if (s.exists() && !s.data().firstOrder) await updateDoc(ref, { firstOrder: true, firstOrderAt: Date.now(), firstOrderTotal: Number(total) || 0 }); },
