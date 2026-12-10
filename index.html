@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Golosa - Desayunos &amp; Comidas Rápidas</title>
+<!-- Versión de un solo archivo: estilos y lógica integrados para publicar index.html en GitHub Pages. -->
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
 tailwind.config={theme:{extend:{colors:{brand:{50:'#f5f3ff',100:'#ede9fe',200:'#ddd6fe',400:'#a78bfa',500:'#8b5cf6',600:'#6324ab',700:'#401472',800:'#5b21b6',900:'#4c1d95'},orange:'#ff7633',ink:'#1c1528',mutedink:'#685e73',canvas:'#fcfafc',line:'#ebe5ef',rosepromo:'#a42e55'}}}}
@@ -13,7 +14,18 @@ tailwind.config={theme:{extend:{colors:{brand:{50:'#f5f3ff',100:'#ede9fe',200:'#
 <!-- Mapa del rastreo (Leaflet + OpenStreetMap/CARTO) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<meta name="theme-color" content="#7c3aed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
 <style>
+/* ===== ESTILOS: base, componentes y vistas de Golosa ===== */
+
+/* ===== bloque-01 · bloque original 1 ===== */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 [x-cloak]{display:none!important}
@@ -37,14 +49,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .fa-chart-pie::before{content:"📊"}.fa-burger::before{content:"🍔"}
 .fa-receipt::before{content:"🧾"}.fa-magnifying-glass::before{content:"🔍"}.fa-xmark::before{content:"✕"}.fa-circle-check::before{content:"✅"}
 nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
-</style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#7c3aed">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
+
+/* ===== bloque-02 · bloque original 2 ===== */
 .home-font{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 .home-anim{background:linear-gradient(160deg,#6d28d9 0%,#5b21b6 35%,#4f46e5 70%,#7c3aed 100%);background-size:300% 300%;animation:gradShift 16s ease infinite;position:relative;overflow:hidden}
 @keyframes gradShift{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
@@ -60,9 +66,7 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .fl-btn:active{filter:brightness(.92)}
 @media (prefers-reduced-motion:reduce){.fl-btn,.sil,.orb,.rise,.home-anim,.home-chef,.home-title{animation:none!important}}
 
-
-</style>
-<style>
+/* ===== bloque-03 · bloque original 3 ===== */
 /* ===== REPARTIDOR / RASTREO ===== */
 .leaflet-container{font-family:inherit;background:#e5e7eb}
 .leaflet-container img{max-width:none!important;max-height:none!important}
@@ -102,9 +106,8 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .nav-cust .nav-center{width:52px;height:52px;border-radius:9999px;background:#ff7633;color:#fff;box-shadow:0 8px 18px -6px rgba(255,118,51,.55);margin-top:-18px;border:4px solid #fff}
 .chip-soft{background:#f5f0fa;color:#6324ab;font-weight:700;font-size:11px;border-radius:9999px;padding:4px 10px}
 .text-ink{color:#1c1528}
-</style>
 
-<style>
+/* ===== bloque-04 · bloque original 4 ===== */
 /* GolosoDrive rider dashboard: visual theme based on the supplied reference */
 .rider-app{background:radial-gradient(ellipse at 50% 0%,#40106e 0%,#19052e 48%,#090313 100%);color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;height:100vh;height:100dvh;min-height:0;max-height:100dvh;box-sizing:border-box;position:relative;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
 .rider-app:before{content:"";position:absolute;pointer-events:none;width:260px;height:260px;right:-160px;top:420px;border:16px solid #f97316;border-radius:50%;opacity:.9}
@@ -143,10 +146,8 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .rider-panel .bg-white input{color:#1f2937}
 @media(min-width:520px){.rider-content{padding-left:20px;padding-right:20px}.rider-action-card{min-height:165px}.rider-action-icon{font-size:48px}.rider-hero{min-height:235px}}
 @media(max-width:360px){.rider-content{padding-left:10px;padding-right:10px}.rider-action-card{min-height:132px;padding:8px 4px}.rider-action-icon{font-size:34px}.rider-online-bar{padding:10px}.rider-state-pill{padding:6px 9px;font-size:11px}}
-</style>
 
-
-<style id="seller-fullscreen-layout">
+/* ===== seller-fullscreen-layout · bloque original 5 ===== */
 /* Área de vendedora únicamente: ocupa el viewport completo del teléfono */
 html:has(body.seller-fullscreen) {
   width:100% !important;
@@ -268,10 +269,8 @@ body.seller-fullscreen > nav.bottom-nav > button[style*="display: none"] {
 body.seller-fullscreen > nav.bottom-nav > button > span:first-child {
   font-size:clamp(18px,5vw,23px) !important;
 }
-</style>
 
-
-<style id="rider-only-scroll-fix">
+/* ===== rider-only-scroll-fix · bloque original 6 ===== */
 /* GolosoDrive: el scroll pertenece al contenido del repartidor, no a toda la página.
    Estas reglas solo se activan mientras role === 'rider'. */
 html:has(body.rider-fullscreen) {
@@ -327,10 +326,8 @@ body.rider-fullscreen .rider-bottom-nav {
   z-index:100 !important;
   bottom:0 !important;
 }
-</style>
 
-
-<style id="golosa-modern-login-skin">
+/* ===== golosa-modern-login-skin · bloque original 7 ===== */
 /* Rediseño visual de portada: conserva intactas las acciones y la lógica Alpine */
 .home-anim{background:radial-gradient(ellipse at 50% 18%,#6416c9 0%,#30006f 46%,#10002e 100%)!important;background-size:180% 180%!important;animation:golosaAurora 12s ease-in-out infinite!important;padding:calc(22px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px))!important;justify-content:flex-start!important;gap:14px!important;min-height:100dvh!important;}
 @keyframes golosaAurora{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
@@ -349,10 +346,8 @@ body.rider-fullscreen .rider-bottom-nav {
 .home-anim .admin-chef{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:50%!important;box-shadow:0 0 22px #d946ef!important}
 @media(max-height:760px){.home-anim{gap:8px!important;padding-top:10px!important}.home-anim .fl-btn{min-height:57px!important}}
 @media(prefers-reduced-motion:reduce){.home-anim,.home-chef,.home-chef:after,.home-anim .fl-btn,.home-anim .fl-btn:before{animation:none!important}}
-</style>
 
-
-<style>
+/* ===== bloque-08 · bloque original 8 ===== */
 /* Portada proporcionada: movimiento ambiental y efectos superpuestos sin alterar accesos */
 .golosa-cover-exact{position:absolute;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#26005f;isolation:isolate}
 .golosa-cover-art{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;object-fit:fill;transform-origin:center center;animation:golosaCoverBreath 9s ease-in-out infinite;will-change:transform}
@@ -369,8 +364,8 @@ body.rider-fullscreen .rider-bottom-nav {
 .cover-admin-hotspot{position:absolute;right:1%;bottom:1%;width:9%;height:7%;z-index:3;border:0;background:transparent}
 .cover-hotspot:focus-visible,.cover-admin-hotspot:focus-visible{outline:3px solid #fff;outline-offset:-5px;border-radius:24px}
 @media(prefers-reduced-motion:reduce){.golosa-cover-art,.golosa-cover-exact:before,.golosa-cover-exact:after{animation:none!important}}
-</style>
-<style id="golosa-first-login-refresh">
+
+/* ===== golosa-first-login-refresh · bloque original 9 ===== */
 /* Actualización limitada a la selección inicial y al acceso por perfil */
 .cover-brand-replace{
   position:absolute;left:8%;top:49.05%;width:84%;height:6.35%;
@@ -422,10 +417,8 @@ body.rider-fullscreen .rider-bottom-nav {
 @media(prefers-reduced-motion:reduce){
   .cover-hotspot,.cover-hotspot:before,.cover-hotspot:after,.cover-seller:before,.cover-seller:after{animation:none!important}
 }
-</style>
 
-
-<style id="golosa-cover-fullscreen-fix">
+/* ===== golosa-cover-fullscreen-fix · bloque original 10 ===== */
 /* La portada inicial ocupa todo el viewport disponible del WebView, sin el max-width del resto de la app. */
 html:has(body.cover-fullscreen-mode),
 html:has(body.cover-fullscreen-mode) body {
@@ -538,9 +531,8 @@ body.cover-fullscreen-mode .cover-hotspot:after { pointer-events:none; }
   body.cover-fullscreen-mode .cover-hotspot:before,
   body.cover-fullscreen-mode .cover-hotspot:after { animation:none !important; }
 }
-</style>
 
-<style id="golosa-cover-v2">
+/* ===== golosa-cover-v2 · bloque original 11 ===== */
 /* Portada v2: nueva imagen "¿Cómo quieres iniciar sesión?" + animaciones y efectos.
    Se muestra solo la primera vez (goAuth guarda el perfil elegido); luego se usa "↔ Cambiar de sección". */
 .golosa-cover-exact{background:#1c0046!important}
@@ -603,9 +595,8 @@ body .golosa-cover-exact .cover-rider:after{animation-delay:1.2s!important}
 /* Botón pequeño "Cambiar de sección" siempre visible arriba */
 .profile-switch-btn{z-index:20}
 @media(prefers-reduced-motion:reduce){.golosa-stage,.gc-fx,.gc-fx *,body .golosa-stage .golosa-cover-art,.gc-title-shine:after{animation:none!important}.gc-spark,.gc-bokeh{display:none}}
-</style>
 
-<style id="golosa-admin-thanks-fix">
+/* ===== golosa-admin-thanks-fix · bloque original 12 ===== */
 /* ===== ADMINISTRADOR: pantalla completa (mismo esquema que la vendedora, solo role === 'admin') ===== */
 html:has(body.admin-fullscreen){width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
 body.admin-fullscreen{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:0!important;box-shadow:none!important}
@@ -624,16 +615,14 @@ body.admin-fullscreen > nav.bottom-nav > button > span:first-child{font-size:cla
    to-orange-100 no existe (la paleta orange fue redefinida) y el degradado quedaba transparente. */
 .golosa-thanks-overlay{background:linear-gradient(to bottom,#fef3c7 0%,#ffedd5 100%)!important;z-index:55!important;-webkit-overflow-scrolling:touch}
 .golosa-thanks-overlay > div{min-height:100dvh!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
-</style>
 
-<style id="golosa-cover-admin-btn">
+/* ===== golosa-cover-admin-btn · bloque original 13 ===== */
 /* Acceso administrador discreto: solo un escudo pequeño sobre la repisa de las macetas (parte del diseño) */
 .golosa-stage .cover-admin-visible{position:absolute;z-index:9;left:1.6%;top:7.6%;width:11%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent;animation:none}
 .golosa-stage .cover-admin-visible span{font-size:clamp(13px,4.2vw,20px);line-height:1;opacity:.82;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) saturate(.85);pointer-events:none}
 .golosa-stage .cover-admin-visible:active span{transform:scale(.9)}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-<style id="golosa-seller-hero">
+
+/* ===== golosa-seller-hero · bloque original 14 ===== */
 /* Vendedora: encabezado morado = foto + nombre del comercio. Catálogo en la barra inferior. */
 .seller-hero{display:none}
 body.seller-fullscreen > header > div:not(.seller-hero){display:none!important}
@@ -646,14 +635,31 @@ body.admin-fullscreen > header > .seller-hero{display:none!important}
 .sh-actions{gap:5px}.sh-actions button{height:30px;min-width:30px;padding:0 7px;border-radius:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12px;font-weight:800;line-height:1}
 /* Barra inferior de la vendedora: 3 botones repartidos a todo el ancho */
 body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}
+
+/* ===== golosa-rider-wallet · bloque original 15 ===== */
+.lps-wallet{display:inline-block;width:1em;height:1em;vertical-align:-.14em}.rider-action-icon .lps-wallet{width:1.05em;height:1.05em;vertical-align:middle}.rider-bottom-nav button span .lps-wallet{width:1.05em;height:1.05em;vertical-align:middle}
+
 </style>
-<style id="golosa-rider-wallet">.lps-wallet{display:inline-block;width:1em;height:1em;vertical-align:-.14em}.rider-action-icon .lps-wallet{width:1.05em;height:1.05em;vertical-align:middle}.rider-bottom-nav button span .lps-wallet{width:1.05em;height:1.05em;vertical-align:middle}</style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()">
 
 <!-- V2: ALARMAS ACTIVAS (pedidos, llegadas, entrega) -->
-<div x-show="v2Alerts && v2Alerts.length" x-cloak class="fixed left-2 right-2 max-w-md mx-auto z-[95] space-y-2" style="top:calc(.5rem + env(safe-area-inset-top,0px))">
-<template x-for="a in v2Alerts" :key="a.key"><div :class="a.color || 'bg-rose-600'" class="text-white rounded-2xl shadow-2xl p-3 flex items-center gap-3 animate-pulse"><span class="text-3xl" x-text="a.icon"></span><div class="min-w-0 flex-1"><p class="font-black text-sm leading-tight" x-text="a.text"></p><p class="text-[11px] opacity-95 leading-tight mt-0.5" x-text="a.sub"></p></div><button type="button" @click="v2Go(a)" class="bg-white/25 font-bold text-xs px-3 py-2 rounded-xl active:scale-95">Ver</button><button type="button" x-show="a.mutable" @click="v2Mute(a)" class="bg-white/25 font-bold text-xs px-3 py-2 rounded-xl active:scale-95" aria-label="Silenciar">🔕</button></div></template>
+<div x-show="v2Alerts && v2Alerts.length" x-cloak class="fixed left-2 right-2 max-w-md mx-auto z-[95] space-y-2.5" style="top:calc(.5rem + env(safe-area-inset-top,0px))">
+<template x-for="a in v2Alerts" :key="a.key">
+<div :class="a.color || 'bg-rose-600'" class="text-white rounded-3xl shadow-2xl p-4 flex flex-col gap-3 animate-pulse border-2 border-white/30" role="alert">
+  <div class="flex items-start gap-3 cursor-pointer active:opacity-90" @click="v2Go(a)">
+    <span class="text-4xl leading-none shrink-0" x-text="a.icon"></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-black text-base leading-tight" x-text="a.text"></p>
+      <p class="text-xs opacity-95 leading-snug mt-1" x-text="a.sub"></p>
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <button type="button" @click.stop="v2Go(a)" class="flex-1 bg-white text-slate-900 font-black text-sm py-3 rounded-2xl active:scale-[.98] shadow-lg">👀 Ver ahora</button>
+    <button type="button" x-show="a.mutable" @click.stop="v2Mute(a)" class="bg-white/25 font-bold text-sm px-4 py-3 rounded-2xl active:scale-95" aria-label="Silenciar">🔕</button>
+  </div>
+</div>
+</template>
 </div>
 
 <!-- AVISO NUEVO PEDIDO -->
@@ -856,7 +862,11 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
   <button type="button" class="cover-admin-hotspot" @click="goAuth('adminLogin')" aria-label="Acceso administrador"></button>
   <button type="button" class="cover-admin-visible" @click="goAuth('adminLogin')" aria-label="Acceso administrador"><span>🛡️</span></button>
   </div><!-- /golosa-stage -->
-  <script>(function(){var a=document.querySelector(".golosa-cover-art"),b=document.querySelector(".golosa-cover-bg");if(a&&b){b.src=a.src;}})();</script>
+  <script>
+/* ===== PRESENTACIÓN: efectos visuales de portada ===== */
+(function(){var a=document.querySelector(".golosa-cover-art"),b=document.querySelector(".golosa-cover-bg");if(a&&b){b.src=a.src;}})();
+
+</script>
 </div>
 <button x-show="authView !== 'home'" x-cloak type="button" @click="goAuth('home')" class="profile-switch-btn">↔ Cambiar de sección</button>
 <template x-if="authView === 'custLogin'"><div class="space-y-3">
@@ -1043,7 +1053,10 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <!-- TAB 2: MI PEDIDO / ESTADO (CLIENTE) -->
 <div x-show="custTab === 'status'" class="p-5 space-y-4 flex-1">
 <h2 class="font-bold text-slate-800 text-base">Estado de tu Pedido</h2>
-<div x-show="cfg.sellerPhoto || cfg.sellerDisplay" class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><img x-show="cfg.sellerPhoto" :src="cfg.sellerPhoto" class="w-10 h-10 rounded-full object-cover" alt=""><p class="text-xs text-slate-700">Te atiende <b x-text="cfg.sellerDisplay || 'la vendedora'"></b> 👩‍🍳</p></div>
+<div x-show="trackableOrder || selectedMerchantId" class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2">
+<img x-show="(trackableOrder && (merchantOf(trackableOrder)?.cover || merchantOf(trackableOrder)?.tempCover)) || (merchants.find(m=>m.id===selectedMerchantId)?.cover)" :src="(trackableOrder && (merchantOf(trackableOrder)?.cover || merchantOf(trackableOrder)?.tempCover)) || (merchants.find(m=>m.id===selectedMerchantId)?.cover) || ''" class="w-10 h-10 rounded-full object-cover" alt="">
+<p class="text-xs text-slate-700">Te atiende <b x-text="(trackableOrder && v2MerchName(trackableOrder)) || (merchants.find(m=>m.id===selectedMerchantId)?.name) || 'el comercio'"></b> 👩‍🍳</p>
+</div>
 <template x-if="trackableOrder && !v2Picked(trackableOrder)"><div class="rounded-2xl border border-sky-200 bg-white p-4 space-y-3 shadow-sm">
 <p class="font-extrabold text-sm text-slate-800" x-text="v2CustStage(trackableOrder).t"></p>
 <p class="text-xs text-slate-600" x-text="v2CustStage(trackableOrder).s"></p>
@@ -1143,7 +1156,6 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </button>
 </nav>
 </div>
-
 
 <!-- AJUSTES (cliente / vendedora) -->
 <div x-show="showSettings" x-cloak class="fixed inset-0 z-[65] bg-black/60 flex items-end justify-center" @click.self="showSettings = false"><div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[92vh] overflow-y-auto">
@@ -1368,6 +1380,23 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
       <div class="rider-section-heading"><div><h2><svg class="lps-wallet" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-12 28 20)"><rect x="12" y="5" width="34" height="22" rx="2.5" fill="#2f9e5b"/><rect x="14.5" y="7.5" width="29" height="17" rx="1.5" fill="none" stroke="#bff0cf" stroke-width="1"/><circle cx="29" cy="16" r="5.2" fill="#bff0cf"/><text x="29" y="19" font-size="8" font-weight="900" text-anchor="middle" fill="#1d6b3d" font-family="Arial,sans-serif">L</text></g><g transform="rotate(9 36 20)"><rect x="20" y="3" width="34" height="22" rx="2.5" fill="#f08a24"/><rect x="22.5" y="5.5" width="29" height="17" rx="1.5" fill="none" stroke="#ffe0b8" stroke-width="1"/><circle cx="37" cy="14" r="5.2" fill="#ffe0b8"/><text x="37" y="17" font-size="8" font-weight="900" text-anchor="middle" fill="#a8520a" font-family="Arial,sans-serif">L</text></g><rect x="5" y="22" width="54" height="36" rx="7" fill="#6e4120"/><rect x="5" y="22" width="54" height="11" rx="7" fill="#8a5a2f"/><rect x="9" y="26" width="46" height="28" rx="4" fill="none" stroke="#d9a066" stroke-width="1" stroke-dasharray="2.5 2"/><rect x="40" y="34" width="22" height="14" rx="4" fill="#4f2a11"/><circle cx="47" cy="41" r="3.2" fill="#f2c14e"/><circle cx="47" cy="41" r="1.3" fill="#b8860b"/></svg> Mis ganancias</h2><p>Consulta tus ingresos y registra el efectivo</p></div></div>
       <div x-show="riderTab === 'earn'" class="space-y-3">
 <div class="rounded-2xl bg-emerald-500 text-white p-4 shadow"><p class="text-xs font-bold opacity-90">Ganancia de hoy</p><p class="text-3xl font-black" x-text="formatMoney(riderStats.today)"></p><p class="text-[11px] opacity-90" x-text="riderStats.todayCount + ' entrega(s) · se descuenta del efectivo que cobras'"></p></div>
+<div class="rounded-2xl bg-violet-700 text-white p-4 shadow space-y-2">
+  <p class="text-xs font-bold opacity-90">💳 Tarifa diaria a la plataforma</p>
+  <p class="text-3xl font-black" x-text="formatMoney(riderOwed(riderId))"></p>
+  <p class="text-[11px] opacity-90">Se acumula por cada pedido entregado (Lps. <span x-text="(cfg && cfg.riderOrderFee) || 0"></span> c/u). Paga por transferencia y el admin reinicia el contador.</p>
+  <template x-if="(cfg.sellerAccounts || []).length">
+    <div class="bg-white/15 rounded-xl p-2 space-y-1">
+      <p class="text-[10px] font-bold">Cuenta para transferir la tarifa:</p>
+      <template x-for="(a, i) in cfg.sellerAccounts" :key="'rf'+i">
+        <p class="text-[11px]"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p>
+      </template>
+    </div>
+  </template>
+  <div x-show="(cfg && cfg.premiumRiderFee) > 0" class="bg-amber-400/20 border border-amber-300/40 rounded-xl p-2">
+    <p class="text-[11px] font-bold">⭐ Plan Premium repartidor: Lps. <span x-text="cfg.premiumRiderFee"></span> / mes</p>
+    <p class="text-[10px] opacity-90">Opcional · prioriza pedidos y estadísticas avanzadas</p>
+  </div>
+</div>
 <div class="rounded-2xl bg-rose-500 text-white p-4 shadow"><p class="text-xs font-bold opacity-90">Pendiente de pago (transferencias · se paga cada semana)</p><p class="text-3xl font-black" x-text="formatMoney(riderStats.sellerOwes)"></p><p class="text-[11px] opacity-90" x-text="'Generado esta semana: ' + formatMoney(riderStats.weekPending)"></p></div>
 <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 space-y-2"><p class="text-xs font-bold text-amber-900">💵 Efectivo que debes entregar a la vendedora</p><p class="text-2xl font-black text-amber-900" x-text="formatMoney(riderStats.owesSeller)"></p>
 <input type="number" inputmode="decimal" x-model="riderRemit.amount" placeholder="Cantidad en números (L.)" class="w-full text-base p-2 border border-slate-300 rounded-lg"><label class="block text-[11px] font-bold text-slate-600">📎 Recibo de pago (foto)<input type="file" accept="image/*" @change="pickReceipt($event, riderRemit)" class="block w-full text-xs mt-1"></label><img x-show="riderRemit.receipt" :src="riderRemit.receipt" class="h-24 rounded-lg border border-slate-200 object-cover" alt="Recibo">
@@ -1672,7 +1701,92 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </div>
 
 <!-- PLATOS -->
-<div x-show="activeTab === 'dishes'" x-cloak class="space-y-4">
+
+<!-- ADMIN: Red — repartidores y comercios activos -->
+<div x-show="activeTab === 'network' && role === 'admin'" x-cloak class="space-y-4">
+  <div class="bg-gradient-to-br from-violet-900 to-indigo-900 rounded-2xl p-4 text-white shadow-lg">
+    <p class="text-xs font-semibold text-violet-200 uppercase tracking-wider mb-3">📡 Estado de la red Golosa</p>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center">
+        <p class="text-3xl mb-1">🛵</p>
+        <p class="text-2xl font-black" x-text="(riders || []).filter(r => r.active !== false).length"></p>
+        <p class="text-[11px] text-violet-200">Repartidores activos</p>
+        <p class="text-[10px] text-emerald-300 mt-1" x-text="(riders || []).filter(r => r.active !== false && r.online === true).length + ' en línea ahora'"></p>
+      </div>
+      <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center">
+        <p class="text-3xl mb-1">🏪</p>
+        <p class="text-2xl font-black" x-text="(merchants || []).length"></p>
+        <p class="text-[11px] text-violet-200">Comercios registrados</p>
+        <p class="text-[10px] text-emerald-300 mt-1" x-text="(merchants || []).filter(m => m.status === 'published').length + ' publicados'"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <h3 class="font-extrabold text-slate-800 text-sm">💰 Tarifas de plataforma</h3>
+    <p class="text-[11px] text-slate-500">Define la comisión % por venta de cada comercio y la tarifa fija por pedido del repartidor. Se acumulan diariamente. Al cobrar, puedes reiniciar.</p>
+    <div class="space-y-2">
+      <template x-for="m in (merchants || [])" :key="m.id">
+        <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <img x-show="m.cover || m.tempCover" :src="m.cover || m.tempCover" class="w-9 h-9 rounded-lg object-cover">
+            <div class="min-w-0 flex-1"><b class="text-xs block truncate" x-text="m.name"></b><span class="text-[10px] text-slate-500" x-text="m.zone || ''"></span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 items-end">
+            <div>
+              <label class="text-[10px] font-bold text-slate-600">Comisión % por venta</label>
+              <input type="number" min="0" max="50" step="0.5" :value="m.commissionPct || 0" @change="saveMerchantFee(m.id, 'commissionPct', $event.target.value)" class="w-full text-sm p-2 border border-slate-300 rounded-lg">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-600">Adeudo acumulado</label>
+              <p class="text-sm font-black text-rose-600" x-text="formatMoney(merchantOwed(m.id))"></p>
+            </div>
+          </div>
+          <button type="button" @click="resetMerchantOwed(m.id)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] py-2 rounded-lg">✅ Marcar cobrado / reiniciar ganancia</button>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <h3 class="font-extrabold text-slate-800 text-sm">🛵 Tarifa por pedido (repartidores)</h3>
+    <p class="text-[11px] text-slate-500">Tarifa fija que cada repartidor debe pagar a la plataforma por pedido entregado (se suma al día).</p>
+    <div class="flex gap-2 items-end">
+      <div class="flex-1">
+        <label class="text-[10px] font-bold text-slate-600">Tarifa por pedido (Lps)</label>
+        <input type="number" min="0" step="1" :value="(cfg && cfg.riderOrderFee) || 0" @change="saveRiderOrderFee($event.target.value)" class="w-full text-sm p-2 border border-slate-300 rounded-lg">
+      </div>
+    </div>
+    <div class="space-y-2 mt-2">
+      <template x-for="r in (riders || []).filter(x => x.active !== false)" :key="r.id">
+        <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5">
+          <div><b class="text-xs" x-text="r.name"></b><p class="text-[10px] text-slate-500" x-text="'#' + r.id"></p></div>
+          <div class="text-right">
+            <p class="text-xs font-black text-rose-600" x-text="formatMoney(riderOwed(r.id))"></p>
+            <button type="button" @click="resetRiderOwed(r.id)" class="text-[10px] font-bold text-emerald-700 underline">Cobrado</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+    <h3 class="font-extrabold text-amber-900 text-sm">⭐ Plan Premium (afiliados mensuales)</h3>
+    <p class="text-[11px] text-amber-800">Opción de suscripción mensual para comercios y repartidores que quieran beneficios extra.</p>
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="text-[10px] font-bold text-slate-600">Precio mensual comercio (Lps)</label>
+        <input type="number" min="0" :value="(cfg && cfg.premiumMerchantFee) || 0" @change="saveCfgNum('premiumMerchantFee', $event.target.value)" class="w-full text-sm p-2 border border-slate-300 rounded-lg">
+      </div>
+      <div>
+        <label class="text-[10px] font-bold text-slate-600">Precio mensual repartidor (Lps)</label>
+        <input type="number" min="0" :value="(cfg && cfg.premiumRiderFee) || 0" @change="saveCfgNum('premiumRiderFee', $event.target.value)" class="w-full text-sm p-2 border border-slate-300 rounded-lg">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div x-show="activeTab === 'dishes' && role !== 'admin'" x-cloak class="space-y-4">
 <div class="flex justify-between items-center">
 <div><h2 class="font-bold text-slate-800 text-base">Menú y Recetas</h2><p class="text-xs text-slate-500">Calcula costos exactos y define precios de venta</p></div>
 <button x-show="role === 'seller'" @click="openDishModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-md"><i class="fa-solid fa-plus mr-1"></i> Nuevo Plato</button>
@@ -1943,6 +2057,23 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <!-- CARTERA Y PEDIDOS REALIZADOS (vendedora/admin) -->
 <div x-show="activeTab === 'wallet'" x-cloak class="space-y-4">
 <h2 class="font-bold text-slate-800 text-base">💼 Cartera y pagos</h2>
+<div class="bg-violet-700 text-white rounded-2xl p-4 space-y-2 shadow-sm">
+  <p class="text-xs font-bold opacity-90">💳 Tarifa de plataforma (tu comercio)</p>
+  <p class="text-3xl font-black" x-text="formatMoney(merchantOwed(selectedMerchantId))"></p>
+  <p class="text-[11px] opacity-90">Comisión del <b x-text="(sellerMerchantRec && sellerMerchantRec.commissionPct) || 0"></b>% sobre cada venta. Se acumula al día. Paga por transferencia; el admin reinicia al cobrar.</p>
+  <template x-if="(cfg.sellerAccounts || []).length">
+    <div class="bg-white/15 rounded-xl p-2 space-y-1">
+      <p class="text-[10px] font-bold">Cuenta Golosa para transferir:</p>
+      <template x-for="(a, i) in cfg.sellerAccounts" :key="'sf'+i">
+        <p class="text-[11px]"><b x-text="a.bank"></b> · <span x-text="a.holder"></span> · <span x-text="a.number"></span></p>
+      </template>
+    </div>
+  </template>
+  <div x-show="(cfg && cfg.premiumMerchantFee) > 0" class="bg-amber-400/20 border border-amber-300/40 rounded-xl p-2">
+    <p class="text-[11px] font-bold">⭐ Plan Premium comercio: Lps. <span x-text="cfg.premiumMerchantFee"></span> / mes</p>
+    <p class="text-[10px] opacity-90">Opcional · más visibilidad y herramientas</p>
+  </div>
+</div>
 <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">Costos de envío</p>
 <label class="block text-[11px] text-slate-600">Lo que paga el cliente por el envío (L.)<input type="number" min="0" x-model="cfgForm.shipFee" class="w-full text-base p-2 border border-slate-300 rounded-lg mt-1"></label>
 <label class="block text-[11px] text-slate-600">Pago al repartidor por entrega (L.) · puedes cambiarlo en cada pedido<input type="number" min="0" x-model="cfgForm.riderPay" class="w-full text-base p-2 border border-slate-300 rounded-lg mt-1"></label>
@@ -2040,7 +2171,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <button x-show="role === 'admin'" @click="activeTab = 'publications'" :class="activeTab === 'publications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span>Aprobar</span><span x-show="pendingPublications > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button>
 <button x-show="false" @click="activeTab = 'merchant'" :class="activeTab === 'merchant' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Mi comercio</span></button>
 <button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Catálogo</span></button>
-<button x-show="role === 'admin'" @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
+<button x-show="role === 'admin'" @click="activeTab = 'network'" :class="activeTab === 'network' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">📡</span><span>Red</span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
 <button @click="activeTab = 'support'" :class="activeTab === 'support' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🎧</span><span>Soporte</span><span x-show="supUnreadTotal() > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="supUnreadTotal()"></span></button>
 </nav>
@@ -2249,6 +2380,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <i class="fa-solid fa-circle-check text-base"></i><span x-text="toast.message"></span>
 </div>
 
+<!-- ===== LÓGICA PRINCIPAL: estado Alpine, autenticación, pedidos, cliente, vendedor, admin y repartidor ===== -->
 <script>
 // ===== Repartidor / Rastreo: objetos que NO deben ser reactivos (Leaflet, GPS) =====
 const VEHICLE_LIST = [
@@ -3302,8 +3434,23 @@ get currentOrder() { if (!this.orderSent) return null; return this.myOrders.find
 get remainingSecs() { const o = this.currentOrder; if (!o) return 0; return Math.max(0, Math.ceil(((o.etaAt || (o.createdAt + 900000)) - this.nowTs) / 1000)); },
 get etaMinutes() { return Math.ceil(this.remainingSecs / 60); },
 get sellerMerchantRec() { return (this.merchants || []).find(x => x.id === this.selectedMerchantId) || null; },
-get heroPhoto() { const m = this.sellerMerchantRec; return (this.cfg && this.cfg.sellerPhoto) || (m && (m.cover || m.tempCover)) || ''; },
-get heroName() { const m = this.sellerMerchantRec; return (m && m.name) || (this.merchantSellerEdit && this.merchantSellerEdit.name) || (this.cfg && this.cfg.sellerDisplay) || this.sellerName || 'Mi comercio'; },
+get heroPhoto() {
+  const m = this.sellerMerchantRec;
+  if (m && (m.cover || m.tempCover || m.photo)) return m.cover || m.tempCover || m.photo;
+  if (this.role === 'admin' && this.cfg && this.cfg.sellerPhoto) return this.cfg.sellerPhoto;
+  return '';
+},
+get heroName() {
+  const m = this.sellerMerchantRec;
+  if (m && m.name) return m.name;
+  if (this.merchantSellerEdit && this.merchantSellerEdit.name) return this.merchantSellerEdit.name;
+  if (this.role === 'admin' && this.cfg && this.cfg.sellerDisplay) return this.cfg.sellerDisplay;
+  return this.sellerName || 'Mi comercio';
+},
+get heroPhone() {
+  const m = this.sellerMerchantRec;
+  return String((m && (m.phone || m.whatsapp)) || '').trim();
+},
 get timerText() { const s = this.remainingSecs; return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); },
 get timerMsg() { return this.remainingSecs > 0 ? 'Tiempo estimado de entrega' : 'Tu desayuno ya debe estar listo'; },
 get orderStatus() { const o = this.currentOrder; return o ? o.status : 'pending'; },
@@ -3707,7 +3854,21 @@ return { counter, online, total: counter + online };
 async confirmOrder(o) {
 if (o.status !== 'pending') return;
 try { await window.FB.setOrderStatus(o.id, 'confirmed', this.sellerName); } catch (e) { this.showNotification('No se pudo confirmar. Revisa Internet'); return; }
-try { const pm = parseInt(this.prepChoice[o.id] ?? this.etaInputs[o.id] ?? o.prepMinutes ?? 15); if (pm >= 1 && pm <= 180) await window.FB.updateOrder(o.id, { prepMinutes: pm, etaAt: Date.now() + pm * 60000 }); } catch (e) {}
+try {
+  const m = this.sellerMerchantRec || (this.merchants || []).find(x => x.id === (o.merchantId || this.selectedMerchantId));
+  const extra = { prepMinutes: parseInt(this.prepChoice[o.id] ?? this.etaInputs[o.id] ?? o.prepMinutes ?? 15) };
+  if (extra.prepMinutes >= 1 && extra.prepMinutes <= 180) extra.etaAt = Date.now() + extra.prepMinutes * 60000;
+  if (m) {
+    extra.merchantId = m.id;
+    extra.merchantName = m.name || '';
+    extra.merchantPhone = m.phone || m.whatsapp || '';
+    extra.merchantLat = m.lat || null;
+    extra.merchantLng = m.lng || null;
+    extra.merchantCommissionPct = Number(m.commissionPct) || 0;
+    if (m.cover || m.tempCover) extra.merchantPhoto = m.cover || m.tempCover;
+  }
+  await window.FB.updateOrder(o.id, extra);
+} catch (e) {}
 try { window.FB.markFirstOrder(o.phone, o.total).catch(() => {}); } catch (e) {}
 let cost = 0;
 (o.items || []).forEach(i => { const d = this.dishes.find(x => x.name === i.name); if (d) cost += this.calculateDishCost(d) * i.qty; });
@@ -3732,7 +3893,6 @@ await window.FB.publishMenu({ items: this.dishes.map(d => ({ name: d.name, price
 this.showNotification('Menú publicado para los clientes');
 } catch (e) { this.showNotification('No se pudo publicar. Revisa Internet'); }
 },
-
 
 // ===== Comercios / Super-Admin / despacho híbrido · Fase 1 =====
 // La migración del menú antiguo solo puede iniciarla el Super-Admin.
@@ -4105,13 +4265,89 @@ v2TickCust(alerts) {
 },
 v2Go(a) {
   if (!a) return;
-  if (a.go === 'orders') this.activeTab = 'orders';
-  else if (a.go === 'avail' || a.go === 'mine') { this.riderTab = a.go; try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
-  else if (a.go === 'status') this.custTab = 'status';
+  try {
+    if (a.go === 'orders') {
+      this.activeTab = 'orders';
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    } else if (a.go === 'avail' || a.go === 'mine') {
+      this.riderTab = a.go;
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    } else if (a.go === 'status') {
+      this.custTab = 'status';
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    } else if (a.go === 'earn') {
+      this.riderTab = 'earn';
+    } else if (a.go === 'wallet') {
+      this.activeTab = 'wallet';
+    }
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+  } catch (e) { console.error('v2Go', e); }
 },
 v2Mute(a) { if (!a) return; (a.ids || []).forEach(k => { V2.muted[k] = true; }); v2Stop(a.key); this.v2Alerts = this.v2Alerts.filter(x => x.key !== a.key); V2.alertSig = JSON.stringify(this.v2Alerts); },
 
 // ---------- Datos del comercio / flujo ----------
+
+// ---------- Tarifas / adeudos de plataforma ----------
+merchantOwed(mid) {
+  try {
+    const key = 'golosa_owed_m_' + mid;
+    return Number(localStorage.getItem(key) || 0) || 0;
+  } catch (e) { return 0; }
+},
+riderOwed(rid) {
+  try {
+    const key = 'golosa_owed_r_' + rid;
+    return Number(localStorage.getItem(key) || 0) || 0;
+  } catch (e) { return 0; }
+},
+async saveMerchantFee(mid, field, val) {
+  const n = Number(String(val).replace(',', '.'));
+  if (!isFinite(n) || n < 0) { this.showNotification('Valor no válido'); return; }
+  try {
+    await window.FB.saveMerchant(mid, { [field]: n });
+    this.showNotification('Tarifa del comercio actualizada');
+  } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar')); }
+},
+async saveRiderOrderFee(val) {
+  const n = Number(String(val).replace(',', '.'));
+  if (!isFinite(n) || n < 0) { this.showNotification('Valor no válido'); return; }
+  try { await window.FB.setConfig({ riderOrderFee: n }); this.showNotification('Tarifa por pedido del repartidor guardada'); }
+  catch (e) { this.showNotification(this.fbErr(e)); }
+},
+async saveCfgNum(field, val) {
+  const n = Number(String(val).replace(',', '.'));
+  if (!isFinite(n) || n < 0) { this.showNotification('Valor no válido'); return; }
+  try { await window.FB.setConfig({ [field]: n }); this.showNotification('Configuración guardada'); }
+  catch (e) { this.showNotification(this.fbErr(e)); }
+},
+resetMerchantOwed(mid) {
+  try { localStorage.setItem('golosa_owed_m_' + mid, '0'); this.showNotification('Adeudo del comercio reiniciado'); } catch (e) {}
+  this.v2CodeTick = (this.v2CodeTick || 0) + 1;
+},
+resetRiderOwed(rid) {
+  try { localStorage.setItem('golosa_owed_r_' + rid, '0'); this.showNotification('Adeudo del repartidor reiniciado'); } catch (e) {}
+  this.v2CodeTick = (this.v2CodeTick || 0) + 1;
+},
+accrueMerchantFee(o) {
+  if (!o || !o.merchantId) return;
+  const pct = Number(o.merchantCommissionPct) || Number((this.merchants.find(m => m.id === o.merchantId) || {}).commissionPct) || 0;
+  const amount = Math.round((Number(o.total || 0) * pct / 100) * 100) / 100;
+  if (amount <= 0) return;
+  try {
+    const key = 'golosa_owed_m_' + o.merchantId;
+    const cur = Number(localStorage.getItem(key) || 0) || 0;
+    localStorage.setItem(key, String(Math.round((cur + amount) * 100) / 100));
+  } catch (e) {}
+},
+accrueRiderFee(o, riderId) {
+  const fee = Number((this.cfg && this.cfg.riderOrderFee) || 0);
+  if (fee <= 0 || !riderId) return;
+  try {
+    const key = 'golosa_owed_r_' + riderId;
+    const cur = Number(localStorage.getItem(key) || 0) || 0;
+    localStorage.setItem(key, String(Math.round((cur + fee) * 100) / 100));
+  } catch (e) {}
+},
 v2MerchName(o) { const m = this.merchantOf(o); return (m && m.name) || (o && o.merchantName) || 'Comercio'; },
 v2MerchAddr(o) { const m = this.merchantOf(o); return (m && m.address) || 'Sin dirección escrita'; },
 v2MerchPhone(o) { const m = this.merchantOf(o); return String((m && (m.phone || m.whatsapp)) || (o && o.merchantPhone) || '').trim(); },
@@ -4163,8 +4399,17 @@ async riderDeliver(o) {
     let h = ''; try { h = await this.sha('dc:' + o.createdAt + ':' + code); } catch (e) {}
     if (h !== o.delCodeH) { this.showNotification('❌ Código incorrecto. Pídeselo de nuevo al cliente'); return; }
   }
-  try { const deliveredAt = Date.now(); await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt, deliveredBy: this.riderName, codeOk: !!o.delCodeH, platformCommission: Number(o.total || 0) * (Number(o.merchantCommissionPct) || 0) / 100, weeklyFeeStatus: 'accrued' }); this.showNotification('Pedido entregado ✅'); if (this.codeIn) this.codeIn[o.id] = ''; }
-  catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
+  try {
+    const deliveredAt = Date.now();
+    const m = (this.merchants || []).find(x => x.id === o.merchantId);
+    const pct = Number(o.merchantCommissionPct ?? (m && m.commissionPct)) || 0;
+    const platformCommission = Number(o.total || 0) * pct / 100;
+    await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt, deliveredBy: this.riderName, codeOk: !!o.delCodeH, platformCommission, merchantCommissionPct: pct, weeklyFeeStatus: 'accrued' });
+    this.accrueMerchantFee({ ...o, merchantCommissionPct: pct, total: o.total });
+    this.accrueRiderFee(o, this.riderId);
+    this.showNotification('Pedido entregado ✅');
+    if (this.codeIn) this.codeIn[o.id] = '';
+  } catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
 },
 async riderAccept(o) {
   if (this.riderBusy) return;
@@ -4352,7 +4597,9 @@ v2TickSupport(alerts) {
 
 }
 }
+
 </script>
+<!-- ===== DATOS Y SERVICIOS: Firebase / Firestore, pagos, perfiles, pedidos y rastreo ===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -4451,7 +4698,9 @@ window.FB = {
   }, err); }
 };
 window.dispatchEvent(new Event("fb-ready"));
+
 </script>
+<!-- ===== MANTENIMIENTO: limpieza de registros/cachés anteriores ===== -->
 <script>
 // Forzar actualización inmediata y limpiar cachés viejos
 if ('serviceWorker' in navigator) {
@@ -4466,6 +4715,7 @@ if ('caches' in window) {
     for (let name of names) caches.delete(name);
   });
 }
+
 </script>
 </body>
 </html>
