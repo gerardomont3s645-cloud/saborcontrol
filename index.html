@@ -2366,7 +2366,7 @@ const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, 
 const TRK = { map: null, marker: null, trail: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
 // ================= GOLOSA V2: alarmas, flujo comercio→repartidor→cliente, soporte =================
 const LEGACY_LOGIN = true; // ← pon false cuando todos los comercios y repartidores ya tengan su cuenta segura
-window.addEventListener('fb-denied', () => { V2.denied = Date.now(); });
+window.addEventListener('fb-denied', e => { V2.denied = Date.now(); V2.deniedPath = (e && e.detail) || ''; });
 const V2 = { timers: {}, muted: {}, ctx: null, audio: null, unlocked: false, seen: {}, codeBusy: {}, prevCust: null, supKey: '', supUnsub: null, supGot: false, supReady: false, supLatest: 0, alertSig: '', notifTag: {} };
 function v2Ctx() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!V2.ctx) V2.ctx = new C(); if (V2.ctx.state === 'suspended') V2.ctx.resume(); return V2.ctx; } catch (e) { return null; } }
 function v2Tone(c, t, f, d, type, vol) { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + 0.015); g.gain.setValueAtTime(Math.max(vol, 0.0002), t + Math.max(0.02, d - 0.04)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03); }
@@ -4779,9 +4779,10 @@ v2Warn: '',
 V2warnClose() { V2.denied = 0; this.v2Warn = ''; },
 v2WarnTick() {
   let w = '';
-  if (V2.denied && Date.now() - V2.denied < 60000 && this.role) {
+  if (V2.roleFor !== this.role) { V2.roleFor = this.role; V2.roleStamp = Date.now(); }
+  if (V2.denied && V2.denied > V2.roleStamp + 500 && Date.now() - V2.denied < 60000 && this.role) {
     if (this.role === 'seller' || this.role === 'rider') w = this.v2Auth === 'fb' ? '⚠️ Tu cuenta no tiene permiso para ver los pedidos. Avisa al administrador: tu acceso puede estar mal vinculado.' : '⚠️ Tu acceso antiguo ya no tiene permiso. Pídele a tu administrador tu usuario y clave nuevos para recibir pedidos.';
-    else if (this.role === 'admin') w = this.v2Auth !== 'fb' ? '⚠️ Entraste con la clave antigua. Cierra sesión y entra con tu correo y contraseña de Firebase.' : '⚠️ Firebase rechazó una consulta. Revisa que las reglas tengan el UID de tu cuenta de administrador.';
+    else if (this.role === 'admin') w = this.v2Auth !== 'fb' ? '⚠️ Entraste con la clave antigua. Cierra sesión y entra con tu correo y contraseña de Firebase.' : '⚠️ Firebase rechazó una consulta' + (V2.deniedPath ? ' (' + V2.deniedPath + ')' : '') + '. Si se repite, revisa las reglas de Firestore.';
   }
   if (w !== this.v2Warn) this.v2Warn = w;
 },
@@ -4865,7 +4866,7 @@ const FBCFG = {
 };
 const app = initializeApp(FBCFG);
 const db = getFirestore(app);
-const err = e => { console.error("Firestore:", e); try { if (e && e.code === "permission-denied") window.dispatchEvent(new CustomEvent("fb-denied", { detail: e.message || "" })); } catch (x) {} };
+const err = (e, path) => { console.error("Firestore:", path || "", e); try { if (e && e.code === "permission-denied") window.dispatchEvent(new CustomEvent("fb-denied", { detail: path || "" })); } catch (x) {} };
 const toList = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 async function api(action, data) {
   const [f, a] = await Promise.all([import(FN_URL), import(AUTH_URL)]);
@@ -4969,14 +4970,17 @@ function W(attach) { let un = null, dead = false; ensureAnon().then(() => { if (
 function multiWatch(refs, cb, wantAdded) {
   const lists = refs.map(() => null), ready = refs.map(() => false);
   const emit = added => { if (lists.some(l => l === null)) return; const m = new Map(); lists.forEach(l => l.forEach(o => m.set(o.id, o))); cb([...m.values()], added || []); };
-  const uns = refs.map((r, i) => onSnapshot(r, s => {
+  const uns = refs.map((r, i) => snap(r, s => {
     lists[i] = toList(s);
     const added = (wantAdded && ready[i]) ? s.docChanges().filter(c => c.type === "added").map(c => ({ id: c.doc.id, ...c.doc.data() })) : [];
     ready[i] = true; emit(added);
-  }, e => { err(e); if (lists[i] === null) { lists[i] = []; emit([]); } }));
+  }, e => { if (lists[i] === null) { lists[i] = []; emit([]); } }));
   return () => uns.forEach(u => { try { u(); } catch (e) {} });
 }
 const F = window.FB, NOOP = () => {};
+const SILENT = new WeakSet();
+const pathOf = r => { try { return r.path || (r._query && r._query.path && r._query.path.canonicalString && r._query.path.canonicalString()) || ""; } catch (e) { return ""; } };
+const snap = (ref, ok, bad) => onSnapshot(ref, ok, e => { if (!SILENT.has(ref)) err(e, pathOf(ref)); if (bad) bad(e); });
 F.setScope = s => { scope = Object.assign({ role: "customer", merchantId: "", riderId: "" }, s || {}); };
 F.getScope = () => scope;
 F.uid = () => (auth.currentUser ? auth.currentUser.uid : "");
@@ -4993,7 +4997,7 @@ F.createAccess = async (user, pass) => {
 };
 F.bindRole = (uid, d) => setDoc(doc(db, "userRoles", uid), Object.assign({ createdAt: Date.now() }, d));
 F.deleteRole = uid => deleteDoc(doc(db, "userRoles", uid));
-F.watchUserRoles = cb => W(() => onSnapshot(collection(db, "userRoles"), s => cb(toList(s)), err));
+F.watchUserRoles = cb => W(() => snap(collection(db, "userRoles"), s => cb(toList(s))));
 F.changeMyPassword = async (oldP, newP) => { const u = auth.currentUser; if (!u || !u.email) throw new Error("sin-sesion"); await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, oldP)); await updatePassword(u, newP); };
 F.setFirstPassword = async newP => { const u = auth.currentUser; await updatePassword(u, newP); try { await updateDoc(doc(db, "userRoles", u.uid), { mustChange: false, changedAt: Date.now() }); } catch (e) {} };
 
@@ -5007,49 +5011,49 @@ F.watchOrders = cb => W(() => {
 F.watchMyOrders = (phone, cb) => W(() => {
   const o = collection(db, "orders"), refs = [], uid = F.uid();
   if (uid) refs.push(query(o, where("custUid", "==", uid)));
-  refs.push(query(o, where("phone", "==", phone))); // pedidos antiguos (solo funciona mientras las reglas no estén cerradas)
+  const qp = query(o, where("phone", "==", phone)); SILENT.add(qp); refs.push(qp); // pedidos antiguos (solo funciona mientras las reglas no estén cerradas)
   return multiWatch(refs, l => cb(l.sort((a, b) => b.createdAt - a.createdAt)), false);
 });
-F.watchOrder = (id, cb) => W(() => onSnapshot(doc(db, "orders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err));
+F.watchOrder = (id, cb) => W(() => snap(doc(db, "orders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null)));
 F.watchRiders = cb => W(() => {
-  if (openScope()) return onSnapshot(collection(db, "riders"), s => cb(toList(s)), err);
-  if (scope.role === "seller") return onSnapshot(collection(db, "ridersPublic"), s => { const l = toList(s); if (l.length) cb(l); else getDocs(collection(db, "riders")).then(x => cb(toList(x))).catch(() => cb([])); }, err);
+  if (openScope()) return snap(collection(db, "riders"), s => cb(toList(s)));
+  if (scope.role === "seller") return snap(collection(db, "ridersPublic"), s => { const l = toList(s); if (l.length) cb(l); else getDocs(collection(db, "riders")).then(x => cb(toList(x))).catch(() => cb([])); });
   cb([]); return NOOP;
 });
-F.watchRider = (id, cb) => W(() => onSnapshot(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err));
+F.watchRider = (id, cb) => W(() => snap(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null)));
 F.watchPayments = (rid, cb) => W(() => {
   if (scope.role === "seller") { cb([]); return NOOP; }
-  return onSnapshot(rid ? query(collection(db, "payments"), where("riderId", "==", rid)) : collection(db, "payments"), s => cb(toList(s)), err);
+  return snap(rid ? query(collection(db, "payments"), where("riderId", "==", rid)) : collection(db, "payments"), s => cb(toList(s)));
 });
-F.watchResets = cb => W(() => { if (!openScope()) { cb([]); return NOOP; } return onSnapshot(collection(db, "resets"), s => cb(toList(s)), err); });
+F.watchResets = cb => W(() => { if (!openScope()) { cb([]); return NOOP; } return snap(collection(db, "resets"), s => cb(toList(s))); });
 F.watchReferrals = cb => W(() => {
   if (!openScope()) { cb([], []); return NOOP; }
-  let first = true; return onSnapshot(collection(db, "referrals"), s => { const ch = first ? [] : s.docChanges().map(c => ({ type: c.type, ...c.doc.data() })); first = false; cb(toList(s), ch); }, err);
+  let first = true; return snap(collection(db, "referrals"), s => { const ch = first ? [] : s.docChanges().map(c => ({ type: c.type, ...c.doc.data() })); first = false; cb(toList(s), ch); });
 });
 F.watchMerchants = cb => W(() => {
-  if (scope.role === "seller" && scope.merchantId) return onSnapshot(doc(db, "merchants", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []), err);
-  return onSnapshot(collection(db, "merchants"), s => cb(toList(s)), err);
+  if (scope.role === "seller" && scope.merchantId) return snap(doc(db, "merchants", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []));
+  return snap(collection(db, "merchants"), s => cb(toList(s)));
 });
 F.watchMerchantProducts = cb => W(() => {
-  if (scope.role === "seller") return onSnapshot(query(collection(db, "merchantProducts"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)), err);
+  if (scope.role === "seller") return snap(query(collection(db, "merchantProducts"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)));
   if (scope.role === "rider") { cb([]); return NOOP; }
-  return onSnapshot(collection(db, "merchantProducts"), s => cb(toList(s)), err);
+  return snap(collection(db, "merchantProducts"), s => cb(toList(s)));
 });
 F.watchPhotoRequests = cb => W(() => {
-  if (scope.role === "seller") return onSnapshot(query(collection(db, "merchantPhotoRequests"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)), err);
+  if (scope.role === "seller") return snap(query(collection(db, "merchantPhotoRequests"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)));
   if (!openScope()) { cb([]); return NOOP; }
-  return onSnapshot(collection(db, "merchantPhotoRequests"), s => cb(toList(s)), err);
+  return snap(collection(db, "merchantPhotoRequests"), s => cb(toList(s)));
 });
 F.watchMerchantPrivate = cb => W(() => {
-  if (scope.role === "seller" && scope.merchantId) return onSnapshot(doc(db, "merchantPrivate", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []), err);
+  if (scope.role === "seller" && scope.merchantId) return snap(doc(db, "merchantPrivate", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []));
   if (!openScope()) { cb([]); return NOOP; }
-  return onSnapshot(collection(db, "merchantPrivate"), s => cb(toList(s)), err);
+  return snap(collection(db, "merchantPrivate"), s => cb(toList(s)));
 });
 F.saveMerchantPrivate = (id, d) => setDoc(doc(db, "merchantPrivate", id), { ...d, updatedAt: Date.now() }, { merge: true });
-F.watchConfig = cb => W(() => onSnapshot(doc(db, "config", "shipping"), s => cb(s.exists() ? s.data() : null), err));
-F.watchMenu = cb => W(() => onSnapshot(doc(db, "menu", "current"), s => cb(s.exists() ? s.data() : {}), err));
-F.watchOffers = (phone, cb) => W(() => { let first = true; return onSnapshot(query(collection(db, "offers"), where("to", "==", phone)), s => { const added = first ? [] : s.docChanges().filter(c => c.type === "added").map(c => ({ id: c.doc.id, ...c.doc.data() })); first = false; cb(toList(s).sort((a, b) => b.createdAt - a.createdAt), added); }, err); });
-F.watchSupport = (thread, cb) => W(() => onSnapshot(thread ? query(collection(db, "supportMsgs"), where("thread", "==", thread)) : collection(db, "supportMsgs"), s => cb(toList(s)), err));
+F.watchConfig = cb => W(() => snap(doc(db, "config", "shipping"), s => cb(s.exists() ? s.data() : null)));
+F.watchMenu = cb => W(() => snap(doc(db, "menu", "current"), s => cb(s.exists() ? s.data() : {})));
+F.watchOffers = (phone, cb) => W(() => { let first = true; return snap(query(collection(db, "offers"), where("to", "==", phone)), s => { const added = first ? [] : s.docChanges().filter(c => c.type === "added").map(c => ({ id: c.doc.id, ...c.doc.data() })); first = false; cb(toList(s).sort((a, b) => b.createdAt - a.createdAt), added); }); });
+F.watchSupport = (thread, cb) => W(() => snap(thread ? query(collection(db, "supportMsgs"), where("thread", "==", thread)) : collection(db, "supportMsgs"), s => cb(toList(s))));
 
 // --- Repartidores: copia pública mínima para los comercios (sin GPS, teléfono ni cuentas) ---
 const PUB = ["name", "online", "active", "zone", "vehicle", "photo"], lastPub = {};
