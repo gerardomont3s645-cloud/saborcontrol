@@ -670,6 +670,9 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </div></template>
 </div>
 
+<!-- V4: AVISO DE PERMISOS -->
+<div x-show="v2Warn" x-cloak style="position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:#b91c1c;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:28rem;margin:0 auto"><p style="flex:1;font-weight:700;font-size:13px;line-height:1.3" x-text="v2Warn"></p><button type="button" @click="V2warnClose()" style="background:rgba(255,255,255,.25);color:#fff;font-weight:800;padding:8px 12px;border-radius:12px">✕</button></div>
+
 <!-- AVISO NUEVO PEDIDO -->
 <div x-show="newOrderBanner && (role === 'seller' || role === 'admin')" x-cloak @click="activeTab = 'orders'; newOrderBanner = null" class="fixed top-2 left-2 right-2 max-w-md mx-auto z-50 bg-amber-400 text-slate-900 font-bold text-sm rounded-xl p-3 shadow-2xl cursor-pointer">🔔 <span x-text="newOrderBanner"></span> — toca para ver</div>
 
@@ -1591,6 +1594,9 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <template x-for="m in merchants" :key="m.id"><div class="flex items-center gap-2 border border-slate-200 rounded-xl p-2"><div class="min-w-0 flex-1"><p class="font-bold truncate" x-text="m.name"></p><p class="text-[11px]" :class="v2RoleOf('merchant', m.id) ? 'text-emerald-700' : 'text-rose-600'" x-text="v2RoleOf('merchant', m.id) ? ('🔑 Usuario: ' + v2RoleOf('merchant', m.id).username) : '❌ Sin acceso seguro'"></p></div><button type="button" @click="adminCreateMerchantAccess(m)" :disabled="v2Busy" class="bg-violet-700 disabled:opacity-50 text-white font-bold px-3 py-2 rounded-lg active:scale-95" x-text="v2RoleOf('merchant', m.id) ? 'Nuevo acceso' : 'Crear acceso'"></button></div></template></div>
 <div class="space-y-1.5"><p class="font-extrabold text-slate-800">🛵 Repartidores</p>
 <template x-for="r in riders" :key="r.id"><div class="flex items-center gap-2 border border-slate-200 rounded-xl p-2"><div class="min-w-0 flex-1"><p class="font-bold truncate" x-text="r.name"></p><p class="text-[11px]" :class="v2RoleOf('rider', r.id) ? 'text-emerald-700' : 'text-rose-600'" x-text="v2RoleOf('rider', r.id) ? ('🔑 Usuario: ' + v2RoleOf('rider', r.id).username) : '❌ Sin acceso seguro'"></p></div><button type="button" @click="resetRiderPass(r)" :disabled="v2Busy" class="bg-violet-700 disabled:opacity-50 text-white font-bold px-3 py-2 rounded-lg active:scale-95" x-text="v2RoleOf('rider', r.id) ? 'Nueva clave' : 'Crear acceso'"></button></div></template></div>
+<div class="space-y-1.5"><p class="font-extrabold text-slate-800">📦 Últimos pedidos: ¿a qué comercio llegaron?</p>
+<template x-for="d in v2OrderDiag" :key="d.id"><div class="border border-slate-200 rounded-xl p-2 text-[11px]"><p class="font-bold" x-text="d.t + ' · ' + d.who + ' → ' + d.shop + ' (' + d.status + ')'"></p><p :class="d.access ? 'text-emerald-700' : 'text-rose-600'" x-text="d.access ? ('✔ Ese comercio entra con: ' + d.access) : '❌ Ese comercio NO tiene acceso seguro: no verá el pedido. Créale su acceso.'"></p></div></template>
+<p x-show="v2OrderDiag.length === 0" class="text-slate-400">Aún no hay pedidos.</p></div>
 <button type="button" @click="adminPrepareData()" :disabled="v2Busy" class="w-full bg-amber-500 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl">🧰 Preparar datos para las reglas (migración)</button>
 <p class="text-[10px] text-slate-500">Orden recomendado: 1) crea el acceso de cada comercio y repartidor, 2) toca «Preparar datos», 3) publica las reglas de Firestore, 4) pon LEGACY_LOGIN = false en el código.</p>
 </div></details>
@@ -2083,10 +2089,13 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div class="flex gap-2"><a :href="'https://wa.me/?text=' + encodeURIComponent(riderShareText(riderCreated))" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button @click="riderCreated = null" class="px-3 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-xs">Cerrar</button></div>
 </div></template>
 <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">🔑 Clave de la vendedora</p><button @click="sellerResetTemp()" class="w-full bg-amber-500 text-white font-bold py-2 rounded-lg text-xs">Generar clave temporal</button><p x-show="sellerTemp" class="text-center text-xl font-black tracking-widest" x-text="sellerTemp"></p><p x-show="sellerTemp" class="text-[11px] text-slate-500 text-center">Entrégasela; ella la cambia en ⚙️ Ajustes.</p></div>
+<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">🏪 Comercios: usuario y clave temporal</p><p class="text-[11px] text-slate-500">Si un comercio perdió su usuario o su clave, toca el botón: se crea un usuario y una clave temporal nuevos para entregárselos (el anterior deja de funcionar). Cada comercio la cambia en ⚙️ Ajustes.</p>
+<template x-if="v2Cred"><div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3 space-y-1.5"><p class="text-sm font-extrabold text-emerald-800" x-text="'✅ Entrégale estos datos a ' + v2Cred.name"></p><div class="bg-white rounded-xl border border-emerald-200 p-3 text-sm space-y-1"><p>Usuario: <b x-text="v2Cred.user"></b></p><p>Clave temporal: <b x-text="v2Cred.pass"></b></p></div><p class="text-[11px] text-slate-500">Esta clave solo se muestra ahora.</p><div class="flex gap-2"><a :href="'https://wa.me/?text=' + encodeURIComponent(v2CredText())" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button type="button" @click="v2Cred = null" class="px-3 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-xs">Cerrar</button></div></div></template>
+<template x-for="m in merchants" :key="m.id"><div class="flex items-center gap-2 border border-slate-200 rounded-xl p-2"><div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800 truncate" x-text="m.name"></p><p class="text-[11px]" :class="v2RoleOf('merchant', m.id) ? 'text-emerald-700' : 'text-rose-600'" x-text="v2RoleOf('merchant', m.id) ? ('🔑 Usuario: ' + v2RoleOf('merchant', m.id).username) : '❌ Sin acceso seguro'"></p></div><button type="button" @click="adminMerchantTemp(m)" :disabled="v2Busy" class="bg-amber-500 disabled:opacity-50 text-white font-bold px-3 py-2 rounded-lg text-xs active:scale-95" x-text="v2RoleOf('merchant', m.id) ? '🔑 Clave temporal' : '🔑 Crear acceso'"></button></div></template></div>
 <template x-if="riders.length === 0"><p class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay repartidores registrados.</p></template>
 <template x-for="r in riders" :key="r.id">
 <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
-<div class="flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-bold text-slate-800 text-sm truncate" x-text="r.name"></p><p class="text-[11px] text-slate-500" x-text="'Usuario: ' + r.id + (r.phone ? ' · 📞 ' + r.phone : '')"></p></div><span :class="r.active === false ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" x-text="r.active === false ? 'Desactivado' : 'Activo'"></span></div>
+<div class="flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-bold text-slate-800 text-sm truncate" x-text="r.name"></p><p class="text-[11px] text-slate-500" x-text="'Usuario: ' + (v2RoleOf('rider', r.id) ? String(v2RoleOf('rider', r.id).username).replace(/^rider\./, '') : r.id) + (r.phone ? ' · 📞 ' + r.phone : '')"></p></div><span :class="r.active === false ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" x-text="r.active === false ? 'Desactivado' : 'Activo'"></span></div>
 <p class="text-[11px] text-slate-400" x-text="riderBusyCount(r.id) + ' pedido(s) en curso'"></p>
 <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
 <button @click="resetRiderPass(r)" class="bg-amber-100 text-amber-800 rounded-lg py-2">🔑 Clave temporal</button>
@@ -2357,6 +2366,7 @@ const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, 
 const TRK = { map: null, marker: null, trail: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
 // ================= GOLOSA V2: alarmas, flujo comercio→repartidor→cliente, soporte =================
 const LEGACY_LOGIN = true; // ← pon false cuando todos los comercios y repartidores ya tengan su cuenta segura
+window.addEventListener('fb-denied', () => { V2.denied = Date.now(); });
 const V2 = { timers: {}, muted: {}, ctx: null, audio: null, unlocked: false, seen: {}, codeBusy: {}, prevCust: null, supKey: '', supUnsub: null, supGot: false, supReady: false, supLatest: 0, alertSig: '', notifTag: {} };
 function v2Ctx() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!V2.ctx) V2.ctx = new C(); if (V2.ctx.state === 'suspended') V2.ctx.resume(); return V2.ctx; } catch (e) { return null; } }
 function v2Tone(c, t, f, d, type, vol) { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + 0.015); g.gain.setValueAtTime(Math.max(vol, 0.0002), t + Math.max(0.02, d - 0.04)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03); }
@@ -3779,7 +3789,7 @@ if (!this.checkoutValid) return;
 this.busy = true; this.checkoutMsg = '';
 const now = Date.now();
 const activeMerchant = this.merchants.find(m => m.id === this.selectedMerchantId) || this.merchants[0] || null;
-const order = { merchantId: activeMerchant ? activeMerchant.id : '', merchantName: activeMerchant ? activeMerchant.name : 'Golosa Restaurante', merchantZone: activeMerchant ? activeMerchant.zone : 'Comayagüela', merchantCommissionPct: activeMerchant ? Number(activeMerchant.commissionPct)||0 : 0, customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
+const order = { merchantId: activeMerchant ? activeMerchant.id : 'golosa-default', merchantName: activeMerchant ? activeMerchant.name : 'Golosa Restaurante', merchantZone: activeMerchant ? activeMerchant.zone : 'Comayagüela', merchantCommissionPct: activeMerchant ? Number(activeMerchant.commissionPct)||0 : 0, customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
 if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.grandTotal; }
 order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee; order.custPhoto = (this.cust && this.cust.photo) || '';
 try { await window.FB.ensureAnon(); order.custUid = window.FB.uid(); } catch (e) {}
@@ -4145,7 +4155,7 @@ v2Tick() {
     else if (this.role === 'rider') this.v2TickRider(alerts);
     else if (this.role === 'customer') this.v2TickCust(alerts);
     this.v2TickSupport(alerts);
-    this.v2Isolate(); this.v2IsoCust();
+    this.v2Isolate(); this.v2IsoCust(); this.v2WarnTick();
     const dec = this.v2Decorate(alerts), sig = JSON.stringify(dec);
     if (sig !== V2.alertSig) { V2.alertSig = sig; this.v2Alerts = dec; }
   } catch (e) { console.error('v2Tick', e); }
@@ -4761,6 +4771,79 @@ async v2TogglePremium(row) {
   try { if (row.kind === 'rider') await window.FB.updateRider(row.id, f); else await window.FB.saveMerchantPrivate(row.id, f); this.showNotification(row.premium ? 'Premium quitado' : '⭐ Premium activado por 30 días'); }
   catch (er) { this.showNotification(this.fbErr(er, 'No se pudo cambiar')); }
 }
+,
+// =====================================================================
+// V4: diagnóstico de permisos, alarmas del cliente y claves temporales de comercios
+// =====================================================================
+v2Warn: '',
+V2warnClose() { V2.denied = 0; this.v2Warn = ''; },
+v2WarnTick() {
+  let w = '';
+  if (V2.denied && Date.now() - V2.denied < 60000 && this.role) {
+    if (this.role === 'seller' || this.role === 'rider') w = this.v2Auth === 'fb' ? '⚠️ Tu cuenta no tiene permiso para ver los pedidos. Avisa al administrador: tu acceso puede estar mal vinculado.' : '⚠️ Tu acceso antiguo ya no tiene permiso. Pídele a tu administrador tu usuario y clave nuevos para recibir pedidos.';
+    else if (this.role === 'admin') w = this.v2Auth !== 'fb' ? '⚠️ Entraste con la clave antigua. Cierra sesión y entra con tu correo y contraseña de Firebase.' : '⚠️ Firebase rechazó una consulta. Revisa que las reglas tengan el UID de tu cuenta de administrador.';
+  }
+  if (w !== this.v2Warn) this.v2Warn = w;
+},
+get v2OrderDiag() {
+  return (this.orders || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(o => {
+    const m = (this.merchants || []).find(x => x.id === o.merchantId), r = o.merchantId ? this.v2RoleOf('merchant', o.merchantId) : null;
+    return { id: o.id, who: o.customerName, t: new Date(o.createdAt).toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' }), status: o.status, shop: m ? m.name : (o.merchantName || '(sin comercio)'), mid: o.merchantId || '', access: r ? r.username : '' };
+  });
+},
+async adminMerchantTemp(m) {
+  if (this.role !== 'admin') return;
+  if (this.v2Auth !== 'fb') { this.showNotification('Entra con tu correo y contraseña de Firebase para crear accesos'); return; }
+  const cur = this.v2RoleOf('merchant', m.id);
+  if (cur && !window.confirm('«' + m.name + '» ya tiene el usuario «' + cur.username + '».\nSe creará un usuario y una clave temporal NUEVOS y el anterior dejará de funcionar.\n¿Continuar?')) return;
+  const base = (cur ? String(cur.username).replace(/\.\d{2,3}$/, '') : this.v2SlugUser(m.name)) || ('comercio.' + String(m.id).slice(-4));
+  const pass = this.genPass();
+  this.v2Busy = true;
+  try {
+    let uid = '', user = '';
+    for (let i = 0; i < 6 && !uid; i++) {
+      user = (cur || i > 0) ? base + '.' + (10 + Math.floor(Math.random() * 90)) : base;
+      try { uid = await window.FB.createAccess(user, pass); }
+      catch (e) { if (!(e && e.code === 'auth/email-already-in-use')) throw e; }
+    }
+    if (!uid) throw new Error('No se pudo generar un usuario libre');
+    for (const r of (this.userRoles || []).filter(x => x.role === 'merchant' && x.merchantId === m.id)) { try { await window.FB.deleteRole(r.id); } catch (e) {} }
+    await window.FB.bindRole(uid, { role: 'merchant', merchantId: m.id, username: user });
+    this.v2Cred = { kind: 'Comercio', name: m.name, user: user, pass: pass };
+    this.showNotification('✅ Usuario y clave temporal listos para ' + m.name);
+  } catch (e) { this.showNotification(this.v2AccessErr(e)); }
+  this.v2Busy = false;
+},
+v2TickCust(alerts) {
+  const list = this.myOrders || [], prev = V2.prevCust, cur = {};
+  list.forEach(o => {
+    cur[o.id] = { s: o.status, rid: !!o.riderId, a: !!o.atMerchantAt, h: !!o.handedAt, p: !!o.pickedAt, r: !!o.arrivedAt };
+    const b = prev && prev[o.id];
+    if (b) {
+      if (o.status === 'confirmed' && b.s === 'pending') { v2Play('msg'); this.showNotification('✅ ¡El comercio aceptó tu pedido!'); v2Notify('✅ Pedido aceptado', 'El comercio ya está preparando tu pedido', 'c' + o.id); }
+      if (o.status === 'rejected' && b.s !== 'rejected') { v2Play('arrive'); this.showNotification('❌ El comercio no pudo aceptar tu pedido'); v2Notify('❌ Pedido rechazado', 'El comercio no pudo aceptar tu pedido', 'x' + o.id); }
+      if (o.riderId && !b.rid) { v2Play('msg'); this.showNotification('🛵 Tu pedido ya tiene repartidor'); v2Notify('🛵 Ya tienes repartidor', 'Pronto saldrá por tu pedido', 'rd' + o.id); }
+      if (o.atMerchantAt && !b.a) { v2Play('msg'); this.showNotification('🏪 Tu repartidor llegó al comercio'); v2Notify('🏪 Tu repartidor llegó al comercio', 'Ya está por recoger tu pedido', 'a' + o.id); }
+      if (o.pickedAt && !b.p) { v2Play('msg'); this.showNotification('🛵 ¡Tu pedido va en camino! Ya puedes ver al repartidor'); v2Notify('🛵 Tu pedido va en camino', 'Ya puedes ver al repartidor en el mapa', 'p' + o.id); }
+      if (o.status === 'delivered' && b.s !== 'delivered') { v2Play('msg'); v2Notify('🎉 Pedido entregado', '¡Buen provecho!', 'd' + o.id); }
+    }
+    if ((o.status === 'confirmed' || o.status === 'on_the_way') && !o.delCodeH && !V2.codeBusy[o.id]) this.v2NewCode(o, true);
+    if (o.status === 'on_the_way') {
+      const me = Number.isFinite(o.custLat) ? [o.custLat, o.custLng] : (this.custGps ? [this.custGps.lat, this.custGps.lng] : null);
+      if (me && Number.isFinite(o.riderLat) && this.v2Picked(o) && !o.arrivedAt && !V2.seen['near' + o.id] && this.distM(o.riderLat, o.riderLng, me[0], me[1]) < 300) {
+        V2.seen['near' + o.id] = 1; v2Play('pit'); this.showNotification('🛵 ¡Tu repartidor está cerca!'); v2Notify('🛵 Tu repartidor está cerca', 'Ten listo tu código de seguridad', 'n' + o.id);
+      }
+    }
+  });
+  V2.prevCust = cur;
+  const arr = list.filter(o => o.status === 'on_the_way' && o.arrivedAt && !V2.muted['pit' + o.id]);
+  if (arr.length) {
+    v2Loop('pit', 'pit');
+    const code = this.v2CodeOf(arr[0]);
+    alerts.push({ key: 'pit', icon: '🛵', text: '¡Tu repartidor llegó!', sub: code ? 'Dale tu código de seguridad: ' + code : 'Sal a recibir tu pedido', mutable: true, ids: arr.map(o => 'pit' + o.id), color: 'bg-emerald-600', go: 'status' });
+    this.v2NotifyOnce('arr:' + arr[0].id, '🛵 ¡Tu repartidor llegó!', code ? 'Tu código: ' + code : 'Sal a recibir tu pedido');
+  } else v2Stop('pit');
+}
 
 }
 }
@@ -4782,7 +4865,7 @@ const FBCFG = {
 };
 const app = initializeApp(FBCFG);
 const db = getFirestore(app);
-const err = e => console.error("Firestore:", e);
+const err = e => { console.error("Firestore:", e); try { if (e && e.code === "permission-denied") window.dispatchEvent(new CustomEvent("fb-denied", { detail: e.message || "" })); } catch (x) {} };
 const toList = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 async function api(action, data) {
   const [f, a] = await Promise.all([import(FN_URL), import(AUTH_URL)]);
