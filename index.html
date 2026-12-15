@@ -688,9 +688,16 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div style="width:100%;max-width:28rem;display:flex;flex-direction:column;gap:10px">
 <template x-for="a in v2Alerts.filter(x => v2Min[x.key] !== x.sig)" :key="a.key"><div :style="'background:' + a.bg + ';color:#fff;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.65);border:3px solid rgba(255,255,255,.55)'">
 <div style="display:flex;gap:14px;align-items:center"><span style="font-size:52px;line-height:1" x-text="a.icon"></span><div style="min-width:0"><p style="font-weight:900;font-size:21px;line-height:1.15" x-text="a.text"></p><p style="font-size:14px;opacity:.95;margin-top:6px;line-height:1.3" x-text="a.sub"></p></div></div>
+<div x-show="a.detail || a.note || a.addr" style="margin-top:12px;background:rgba(0,0,0,.22);border-radius:16px;padding:12px;font-size:14px;line-height:1.35">
+<p x-show="a.detail" style="font-weight:700" x-text="'🍽 ' + a.detail"></p>
+<p x-show="a.addr" style="margin-top:4px" x-text="'📍 ' + a.addr"></p>
+<p x-show="a.pay" style="margin-top:4px" x-text="a.pay"></p>
+<p x-show="a.note" style="margin-top:8px;background:#fff;color:#111827;border-radius:10px;padding:8px 10px;font-weight:800" x-text="'📝 Nota: ' + a.note"></p>
+</div>
 <div style="display:flex;gap:10px;margin-top:16px">
 <button type="button" x-show="a.act" @click.stop="v2Act(a)" style="flex:1.5;background:#fff;color:#111827;font-weight:900;font-size:17px;padding:16px 8px;border-radius:18px" x-text="a.actLabel"></button>
 <button type="button" x-show="a.act !== 'mute'" @click.stop="v2Go(a)" style="flex:1;background:rgba(0,0,0,.28);color:#fff;font-weight:800;font-size:16px;padding:16px 8px;border-radius:18px">👁 Ver</button>
+<button type="button" x-show="a.key === 'pending'" @click.stop="v2Reject(a)" style="background:rgba(0,0,0,.28);color:#fff;font-weight:800;font-size:16px;padding:16px 14px;border-radius:18px" aria-label="Rechazar">✖</button>
 <button type="button" x-show="a.mutable && a.act !== 'mute'" @click.stop="v2Mute(a)" style="background:rgba(0,0,0,.28);color:#fff;font-weight:800;font-size:16px;padding:16px 14px;border-radius:18px" aria-label="Silenciar">🔕</button>
 </div></div></template>
 </div></div>
@@ -1305,7 +1312,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p class="text-[11px] text-slate-600">② Después entregarás a: <b x-text="o.customerName"></b> (datos abajo)</p>
 </div>
 
-<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p x-show="o.wholesale" class="inline-block text-[10px] font-extrabold bg-violet-100 text-violet-800 rounded-full px-2 py-0.5 mb-1">🏭 Compra de un comercio</p><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 El cliente compartió su GPS (verás el punto exacto en el mapa)' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
@@ -1574,7 +1581,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
-<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
+<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="merchantKind = 'wholesale'; resetMerchantForm(); activeTab = 'merchants'" aria-label="Proveedores mayoristas" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏭</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
 <button x-show="role === 'admin'" @click="showThemes = true" aria-label="Temas de la app" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition text-base">🎨</button>
 <button @click="openSearch()" aria-label="Buscar" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
 </div>
@@ -1859,9 +1866,12 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 
 <!-- COMERCIOS / SUPER-ADMIN · FASE 1 -->
 <div x-show="activeTab === 'merchants' && role === 'admin'" x-cloak class="space-y-4">
- <div><h2 class="font-bold text-slate-800 text-base">🏪 Comercios afiliados</h2><p class="text-xs text-slate-500">Control maestro de publicación, zonas, tarifas y cuotas semanales</p></div>
+ <div><h2 class="font-bold text-slate-800 text-base" x-text="merchantKind === 'wholesale' ? '🏭 Proveedores mayoristas' : '🏪 Comercios afiliados'"></h2><p class="text-xs text-slate-500" x-text="merchantKind === 'wholesale' ? 'Solo los comercios ven lo que venden. Mismas funciones que un comercio: catálogo, pedidos y aprobación.' : 'Control maestro de publicación, zonas, tarifas y cuotas semanales'"></p></div>
+ <div class="grid grid-cols-2 gap-2"><button type="button" @click="merchantKind = 'retail'; resetMerchantForm()" :class="merchantKind === 'retail' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="py-2 rounded-xl text-xs font-bold">🏪 Comercios</button><button type="button" @click="merchantKind = 'wholesale'; resetMerchantForm()" :class="merchantKind === 'wholesale' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="py-2 rounded-xl text-xs font-bold">🏭 Mayoristas</button></div>
  <form @submit.prevent="saveMerchant()" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
-  <p class="font-bold text-sm text-slate-800" x-text="merchantForm.id ? 'Editar comercio' : 'Crear comercio' "></p>
+  <p class="font-bold text-sm text-slate-800" x-text="(merchantForm.id ? 'Editar ' : 'Crear ') + (merchantForm.kind === 'wholesale' ? 'proveedor mayorista' : 'comercio')"></p>
+  <select x-model="merchantForm.kind" class="w-full text-base p-2.5 border rounded-xl"><option value="retail">🏪 Comercio / restaurante (lo ven los clientes)</option><option value="wholesale">🏭 Proveedor mayorista</option></select>
+  <div x-show="merchantForm.kind === 'wholesale'" class="space-y-1"><label class="block text-xs font-bold text-slate-600">¿Quién puede ver a este proveedor?</label><select x-model="merchantForm.audience" class="w-full text-base p-2.5 border rounded-xl"><option value="merchants">🏪 Solo comercios</option><option value="premium">⭐ Solo comercios Premium</option><option value="public">🌎 Comercios y clientes (todos)</option></select><p class="text-[10px] text-slate-500">Lo puedes cambiar cuando quieras desde la lista. Premium usa el plan Premium de cada comercio.</p></div>
   <input x-model="merchantForm.name" required maxlength="80" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border rounded-xl">
   <textarea x-model="merchantForm.description" rows="2" placeholder="Descripción del comercio" class="w-full text-base p-2.5 border rounded-xl"></textarea>
   <input x-model="merchantForm.address" placeholder="Dirección" class="w-full text-base p-2.5 border rounded-xl">
@@ -1881,13 +1891,57 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
   <p class="text-[10px] text-slate-500">Si no se carga una foto oficial, se conserva la primera foto del menú anterior como portada temporal.</p>
   <div class="flex gap-2"><button class="flex-1 bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs" type="submit">Guardar comercio</button><button type="button" @click="resetMerchantForm()" class="px-3 bg-slate-100 rounded-xl text-xs font-bold">Limpiar</button></div>
  </form>
- <template x-for="m in merchants" :key="m.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+ <template x-for="m in merchantsByKind" :key="m.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
   <div class="flex gap-3"><img :src="m.cover || m.tempCover || ''" x-show="m.cover || m.tempCover" class="w-16 h-16 rounded-xl object-cover"><div class="min-w-0 flex-1"><b class="text-sm" x-text="m.name"></b><p class="text-xs text-slate-500" x-text="m.zone + ' · ' + (m.address || 'Sin dirección')"></p><p class="text-[10px] text-slate-500" x-text="m.cover ? 'Foto oficial protegida' : 'Foto temporal del menú anterior'"></p></div></div>
+  <div x-show="m.kind === 'wholesale'" class="bg-violet-50 border border-violet-200 rounded-xl p-2 space-y-1"><p class="text-[11px] font-bold text-violet-900">👁 Quién lo ve</p><select :value="m.audience || 'merchants'" @change="setMerchantAudience(m, $event.target.value)" class="w-full text-sm p-2 border rounded-lg bg-white"><option value="merchants">🏪 Solo comercios</option><option value="premium">⭐ Solo comercios Premium</option><option value="public">🌎 Comercios y clientes (todos)</option></select></div>
   <div class="grid grid-cols-2 gap-2 text-xs"><span class="bg-slate-50 p-2 rounded-lg">Envío: <b x-text="formatMoney(m.shipFee || 0)"></b></span><span class="bg-slate-50 p-2 rounded-lg">Comisión: <b x-text="(m.commissionPct || 0) + '%' "></b></span></div>
   <div class="flex flex-wrap gap-2"><span class="w-full text-[11px] font-bold" :class="merchantHasGps(m) ? 'text-emerald-700' : 'text-rose-600'" x-text="merchantHasGps(m) ? ('📍 GPS: ' + Number(m.lat).toFixed(5) + ', ' + Number(m.lng).toFixed(5) + (m.phone ? ' · 📞 ' + m.phone : '')) : ('⚠️ Sin ubicación GPS' + (m.phone ? ' · 📞 ' + m.phone : ' · sin teléfono'))"></span><button @click="adminSetMerchantLoc(m)" class="bg-amber-100 text-amber-900 rounded-lg px-3 py-2 text-xs font-bold">📍 Fijar ubicación</button><a x-show="merchantHasGps(m)" :href="mapsLink(m.lat, m.lng)" target="_blank" rel="noopener" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-2 text-xs font-bold">🗺️ Ver</a><button @click="editMerchant(m)" class="bg-sky-100 text-sky-800 rounded-lg px-3 py-2 text-xs font-bold">Editar</button><button @click="toggleMerchantPublish(m)" class="rounded-lg px-3 py-2 text-xs font-bold" :class="m.status === 'published' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'" x-text="m.status === 'published' ? 'Publicado · pausar' : 'Oculto · publicar'"></button><button @click="merchantVisibility(m,'zone')" class="bg-violet-100 text-violet-800 rounded-lg px-3 py-2 text-xs font-bold">Solo zona</button><button @click="merchantVisibility(m,'all')" class="bg-slate-100 text-slate-700 rounded-lg px-3 py-2 text-xs font-bold">Todos</button></div>
  </article></template>
  <div class="bg-white border rounded-2xl p-4 space-y-2"><h3 class="font-bold text-sm">📸 Solicitudes de fotos</h3><template x-for="q in merchantPhotoRequests" :key="q.id"><div class="text-xs border-b py-2"><b x-text="q.merchantName"></b><p x-text="q.note || 'Solicita apoyo para fotografías' "></p><button @click="resolvePhotoRequest(q)" class="text-emerald-700 underline font-bold">Marcar atendida</button></div></template><p x-show="!merchantPhotoRequests.length" class="text-xs text-slate-400">No hay solicitudes pendientes.</p></div>
  <div class="bg-white border rounded-2xl p-4 space-y-2"><h3 class="font-bold text-sm">🧾 Contabilidad privada · cuota semanal</h3><p class="text-xs text-slate-500">Las comisiones se generan automáticamente al marcar una orden como entregada.</p><template x-for="a in merchantAccounting" :key="a.merchantId"><div class="flex justify-between text-xs border-b py-2"><span x-text="a.name + ' · ' + a.orders + ' pedidos' "></span><b x-text="formatMoney(a.commission)"></b></div></template></div>
+</div>
+
+<!-- MAYORISTAS (solo comercios) -->
+<div x-show="activeTab === 'wholesale' && role === 'seller' && !isSupplier" x-cloak class="space-y-4">
+ <div><h2 class="font-bold text-slate-800 text-base">🏭 Comerciante mayorista · público</h2><p class="text-xs text-slate-500">Aquí ves lo que venden los proveedores mayoristas y les compras para tu comercio. Los clientes no ven esta sección.</p></div>
+ <div class="grid grid-cols-2 gap-2">
+  <button type="button" @click="wsView = 'catalog'" :class="wsView === 'catalog' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="py-2 rounded-xl text-xs font-bold">🛒 Proveedores</button>
+  <button type="button" @click="wsView = 'orders'" :class="wsView === 'orders' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="relative py-2 rounded-xl text-xs font-bold">📦 Mis compras<span x-show="wsActiveCount > 0" class="ml-1 bg-rose-500 text-white text-[10px] rounded-full px-1.5" x-text="wsActiveCount"></span></button>
+ </div>
+ <div x-show="wsView === 'catalog'" class="space-y-3">
+  <p x-show="wholesalersList.length === 0" class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay proveedores mayoristas publicados.</p>
+  <template x-for="m in wholesalersList" :key="m.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+   <button type="button" @click="wsOpen(m)" class="flex gap-3 w-full text-left">
+    <img :src="m.cover || m.tempCover || ''" x-show="m.cover || m.tempCover" class="w-16 h-16 rounded-xl object-cover" alt="">
+    <div class="min-w-0 flex-1"><b class="text-sm" x-text="m.name"></b><p class="text-xs text-slate-500" x-text="m.description || 'Proveedor mayorista'"></p><p class="text-[11px] text-slate-400" x-text="(m.address || 'Sin dirección') + (m.phone ? ' · 📞 ' + m.phone : '')"></p></div>
+    <span class="text-xs font-bold text-violet-700" x-text="wsSel === m.id ? 'Cerrar ▲' : 'Ver ▼'"></span>
+   </button>
+   <div x-show="wsSel === m.id" x-cloak class="space-y-2 border-t pt-2">
+    <p x-show="wholesaleItems(m).length === 0" class="text-xs text-slate-400 text-center py-3">Este proveedor aún no tiene productos aprobados.</p>
+    <template x-for="p in wholesaleItems(m)" :key="p.id"><div class="flex gap-3 items-center bg-slate-50 rounded-xl p-2">
+     <img :src="p.image || (p.images && p.images[0]) || ''" x-show="p.image || (p.images && p.images[0])" class="w-14 h-14 rounded-lg object-cover" alt="">
+     <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-800" x-text="p.name"></p><p class="text-[11px] text-slate-500" x-text="p.desc || ''"></p><p class="text-sm font-extrabold text-violet-700" x-text="formatMoney(p.price)"></p></div>
+     <div class="flex items-center gap-2"><button type="button" @click="wsQty(p, -1)" class="w-8 h-8 rounded-full bg-white border font-bold">−</button><span class="w-6 text-center text-sm font-bold" x-text="(wsCartSup === p.merchantId && wsCart[p.id]) || 0"></span><button type="button" @click="wsQty(p, 1)" class="w-8 h-8 rounded-full bg-violet-700 text-white font-bold">+</button></div>
+    </div></template>
+    <div x-show="wsCartItems.length > 0" class="space-y-2 bg-violet-50 border border-violet-200 rounded-xl p-3">
+     <textarea x-model="wsNote" rows="2" maxlength="300" placeholder="Nota para el proveedor (opcional)" class="w-full text-base p-2 border rounded-xl"></textarea>
+     <div class="flex justify-between text-sm font-extrabold"><span>Total</span><span x-text="formatMoney(wsTotal)"></span></div>
+     <p class="text-[11px] text-slate-500">Pago contra entrega. El proveedor acepta o rechaza el pedido.</p>
+     <button type="button" @click="wsSend()" :disabled="wsBusy" class="w-full bg-violet-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm" x-text="wsBusy ? 'Enviando…' : '📨 Enviar pedido al proveedor'"></button>
+    </div>
+   </div>
+  </article></template>
+ </div>
+ <div x-show="wsView === 'orders'" class="space-y-3">
+  <p x-show="myWholesale.length === 0" class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no has hecho compras a proveedores.</p>
+  <template x-for="o in myWholesale" :key="o.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1.5">
+   <div class="flex justify-between items-start"><div><b class="text-sm" x-text="o.merchantName"></b><p class="text-[11px] text-slate-400" x-text="formatDateTime(new Date(o.createdAt).toISOString())"></p></div><span class="font-extrabold text-violet-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+   <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
+   <p x-show="o.note" class="text-xs bg-slate-50 border rounded-lg p-2" x-text="'📝 ' + o.note"></p>
+   <p class="text-xs font-bold" :class="o.status === 'rejected' ? 'text-rose-600' : (o.status === 'delivered' ? 'text-emerald-700' : 'text-amber-700')" x-text="wsStatusText(o)"></p>
+   <p x-show="(o.status === 'confirmed' || o.status === 'on_the_way') && v2CodeOf(o)" class="text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-lg p-2" x-text="'🔐 Código de entrega: ' + v2CodeOf(o) + ' (dáselo al repartidor)'"></p>
+  </article></template>
+ </div>
 </div>
 
 <!-- SOPORTE (vendedor / administrador) -->
@@ -2186,12 +2240,13 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <nav x-show="role === 'seller' || role === 'admin'" x-cloak class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
 <button @click="activeTab = 'orders'" :class="activeTab === 'orders' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Pedidos</span><span x-show="pendingOrders.length > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingOrders.length"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">💰</span><span>Ganancias</span></button>
-<button x-show="role === 'admin'" @click="activeTab = 'merchants'" :class="activeTab === 'merchants' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Comercios</span></button>
+<button x-show="role === 'admin'" @click="merchantKind = 'retail'; resetMerchantForm(); activeTab = 'merchants'" :class="activeTab === 'merchants' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Comercios</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'publications'" :class="activeTab === 'publications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span>Aprobar</span><span x-show="pendingPublications > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button>
 <button x-show="false" @click="activeTab = 'merchant'" :class="activeTab === 'merchant' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Mi comercio</span></button>
 <button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Catálogo</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" class="flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[11px] font-bold text-slate-600 leading-tight"><span x-text="'🛵 ' + v2Counts.rOn + '/' + v2Counts.rAct"></span><span x-text="'🏪 ' + v2Counts.mAll"></span></button>
 <button x-show="false" @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
+<button x-show="role === 'seller' && !isSupplier" @click="activeTab = 'wholesale'" :class="activeTab === 'wholesale' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🏭</span><span>Mayoristas</span><span x-show="wsActiveCount > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="wsActiveCount"></span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
 <button @click="activeTab = 'support'" :class="activeTab === 'support' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🎧</span><span>Soporte</span><span x-show="supUnreadTotal() > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="supUnreadTotal()"></span></button>
 </nav>
@@ -2487,7 +2542,20 @@ const V2_SND = {
   arrive:  { ms: 2700, f: (c, t) => { [784, 659, 523].forEach((fr, i) => v2Tone(c, t + i * 0.45, fr, 0.4, 'triangle', 0.8)); v2Tone(c, t + 1.5, 1046, 0.55, 'triangle', 0.8); }, vib: [300, 100, 300] },
   handoff: { ms: 2300, f: (c, t) => { [523, 659, 784, 1046].forEach((fr, i) => v2Tone(c, t + i * 0.2, fr, 0.25, 'square', 0.55)); }, vib: [250, 100, 250, 100, 250] }
 };
-function v2Play(kind) { const s = V2_SND[kind], c = v2Ctx(); if (!s || !c) return; try { s.f(c, c.currentTime + 0.03); } catch (e) {} try { if (navigator.vibrate && s.vib) navigator.vibrate(s.vib); } catch (e) {} }
+const V2_WAV = {};
+function v2WavUrl(kind) {
+  if (V2_WAV[kind]) return V2_WAV[kind];
+  const sr = 11025, out = []; let ph = 0;
+  const push = (f, n) => { for (let i = 0; i < n; i++) { ph += f / sr; const v = f ? (Math.sin(2 * Math.PI * ph) > 0 ? 1 : -1) : 0; const env = Math.min(1, i / 150, (n - i) / 150); out.push(128 + Math.round(v * env * 100)); } };
+  if (kind === 'siren') { for (let k = 0; k < 3; k++) for (let i = 0; i < 40; i++) { const x = i < 20 ? i / 20 : (40 - i) / 20; push(700 + 800 * x, 220); } }
+  else { const seq = { rider: [988, 1319, 988, 1319, 1568], pit: [1800, 0, 1800, 0, 1800], arrive: [784, 659, 523, 1046], handoff: [523, 659, 784, 1046] }[kind] || [880, 659]; seq.forEach(f => push(f, Math.round(sr * 0.28))); }
+  const n = out.length, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, out[i]);
+  return (V2_WAV[kind] = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+}
+function v2PlayFallback(kind) { try { const a = new Audio(v2WavUrl(kind)); a.volume = 1; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function v2Play(kind) { const s = V2_SND[kind], c = v2Ctx(); if (!s) return; if (!c || c.state !== 'running') { v2PlayFallback(kind); try { if (navigator.vibrate && s.vib) navigator.vibrate(s.vib); } catch (e) {} return; } try { s.f(c, c.currentTime + 0.03); } catch (e) {} try { if (navigator.vibrate && s.vib) navigator.vibrate(s.vib); } catch (e) {} }
 function v2Loop(key, kind) { if (V2.timers[key]) return; const s = V2_SND[kind]; v2Play(kind); V2.timers[key] = setInterval(() => v2Play(kind), Math.max(1300, s.ms)); }
 function v2Stop(key) { if (V2.timers[key]) { clearInterval(V2.timers[key]); delete V2.timers[key]; } }
 function v2Notify(title, body, tag) {
@@ -2676,7 +2744,8 @@ ingredientForm: { name: '', totalCost: 0, units: 1, unitType: 'unidades', durabi
 dishForm: { name: '', price: 0, image: '', desc: '', recipe: [], comps: [] },
 
 initApp() {
-this.loadStoredData(); this.loadBuild();
+const safe = f => { try { f(); } catch (e) { console.error('initApp', e); } };
+safe(() => this.loadStoredData()); safe(() => this.loadBuild());
 try {
   const s = localStorage.getItem('sabor_customer');
   if (s) {
@@ -2684,7 +2753,7 @@ try {
     if (this.cust && !this.cust.address) this.cust.address = '';
   }
 } catch (e) {}
-this.restoreCustDraft(); this.bindCustDraft(); this.loadCashClosures(); this.bindInlineTrack(); this.v2Init();
+safe(() => this.restoreCustDraft()); safe(() => this.bindCustDraft()); safe(() => this.loadCashClosures()); safe(() => this.bindInlineTrack()); safe(() => this.v2Init());
 try {
   const coverSeen = localStorage.getItem('golosa_cover_seen') === '1';
   if (!coverSeen) { this.authView = 'home'; localStorage.setItem('golosa_cover_seen', '1'); }
@@ -2696,8 +2765,8 @@ if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
 role: null, authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
 cust: null, custForm: { name: '', phone: '', pass: '', ref: '' }, showCustPass: false,
-menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
-orders: [], newOrderBanner: null, audioCtx: null, unsubs: [],
+menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
+orders: [], newOrderBanner: null, audioCtx: null, unsubs: [], baseUnsubs: [], wholesalers: [], wholesaleProducts: [], myWholesale: [], wsView: 'catalog', wsSel: '', wsCart: {}, wsCartSup: '', wsNote: '', wsBusy: false, merchantKind: 'retail',
 WA: '50494149886',
 SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
 async sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); },
@@ -2714,11 +2783,13 @@ fbErr(e, fallback) {
 },
 
 fbInit() {
-window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; if (!this.selectedMerchantId && this.merchants.length && this.role !== 'seller') this.selectedMerchantId = this.merchants[0].id; });
-if (window.FB.watchMerchants) this.unsubs.push(window.FB.watchMerchants(async l => { this.merchants = this.v2MerchantsFor(l); if (!this.selectedMerchantId && l.length && this.role !== 'seller') this.selectedMerchantId = l[0].id; if (this.role === 'seller' && l.length) { const sm=l.find(x=>String(x.sellerName||'').trim().toLowerCase()===String(this.sellerName||'').trim().toLowerCase())||l.find(x=>x.id===this.selectedMerchantId)||null; if(sm){ this.selectedMerchantId=sm.id; this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''}; } } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true, createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
-if (window.FB.watchPhotoRequests) this.unsubs.push(window.FB.watchPhotoRequests(l => { this.merchantPhotoRequests = l.filter(x => x.status !== 'done'); }));
-if (window.FB.watchMerchantProducts) this.unsubs.push(window.FB.watchMerchantProducts(l => { this.merchantProducts = this.v2ProductsFor(l); }));
+this.fbStop();
+this.baseUnsubs.push(window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; if (!this.selectedMerchantId && this.merchants.length && this.role !== 'seller') this.selectedMerchantId = this.merchants[0].id; }));
+if (window.FB.watchMerchants) this.baseUnsubs.push(window.FB.watchMerchants(async l => { l = this.v2NoWholesale(l); this.merchants = this.v2MerchantsFor(l); if (!this.selectedMerchantId && l.length && this.role !== 'seller') this.selectedMerchantId = l[0].id; if (this.role === 'seller' && l.length) { const sm=l.find(x=>String(x.sellerName||'').trim().toLowerCase()===String(this.sellerName||'').trim().toLowerCase())||l.find(x=>x.id===this.selectedMerchantId)||null; if(sm){ this.selectedMerchantId=sm.id; this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''}; } } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true,audience:'public',kind:'retail', createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
+if (window.FB.watchPhotoRequests) this.baseUnsubs.push(window.FB.watchPhotoRequests(l => { this.merchantPhotoRequests = l.filter(x => x.status !== 'done'); }));
+if (window.FB.watchMerchantProducts) this.baseUnsubs.push(window.FB.watchMerchantProducts(l => { this.merchantProducts = this.v2ProductsFor(l); }));
 },
+fbStop() { (this.baseUnsubs || []).forEach(u => { try { u(); } catch (e) {} }); this.baseUnsubs = []; },
 preferredAuthView() {
   let p = ''; try { p = localStorage.getItem('golosa_preferred_profile') || ''; } catch (e) {}
   return p === 'customer' ? 'custLogin' : (p === 'seller' ? 'sellerLogin' : (p === 'rider' ? 'riderLogin' : (p === 'admin' ? 'adminLogin' : 'home')));
@@ -3475,7 +3546,7 @@ this.showTrack = false; this.trackInline = false; this.trackDestMode = 'customer
 },
 // =================== FIN REPARTIDOR ===================
 build: { price: 60, options: [] }, menuBuild: { price: 60, options: [] }, newOpt: { name: '', cat: 'Proteína' },
-customCart: [], showItem: false, itemSel: null, itemComps: [], showBuild: false, buildSel: {}, buildMsg: '', showThanks: false, nowTs: Date.now(), timerId: null,
+customCart: [], showItem: false, itemSel: null, itemComps: [], showBuild: false, buildSel: {}, buildMsg: '', showThanks: false, nowTs: Date.now(), timerId: null, orderLive: null, orderLiveUn: null,
 loadBuild() { try { const b = localStorage.getItem('sabor_build'); if (b) this.build = JSON.parse(b); } catch (e) {} },
 saveBuild() { try { localStorage.setItem('sabor_build', JSON.stringify(this.build)); } catch (e) {} },
 addOpt() {
@@ -3509,12 +3580,37 @@ if (!this.buildValid) { this.buildMsg = 'Elige 1 huevo, de 1 a 3 complementos y 
 this.customCart.push({ name: 'Desayuno a tu gusto: ' + this.buildEgg + ' · ' + this.buildComps.join(', ') + ' · ' + this.buildSide, price: this.buildPrice, qty: 1 });
 this.showBuild = false;
 },
-startThanks() {
-this.showThanks = true; this.nowTs = Date.now();
-if (this.timerId) clearInterval(this.timerId);
-this.timerId = setInterval(() => { this.nowTs = Date.now(); }, 1000);
+startThanks() { this.showThanks = true; this.startClock(); },
+startClock() { this.nowTs = Date.now(); if (this.timerId) clearInterval(this.timerId); this.timerId = setInterval(() => { this.nowTs = Date.now(); }, 1000); },
+stopClock() { if (this.timerId) { clearInterval(this.timerId); this.timerId = null; } },
+orderKey() { return 'golosa_last_order_v1_' + ((this.cust && this.cust.phone) || ''); },
+rememberOrder(o) { try { if (o) localStorage.setItem(this.orderKey(), JSON.stringify(o)); } catch (e) {} },
+forgetOrder() { try { localStorage.removeItem(this.orderKey()); } catch (e) {} },
+isActiveOrder(o) { return !!o && (o.status === 'pending' || o.status === 'confirmed' || o.status === 'on_the_way'); },
+watchLiveOrder(id) {
+if (this.orderLiveUn) { try { this.orderLiveUn(); } catch (e) {} this.orderLiveUn = null; }
+if (!id || !window.FB || !window.FB.watchOrder) return;
+const un = window.FB.watchOrder(id, d => { if (!d) return; this.orderLive = d; if (this.isActiveOrder(d)) this.rememberOrder(d); else this.forgetOrder(); });
+this.orderLiveUn = un; this.unsubs.push(un);
 },
-get currentOrder() { if (!this.orderSent) return null; return this.myOrders.find(x => x.createdAt === this.orderSent.createdAt) || this.orderSent; },
+restoreOrder() {
+let o = null; try { o = JSON.parse(localStorage.getItem(this.orderKey()) || 'null'); } catch (e) {}
+if (!o) return;
+if (o.createdAt && this.isActiveOrder(o) && Date.now() - o.createdAt < 12 * 3600 * 1000) { this.orderSent = o; this.startClock(); this.watchLiveOrder(o.id); }
+else this.forgetOrder();
+},
+syncOrderFromList(l) {
+const list = l || [];
+let cur = this.orderSent;
+if (cur) {
+const m = list.find(x => x.createdAt === cur.createdAt);
+if (m) { if (!cur.id) { this.orderSent = Object.assign({}, cur, { id: m.id }); } if (this.isActiveOrder(m)) this.rememberOrder(m); else this.forgetOrder(); cur = m; }
+if (this.isActiveOrder(cur) || this.isActiveOrder(this.orderLive)) return;
+}
+const act = list.find(o => this.isActiveOrder(o));
+if (act && (!this.orderSent || act.createdAt !== this.orderSent.createdAt)) { this.orderSent = act; this.rememberOrder(act); this.startClock(); this.watchLiveOrder(act.id); }
+},
+get currentOrder() { if (!this.orderSent) return null; return this.myOrders.find(x => x.createdAt === this.orderSent.createdAt) || (this.orderLive && this.orderLive.createdAt === this.orderSent.createdAt ? this.orderLive : null) || this.orderSent; },
 get remainingSecs() { const o = this.currentOrder; if (!o) return 0; return Math.max(0, Math.ceil(((o.etaAt || (o.createdAt + 900000)) - this.nowTs) / 1000)); },
 get etaMinutes() { return Math.ceil(this.remainingSecs / 60); },
 get sellerMerchantRec() { return (this.merchants || []).find(x => x.id === this.selectedMerchantId) || null; },
@@ -3562,7 +3658,8 @@ this.startCustomer();
 },
 startCustomer() {
 this.role = 'customer'; this.authError = '';
-if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; }));
+this.restoreOrder();
+if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; this.syncOrderFromList(l); }));
 this.startConfig(); this.custSyncProfile();
 try { this.offersSeen = JSON.parse(localStorage.getItem('sabor_offers_seen_' + this.cust.phone) || '[]'); } catch (e) { this.offersSeen = []; }
 if (window.FB) this.unsubs.push(window.FB.watchOffers(this.cust.phone, (l, added) => {
@@ -3580,13 +3677,20 @@ if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kin
 this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'dashboard'; this.authError = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
 },
 startStaff() {
+try { if (window.FB) this.fbInit(); } catch (e) {}
+try { if (this.role === 'admin' && window.FB && window.FB.ensureAudience) window.FB.ensureAudience().then(r => { if (r && !r.skipped && (r.merchants || r.products)) this.showNotification('✅ Visibilidad preparada: ' + r.merchants + ' comercios, ' + r.products + ' productos'); }).catch(e => console.warn('ensureAudience', e)); } catch (e) {}
 try { this.audioCtx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)(); this.audioCtx.resume(); } catch (e) {}
 try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
 if (window.FB) this.unsubs.push(window.FB.watchOrders((list, added) => {
 this.orders = this.v2OrdersFor(list);
-added.filter(o => o.status === 'pending' && (this.role !== 'seller' || this.v2Own(o))).forEach(o => this.notifyOrder(o));
+this.checkNewPending(list, added);
 }));
 if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
+if (this.role === 'seller' && window.FB && window.FB.watchWholesalers) {
+this.unsubs.push(window.FB.watchWholesalers(l => { this.wholesalers = l; }));
+this.unsubs.push(window.FB.watchWholesaleProducts(l => { this.wholesaleProducts = l; }));
+this.unsubs.push(window.FB.watchMyWholesale(l => { this.notifyWholesale(l); this.myWholesale = l; }));
+}
 this.startConfig(); if (window.FB) this.unsubs.push(window.FB.watchPayments(null, l => { this.payments = l; }));
 if (window.FB) this.unsubs.push(window.FB.watchResets(l => { this.resets = l; }));
 if (window.FB && window.FB.watchMerchantPrivate) this.unsubs.push(window.FB.watchMerchantPrivate(l => { const mp = {}; l.forEach(x => { mp[x.id] = x; }); this.merchantPriv = mp; }));
@@ -3599,15 +3703,25 @@ else if (r.firstOrder && !r.rewardSent && this.inRange(r)) { this.showNotificati
 });
 }));
 },
+checkNewPending(list, added) {
+const seen = this._seenPend || (this._seenPend = {});
+const mine = o => !!o && o.status === 'pending' && (this.role !== 'seller' || this.v2Own(o));
+const initial = !this._pendInit; this._pendInit = true;
+const fresh = [];
+(list || []).forEach(o => { if (o.status === 'pending') { if (!seen[o.id] && mine(o) && (this.role === 'seller' || !initial)) fresh.push(o); seen[o.id] = 1; } });
+(added || []).forEach(o => { if (mine(o) && !fresh.some(x => x.id === o.id)) fresh.push(o); });
+if (fresh.length) this.notifyOrder(fresh[fresh.length - 1]);
+try { this.v2Tick(); } catch (e) {}
+},
 notifyOrder(o) {
 this.newOrderBanner = 'Nuevo pedido de ' + o.customerName + ' (' + this.formatMoney(o.total) + ')';
-this.playTone();
+if (this.role !== 'seller') this.playTone();
 try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
 try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Nuevo pedido', { body: o.customerName + ': ' + this.itemsText(o) }); } catch (e) {}
 },
 playTone() {
 try {
-const ctx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)(); this.audioCtx = ctx;
+const ctx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)(); this.audioCtx = ctx; if (ctx.state === 'suspended') ctx.resume();
 const notes = [659, 784, 988, 784, 988, 1319]; let t = ctx.currentTime;
 for (let r = 0; r < 2; r++) notes.forEach(f => {
 const o = ctx.createOscillator(), g = ctx.createGain();
@@ -3623,7 +3737,9 @@ if (window.FB && window.FB.setScope) window.FB.setScope({}); this.v2Auth = ''; t
 if (window.FB && window.FB.SECURE) window.FB.googleSignOut().catch(() => {});
 this.riderCleanup(); this.closeTrack();
 this.unsubs.forEach(u => { try { u(); } catch (e) {} }); this.unsubs = [];
+this.stopClock(); this.orderLive = null; this.orderLiveUn = null; this.showThanks = false; this._seenPend = {}; this._pendInit = false; this.newOrderBanner = null; this.wholesalers = []; this.wholesaleProducts = []; this.myWholesale = []; this.wsSel = ''; this.wsCart = {}; this.wsCartSup = ''; this.wsView = 'catalog'; V2.wsPrev = null;
 this.role = null; this.authView = this.preferredAuthView(); if (this.authView === 'riderLogin') this.riderLoadDev(); this.authPass = ''; this.authName = ''; this.orders = []; this.myOrders = []; this.offers = []; this.referrals = []; this.cart = {}; this.orderSent = null; this.showCustPass = false;
+try { if (window.FB) this.fbInit(); } catch (e) {}
 },
 itemsText(o) { return (o.items || []).map(i => i.qty + ' x ' + i.name + (i.note ? ' (' + i.note + ')' : '')).join(', '); },
 // ---------- Persistencia local del cliente ----------
@@ -3839,7 +3955,7 @@ get sellerProducts() { return (this.merchantProducts || []).filter(p => p.mercha
 resetProductForm() { this.productForm={id:'',name:'',price:0,desc:'',category:'Platos',images:[],comps:[],available:true}; this.productEditing=false; },
 editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false}; this.productEditing=true; this.activeTab='catalog'; },
 async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);let q=.78,out=c.toDataURL('image/jpeg',q);while(out.length>135000&&q>.35){q-=.08;out=c.toDataURL('image/jpeg',q);}resolve(out);};img.onerror=reject;img.src=String(r.result||'');};r.onerror=reject;r.readAsDataURL(f);});if(data.length>145000){this.showNotification('No se pudo comprimir una foto lo suficiente');continue;}this.productForm.images.push(data);}catch(e){this.showNotification('No se pudo procesar una de las fotos');}}ev.target.value=''; },
-async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now());const data={id,merchantId:m.id,merchantName:m.name,name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
+async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now());const data={id,merchantId:m.id,merchantName:m.name,wholesale:m.kind==='wholesale',audience:(m.kind==='wholesale'?(m.audience||'merchants'):'public'),name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
 async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{...p,available:p.available===false,updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
 async deleteMerchantProduct(p) { if(!confirm('¿Eliminar '+p.name+' del catálogo?'))return;try{await window.FB.deleteMerchantProduct(p.id);this.showNotification('Producto eliminado');}catch(e){this.showNotification(this.fbErr(e));} },
 menuQuery: '',
@@ -3906,8 +4022,8 @@ if (this.custGps && this.custOutOfZone) order.outOfZone = true;
 if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
-await window.FB.addOrder(order);
-this.orderSent = order; this.cart = {}; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
+const _ref = await window.FB.addOrder(order); if (_ref && _ref.id) order.id = _ref.id;
+this.orderSent = order; this.rememberOrder(order); this.watchLiveOrder(order.id); this.cart = {}; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
 } catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
 this.busy = false;
 },
@@ -3917,8 +4033,8 @@ if (o.note) lines.push('Desayuno: ' + o.note);
 lines.push('Total: Lps. ' + Number(o.total).toFixed(2), 'Nombre: ' + o.customerName, 'Celular: ' + o.phone);
 return 'https://wa.me/' + this.WA + '?text=' + encodeURIComponent(lines.join('\n'));
 },
-get pendingOrders() { return this.orders.filter(o => o.status === 'pending' && (this.role !== 'seller' || o.merchantId === this.selectedMerchantId)).sort((a, b) => a.createdAt - b.createdAt); },
-get confirmedToday() { const t = new Date().toDateString(); return this.orders.filter(o => (o.status === 'confirmed' || o.status === 'on_the_way' || o.status === 'delivered') && (this.role !== 'seller' || o.merchantId === this.selectedMerchantId) && new Date(o.confirmedAt || o.createdAt).toDateString() === t); },
+get pendingOrders() { return this.orders.filter(o => o.status === 'pending' && (this.role !== 'seller' || this.v2Own(o))).sort((a, b) => a.createdAt - b.createdAt); },
+get confirmedToday() { const t = new Date().toDateString(); return this.orders.filter(o => (o.status === 'confirmed' || o.status === 'on_the_way' || o.status === 'delivered') && (this.role !== 'seller' || this.v2Own(o)) && new Date(o.confirmedAt || o.createdAt).toDateString() === t); },
 get liquidation() {
 const t = new Date().toDateString();
 const counter = this.history.filter(h => h.type === 'sale' && !String(h.description).startsWith('Pedido en línea') && new Date(h.date).toDateString() === t).reduce((a, h) => a + h.amount, 0);
@@ -3957,13 +4073,13 @@ this.showNotification('Menú publicado para los clientes');
 
 // ===== Comercios / Super-Admin / despacho híbrido · Fase 1 =====
 // La migración del menú antiguo solo puede iniciarla el Super-Admin.
-async ensureLegacyMerchant() { if(this.role!=='admin'||this.merchants.length||!this.menuItems.length||this._merchantMigrationStarted)return; this._merchantMigrationStarted=true; const first=this.menuItems.find(x=>x.image); try{await window.FB.saveMerchant('golosa-default',{name:'Golosa Restaurante',description:'Comidas y desayunos',address:this.menuInfo.address||'',zone:'Comayagüela',shipFee:Number(this.cfg&&this.cfg.shipFee)||0,commissionPct:0,tempCover:first?first.image:'',cover:'',status:'published',visibility:'all',legacyMenu:true,createdAt:Date.now()});}catch(e){this._merchantMigrationStarted=false;this.showNotification(this.fbErr(e,'No se pudo migrar el menú anterior'));} },
+async ensureLegacyMerchant() { if(this.role!=='admin'||this.merchants.length||!this.menuItems.length||this._merchantMigrationStarted)return; this._merchantMigrationStarted=true; const first=this.menuItems.find(x=>x.image); try{await window.FB.saveMerchant('golosa-default',{name:'Golosa Restaurante',description:'Comidas y desayunos',address:this.menuInfo.address||'',zone:'Comayagüela',shipFee:Number(this.cfg&&this.cfg.shipFee)||0,commissionPct:0,tempCover:first?first.image:'',cover:'',status:'published',visibility:'all',legacyMenu:true,audience:'public',kind:'retail',createdAt:Date.now()});}catch(e){this._merchantMigrationStarted=false;this.showNotification(this.fbErr(e,'No se pudo migrar el menú anterior'));} },
 get publishedMerchants() { return (this.merchants || []).filter(m => m.status === 'published' && (m.visibility === 'all' || (m.visibility === 'zone' && (!this.custZone || m.zone === this.custZone)))); },
 get merchantAccounting() { const week = Date.now() - 7*86400000; return (this.merchants || []).map(m => { const done = this.orders.filter(o => o.merchantId === m.id && o.status === 'delivered' && (o.deliveredAt || o.createdAt) >= week); return { merchantId:m.id, name:m.name, orders:done.length, commission:done.reduce((a,o)=>a+(Number(o.platformCommission) || Number(o.total || 0)*Number(m.commissionPct || 0)/100),0) }; }); },
-resetMerchantForm() { this.merchantForm = { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all' }; },
+resetMerchantForm() { this.merchantForm = { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind: this.merchantKind === 'wholesale' ? 'wholesale' : 'retail', audience: 'merchants' }; },
 editMerchant(m) { this.merchantForm = Object.assign({},m); this.activeTab='merchants'; },
 async readMerchantCover(e) { const f=e.target.files && e.target.files[0]; if(!f) return; if(f.size>700000){this.showNotification('Usa una foto menor de 700 KB');e.target.value='';return;} const r=new FileReader(); r.onload=()=>{this.merchantForm.cover=String(r.result||'');}; r.readAsDataURL(f); },
-async saveMerchant() { if(this.role!=='admin') return; const f=this.merchantForm; if(!f.name.trim()){this.showNotification('Escribe el nombre del comercio');return;} const id=f.id || ('merchant-'+Date.now()); const old=this.merchants.find(x=>x.id===id)||{}; const data={...old,...f,id,name:f.name.trim(),zone:f.zone||'Comayagüela',shipFee:Math.max(0,Number(f.shipFee)||0),commissionPct:Math.min(100,Math.max(0,Number(f.commissionPct)||0)),updatedAt:Date.now(),coverProtected:true}; try{await window.FB.saveMerchant(id,data);this.resetMerchantForm();this.showNotification('Comercio guardado');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el comercio'));} },
+async saveMerchant() { if(this.role!=='admin') return; const f=this.merchantForm; if(!f.name.trim()){this.showNotification('Escribe el nombre del comercio');return;} const id=f.id || ('merchant-'+Date.now()); const old=this.merchants.find(x=>x.id===id)||{}; const data={...old,...f,id,name:f.name.trim(),zone:f.zone||'Comayagüela',shipFee:Math.max(0,Number(f.shipFee)||0),commissionPct:Math.min(100,Math.max(0,Number(f.commissionPct)||0)),updatedAt:Date.now(),coverProtected:true,kind:(f.kind==='wholesale'?'wholesale':'retail'),audience:(f.kind==='wholesale'?(['merchants','premium','public'].includes(f.audience)?f.audience:'merchants'):'public')}; try{await window.FB.saveMerchant(id,data);const oa=old.audience||(old.kind==='wholesale'?'merchants':'public');if(old.id&&oa!==data.audience){try{await window.FB.setProductsAudience(id,data.audience);}catch(e2){console.warn('audiencia productos',e2);}}this.resetMerchantForm();this.showNotification('Comercio guardado');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el comercio'));} },
 async toggleMerchantPublish(m) { try{await window.FB.saveMerchant(m.id,{...m,status:m.status==='published'?'paused':'published',updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
 async merchantVisibility(m,v) { try{await window.FB.saveMerchant(m.id,{...m,visibility:v,updatedAt:Date.now()});this.showNotification(v==='zone'?'Visible solo en su zona':'Visible para todos');}catch(e){this.showNotification(this.fbErr(e));} },
 async saveSellerMerchant() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m)return; try{await window.FB.saveMerchant(m.id,{name:this.merchantSellerEdit.name,description:this.merchantSellerEdit.description,address:this.merchantSellerEdit.address,hours:this.merchantSellerEdit.hours,sellerUpdatedAt:Date.now()});this.showNotification('Información del restaurante guardada');}catch(e){this.showNotification(this.fbErr(e));} },
@@ -4274,7 +4390,7 @@ v2TickStaff(alerts) {
   const pend = this.pendingOrders || [];
   if (pend.length) {
     v2Loop('pending', 'siren');
-    alerts.push({ key: 'pending', icon: '🚨', text: '¡PEDIDO NUEVO! (' + pend.length + ')', sub: pend[0].customerName + ' · ' + this.formatMoney(pend[0].total) + ' — acéptalo o recházalo para silenciar', mutable: false, color: 'bg-rose-600', go: 'orders' });
+    alerts.push({ key: 'pending', icon: '🚨', text: '¡PEDIDO NUEVO! (' + pend.length + ')', sub: (pend[0].wholesale ? '🏭 Compra de un comercio · ' : '') + pend[0].customerName + ' · ' + this.formatMoney(pend[0].total) + ' — acéptalo o recházalo para silenciar', detail: this.itemsText(pend[0]), note: String(pend[0].note || ''), addr: String(pend[0].address || ''), pay: pend[0].payMethod === 'transfer' ? ('🏦 Transferencia' + (pend[0].paid ? ' (pago recibido)' : ' (falta confirmar el pago)')) : (pend[0].payMethod === 'cash' ? ('💵 Efectivo · paga con ' + this.formatMoney(pend[0].paidWith || 0)) : ''), mutable: false, color: 'bg-rose-600', go: 'orders' });
     this.v2NotifyOnce('pend:' + pend[0].id, '🚨 Nuevo pedido', pend[0].customerName + ': ' + this.itemsText(pend[0]));
   } else v2Stop('pending');
   const wait = (this.orders || []).filter(o => o.status === 'on_the_way' && o.v2 && o.merchantId === this.selectedMerchantId && o.atMerchantAt && !o.handedAt && !V2.muted['atm' + o.id]);
@@ -4578,7 +4694,8 @@ v2Min: {}, v2FeeOpen: false,
 v2Own(o) { const id = this.selectedMerchantId; return !!o && (o.merchantId === id || (!o.merchantId && id === 'golosa-default')); },
 v2OrdersFor(list) { V2.rawOrders = list; return this.role === 'seller' ? list.filter(o => this.v2Own(o)) : list; },
 v2MerchantsFor(l) { V2.rawMerchants = l; if (this.role !== 'seller') return l; const sn = String(this.sellerName || '').trim().toLowerCase(); return l.filter(m => m.id === this.selectedMerchantId || (sn && String(m.sellerName || '').trim().toLowerCase() === sn)); },
-v2ProductsFor(l) { V2.rawProducts = l; return this.role === 'seller' ? l.filter(p => p.merchantId === this.selectedMerchantId) : l; },
+v2NoWholesale(l) { l = l || []; return (this.role === 'admin' || this.role === 'seller') ? l : l.filter(m => m.kind !== 'wholesale' || m.audience === 'public'); },
+v2ProductsFor(l) { V2.rawProducts = l; return this.role === 'seller' ? l.filter(p => p.merchantId === this.selectedMerchantId) : (this.role === 'admin' ? l : l.filter(p => !p.wholesale || p.audience === 'public')); },
 v2Overlay(c) {
   if (this.role !== 'seller' && this.role !== 'customer') return c;
   const m = this.role === 'seller' ? this.sellerMerchantRec : (this.merchants || []).find(x => x.id === this.selectedMerchantId);
@@ -4614,6 +4731,43 @@ v2Go(a) {
   else if (a.go === 'status') this.custTab = 'status';
   setTimeout(() => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); const r = document.querySelector('.rider-content, main'); if (r) r.scrollTo && r.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }, 60);
 },
+get isSupplier() { const m = this.sellerMerchantRec; return !!m && m.kind === 'wholesale'; },
+get merchantsByKind() { return (this.merchants || []).filter(m => (this.merchantKind === 'wholesale') === (m.kind === 'wholesale')); },
+get wholesalersList() { return (this.wholesalers || []).filter(m => m.status === 'published' && m.id !== this.selectedMerchantId).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))); },
+wholesaleItems(m) { return (this.wholesaleProducts || []).filter(p => p.merchantId === m.id && p.available !== false && (p.approval || 'approved') === 'approved'); },
+wsOpen(m) { this.wsSel = this.wsSel === m.id ? '' : m.id; },
+wsQty(p, d) { if (this.wsCartSup && this.wsCartSup !== p.merchantId) this.wsCart = {}; this.wsCartSup = p.merchantId; const q = Math.max(0, Math.min(999, (this.wsCart[p.id] || 0) + d)); this.wsCart = Object.assign({}, this.wsCart, { [p.id]: q }); },
+get wsCartItems() { const sup = this.wsSel; if (!sup || this.wsCartSup !== sup) return []; return (this.wholesaleProducts || []).filter(p => p.merchantId === sup && (this.wsCart[p.id] || 0) > 0).map(p => ({ name: p.name, price: Number(p.price) || 0, qty: this.wsCart[p.id], note: '' })); },
+get wsTotal() { return this.wsCartItems.reduce((a, i) => a + i.price * i.qty, 0); },
+get wsActiveCount() { return (this.myWholesale || []).filter(o => o.status === 'pending' || o.status === 'confirmed' || o.status === 'on_the_way').length; },
+wsStatusText(o) { return { pending: '⏳ Esperando al proveedor', confirmed: '✅ Aceptado · preparando', on_the_way: '🛵 En camino', delivered: '📦 Entregado', rejected: '❌ Rechazado' }[o.status] || o.status; },
+notifyWholesale(l) {
+const prev = V2.wsPrev, cur = {};
+(l || []).forEach(o => { cur[o.id] = o.status; if (prev && prev[o.id] && prev[o.id] !== o.status) { const t = { confirmed: '✅ aceptó', rejected: '❌ rechazó', on_the_way: '🛵 envió', delivered: '📦 entregó' }[o.status]; if (t) { this.showNotification('🏭 ' + (o.merchantName || 'El proveedor') + ' ' + t + ' tu pedido'); v2Play('msg'); } } });
+V2.wsPrev = cur;
+},
+async wsSend() {
+if (this.wsBusy) return;
+const sup = (this.wholesalers || []).find(m => m.id === this.wsSel), items = this.wsCartItems, me = this.sellerMerchantRec;
+if (!sup || !items.length) { this.showNotification('Agrega productos al pedido'); return; }
+if (!me) { this.showNotification('Tu cuenta todavía no está vinculada a un comercio'); return; }
+this.wsBusy = true;
+const now = Date.now(), total = this.wsTotal;
+const order = { merchantId: sup.id, merchantName: sup.name || '', merchantZone: sup.zone || '', merchantCommissionPct: Number(sup.commissionPct) || 0, customerName: me.name || this.sellerName, phone: String(me.phone || me.whatsapp || '').trim(), address: me.address || '', items, note: (this.wsNote || '').trim(), total, status: 'pending', createdAt: now, payMethod: 'cash', paid: false, paidWith: total, change: 0, prepMinutes: 15, etaAt: now + 900000, shipFee: 0, grandTotal: total, custPhoto: me.photo || '', wholesale: true, buyerMerchantId: me.id, buyerMerchantName: me.name || '' };
+if (this.merchantHasGps(me)) { order.custLat = Number(me.lat); order.custLng = Number(me.lng); order.custGpsAt = now; }
+try { await window.FB.ensureAnon(); order.custUid = window.FB.uid(); } catch (e) {}
+try { const dc = String(Math.floor(1000 + Math.random() * 9000)); order.delCodeH = await this.sha('dc:' + now + ':' + dc); localStorage.setItem('golosa_dc_' + now, dc); } catch (e) {}
+try { await window.FB.addOrder(order); this.wsCart = {}; this.wsCartSup = ''; this.wsNote = ''; this.wsSel = ''; this.wsView = 'orders'; this.showNotification('🏭 Pedido enviado a ' + (sup.name || 'el proveedor')); }
+catch (e) { console.error('wsSend', e); this.showNotification(this.fbErr(e, 'No se pudo enviar el pedido. Revisa Internet')); }
+this.wsBusy = false;
+},
+async setMerchantAudience(m, a) {
+if (this.role !== 'admin' || !m) return;
+if (!['merchants', 'premium', 'public'].includes(a)) return;
+try { await window.FB.saveMerchant(m.id, { audience: a }); const n = await window.FB.setProductsAudience(m.id, a); this.showNotification('Visibilidad actualizada (' + n + ' productos)'); }
+catch (e) { this.showNotification(this.fbErr(e, 'No se pudo cambiar la visibilidad')); }
+},
+async v2Reject(a) { const o = (this.pendingOrders || [])[0]; if (!o) return; if (!window.confirm('¿Rechazar el pedido de ' + o.customerName + '?')) return; await this.rejectOrder(o); this.v2Tick(); },
 async v2Act(a) {
   if (!a) return; const k = a.key; let o = null;
   try {
@@ -5219,14 +5373,20 @@ F.watchReferrals = cb => W(() => {
   if (!openScope()) { cb([], []); return NOOP; }
   let first = true; return snap(collection(db, "referrals"), s => { const ch = first ? [] : s.docChanges().map(c => ({ type: c.type, ...c.doc.data() })); first = false; cb(toList(s), ch); });
 });
+const pubWatch = (name, pred, cb) => {
+  const q = query(collection(db, name), where("audience", "==", "public")); let fb = false;
+  return snap(q, s => { const l = toList(s); if (l.length || fb) { cb(l); return; } fb = true; getDocs(collection(db, name)).then(x => cb(toList(x).filter(pred))).catch(() => cb([])); });
+};
 F.watchMerchants = cb => W(() => {
   if (scope.role === "seller" && scope.merchantId) return snap(doc(db, "merchants", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []));
-  return snap(collection(db, "merchants"), s => cb(toList(s)));
+  if (scope.role === "admin" || scope.role === "rider") return snap(collection(db, "merchants"), s => cb(toList(s)));
+  return pubWatch("merchants", m => m.kind !== "wholesale" && !m.audience, cb); // clientes: solo comercios públicos
 });
 F.watchMerchantProducts = cb => W(() => {
   if (scope.role === "seller") return snap(query(collection(db, "merchantProducts"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)));
   if (scope.role === "rider") { cb([]); return NOOP; }
-  return snap(collection(db, "merchantProducts"), s => cb(toList(s)));
+  if (scope.role === "admin") return snap(collection(db, "merchantProducts"), s => cb(toList(s)));
+  return pubWatch("merchantProducts", p => !p.wholesale && !p.audience, cb); // clientes: solo productos públicos
 });
 F.watchPhotoRequests = cb => W(() => {
   if (scope.role === "seller") return snap(query(collection(db, "merchantPhotoRequests"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)));
@@ -5239,6 +5399,31 @@ F.watchMerchantPrivate = cb => W(() => {
   return snap(collection(db, "merchantPrivate"), s => cb(toList(s)));
 });
 F.saveMerchantPrivate = (id, d) => setDoc(doc(db, "merchantPrivate", id), { ...d, updatedAt: Date.now() }, { merge: true });
+F.watchWholesalers = cb => W(() => {
+  const m = collection(db, "merchants");
+  const qs = [query(m, where("audience", "==", "merchants")), query(m, where("audience", "==", "public"), where("kind", "==", "wholesale")), query(m, where("audience", "==", "premium"))];
+  qs.forEach(q => SILENT.add(q)); // el de Premium se rechaza en silencio si el comercio no es Premium
+  return multiWatch(qs, l => cb(l.filter(x => x.kind === "wholesale")), false);
+});
+F.watchWholesaleProducts = cb => W(() => {
+  const m = collection(db, "merchantProducts");
+  const qs = [query(m, where("audience", "==", "merchants")), query(m, where("audience", "==", "public"), where("wholesale", "==", true)), query(m, where("audience", "==", "premium"))];
+  qs.forEach(q => SILENT.add(q));
+  return multiWatch(qs, l => cb(l.filter(x => x.wholesale === true)), false);
+});
+F.watchMyWholesale = cb => W(() => { const uid = F.uid(); if (!uid) { cb([]); return NOOP; } return snap(query(collection(db, "orders"), where("custUid", "==", uid)), s => cb(toList(s).filter(o => o.wholesale).sort((a, b) => b.createdAt - a.createdAt))); });
+F.setProductsAudience = async (mid, aud) => { const ps = await getDocs(query(collection(db, "merchantProducts"), where("merchantId", "==", mid))); for (const d of ps.docs) { await updateDoc(d.ref, { audience: aud }); } return ps.size; };
+F.ensureAudience = async () => {
+  const flag = doc(db, "config", "audienceMigration"), f = await getDoc(flag);
+  if (f.exists() && f.data().done) return { skipped: true };
+  const out = { merchants: 0, products: 0 }, aud = {};
+  const ms = await getDocs(collection(db, "merchants"));
+  for (const d of ms.docs) { const x = d.data(); aud[d.id] = x.audience || (x.kind === "wholesale" ? "merchants" : "public"); if (!x.audience) { await updateDoc(d.ref, { audience: aud[d.id] }); out.merchants++; } }
+  const ps = await getDocs(collection(db, "merchantProducts"));
+  for (const d of ps.docs) { const x = d.data(); if (!x.audience) { await updateDoc(d.ref, { audience: aud[x.merchantId] || (x.wholesale ? "merchants" : "public") }); out.products++; } }
+  await setDoc(flag, { done: true, at: Date.now() }, { merge: true });
+  return out;
+};
 F.watchConfig = cb => W(() => snap(doc(db, "config", "shipping"), s => cb(s.exists() ? s.data() : null)));
 F.watchMenu = cb => W(() => snap(doc(db, "menu", "current"), s => cb(s.exists() ? s.data() : {})));
 F.watchOffers = (phone, cb) => W(() => { let first = true; return snap(query(collection(db, "offers"), where("to", "==", phone)), s => { const added = first ? [] : s.docChanges().filter(c => c.type === "added").map(c => ({ id: c.doc.id, ...c.doc.data() })); first = false; cb(toList(s).sort((a, b) => b.createdAt - a.createdAt), added); }); });
