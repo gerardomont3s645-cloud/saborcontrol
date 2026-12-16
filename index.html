@@ -657,8 +657,30 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 #gSplash .gs-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1d4ed8,#60a5fa,#1d4ed8);background-size:200% 100%;animation:gsMove 1.2s linear infinite}
 @keyframes gsMove{to{background-position:-200% 0}}
 </style>
+<style id="golosa-v2">
+/* ===== Menos animación: la app es una herramienta de trabajo ===== */
+.intro{display:none!important}
+.home-anim,.home-anim *,.fl-btn,.fl-btn:before,.sil,.orb,.rise,.admin-chef,.chef,.pan,.steam,.in-flag,.rider-pin::after{animation:none!important}
+.fl-btn{box-shadow:0 6px 14px -8px rgba(15,10,40,.5)!important}
+html{scroll-behavior:auto}
+/* ===== Cada rol con su propia identidad ===== */
+:root{--role:#6324ab;--role-soft:#f5f3ff}
+html[data-role="customer"]{--role:#ff7633;--role-soft:#fff4ec}
+html[data-role="seller"]{--role:#0f766e;--role-soft:#ecfdf5}
+html[data-role="rider"]{--role:#16a34a;--role-soft:#f0fdf4}
+html[data-role="admin"]{--role:#1e293b;--role-soft:#f1f5f9}
+html[data-role="seller"] body>header,html[data-role="admin"] body>header{background:var(--role)!important;background-image:none!important}
+html[data-role="seller"] .bottom-nav button.active,html[data-role="seller"] .bottom-nav [aria-current="page"]{color:var(--role)!important}
+html[data-role="rider"] .rider-bottom-nav button{min-height:64px;font-size:13px}
+html[data-role="rider"] .rider-app button{min-height:48px}
+html[data-role="rider"] body{background:#f0fdf4}
+html[data-role="admin"] .bottom-nav{justify-content:flex-start;overflow-x:auto;gap:2px}html[data-role="admin"] .bottom-nav>button{flex:0 0 auto}
+.fav-btn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:9999px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.tip-chip{padding:8px 14px;border-radius:9999px;border:1px solid #e2e8f0;font-weight:700;font-size:12px;background:#fff;color:#475569}
+.tip-chip.on{background:#16a34a;border-color:#16a34a;color:#fff}
+</style>
 </head>
-<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()">
+<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()" x-effect="document.documentElement.dataset.role = role || 'home'; var _m=document.querySelector('meta[name=theme-color]'); if(_m) _m.content = ({customer:'#ff7633',seller:'#0f766e',rider:'#16a34a',admin:'#1e293b'})[role] || '#7c3aed'">
 
 <!-- PANTALLA DE CARGA -->
 <div id="gSplash" role="status" aria-label="Cargando Golosa"><div class="gs-box"><div>Cargando...</div><div class="gs-track"><div class="gs-fill" id="gSplashBar"></div></div></div></div>
@@ -780,6 +802,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div x-show="custGps && custOutOfZone" x-cloak class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-800 font-bold">⚠️ Tu ubicación parece estar fuera de nuestra zona de cobertura (≈ <span x-text="custDistKm"></span> km del centro de servicio). Puedes hacer tu pedido, pero la entrega podría tardar más o no estar disponible; te confirmaremos.</div>
 </div>
 <div class="bg-brand-50 border border-brand-100 rounded-xl p-3 space-y-1"><div class="flex justify-between text-xs text-slate-600"><span>Productos</span><span x-text="formatMoney(cartTotal)"></span></div><div class="flex justify-between text-xs text-slate-600"><span>🛵 Envío a domicilio</span><span x-text="formatMoney(shipFee)"></span></div><div class="flex justify-between items-center border-t border-brand-100 pt-1"><span class="text-sm text-brand-800">Total a pagar</span><strong class="text-brand-700" x-text="formatMoney(grandTotal)"></strong></div></div>
+<div class="space-y-1"><p class="text-xs font-bold text-slate-600">🛵 Propina para el repartidor (100% para él)</p><div class="flex gap-2 flex-wrap"><template x-for="t in [0,10,20,30]" :key="t"><button type="button" @click="tip = t" :class="tip === t ? 'tip-chip on' : 'tip-chip'" x-text="t === 0 ? 'Sin propina' : formatMoney(t)"></button></template></div></div>
 <div class="grid grid-cols-2 gap-2">
 <button type="button" @click="payMethod = 'cash'" :class="payMethod === 'cash' ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-700'" class="border-2 rounded-xl p-3 text-center font-bold text-xs"><span class="block text-3xl">💵</span>Efectivo</button>
 <button type="button" @click="payMethod = 'transfer'" :class="payMethod === 'transfer' ? 'border-sky-500 bg-sky-50 text-sky-800' : 'border-slate-200 bg-slate-50 text-slate-700'" class="border-2 rounded-xl p-3 text-center font-bold text-xs"><span class="block text-3xl">🏦</span>Transferencia bancaria</button>
@@ -928,6 +951,10 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
   <script>(function(){var a=document.querySelector(".golosa-cover-art"),b=document.querySelector(".golosa-cover-bg");if(a&&b){b.src=a.src;}})();</script>
 </div>
 <button x-show="authView !== 'home'" x-cloak type="button" @click="goAuth('home')" class="profile-switch-btn">↔ Cambiar de sección</button>
+<div x-show="!role && authView === 'home'" x-cloak class="fixed bottom-0 inset-x-0 z-50 flex gap-2 p-3 max-w-md mx-auto" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(16,0,46,.92),rgba(16,0,46,0))">
+<button type="button" @click="applyStart()" class="flex-1 bg-amber-400 text-slate-900 font-extrabold py-3 rounded-2xl text-sm">📝 Quiero unirme</button>
+<button type="button" @click="goAuth('staffLogin')" class="flex-1 bg-white text-brand-700 font-extrabold py-3 rounded-2xl text-sm">🔑 Entrar con mi usuario</button>
+</div>
 <template x-if="authView === 'custLogin'"><div class="space-y-3">
 <p class="text-sm text-center" x-text="cust ? 'Hola, ' + cust.name + '. Escribe tu clave.' : 'Primera vez: tu clave de acceso es 1234'"></p>
 <input type="password" inputmode="numeric" x-model="authPass" @keydown.enter="custEnter()" placeholder="Clave" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
@@ -979,6 +1006,85 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <button @click="resetPass()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Guardar nueva clave y entrar</button>
 <p class="text-xs text-amber-200 text-center" x-text="authError"></p>
 <button @click="goAuth('custLogin')" class="w-full text-xs text-brand-100 underline">Volver</button>
+</div></template>
+<template x-if="authView === 'staffLogin'"><div class="px-6 pt-20 pb-24 max-w-md mx-auto w-full space-y-3">
+<p class="text-xl font-extrabold text-center">Entrar con mi usuario</p>
+<p class="text-xs text-center text-white/70">Repartidores, comercios, cocinas, fincas y proveedores. Al entrar verás el menú que te corresponde.</p>
+<input type="text" x-model="authName" autocapitalize="none" autocomplete="username" placeholder="Usuario" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="password" x-model="authPass" @keydown.enter="staffEnter()" autocomplete="current-password" placeholder="Contraseña" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<button @click="staffEnter()" class="w-full bg-amber-400 text-slate-900 font-bold py-3 rounded-xl">Entrar</button>
+<p class="text-xs text-amber-200 text-center" x-text="authError"></p>
+<button @click="applyStart()" class="w-full text-sm text-white underline">¿Aún no tienes usuario? Envía tu solicitud</button>
+<button @click="goAuth('appStatus'); checkAppStatus()" class="w-full text-sm text-white underline">Ver el estado de mi solicitud</button>
+<button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
+</div></template>
+<template x-if="authView === 'appStatus'"><div class="px-6 pt-20 pb-24 max-w-md mx-auto w-full space-y-4 text-center text-white">
+<p class="text-xl font-extrabold">Estado de mi solicitud</p>
+<p x-show="appStatus && appStatus.loading" class="text-sm text-white/70">Buscando…</p>
+<p x-show="appStatus && appStatus.none" class="text-sm text-white/80">No encontramos una solicitud enviada desde este teléfono.</p>
+<p x-show="appStatus && appStatus.error" class="text-sm text-amber-200">No se pudo consultar. Revisa Internet e intenta de nuevo.</p>
+<div x-show="appStatus && appStatus.status" class="space-y-2 bg-white/10 border border-white/25 rounded-2xl p-4">
+<p class="text-4xl" x-text="appStatus && ({ pending: '⏳', approved: '✅', rejected: '❌' }[appStatus.status] || '')"></p>
+<p class="font-extrabold" x-text="appStatus && ({ pending: 'En revisión', approved: 'Aprobada', rejected: 'No aprobada' }[appStatus.status] || '')"></p>
+<p class="text-xs text-white/80" x-text="appStatus && ({ pending: 'El administrador la está revisando. Te avisará por WhatsApp.', approved: 'Te enviarán tu usuario y contraseña por WhatsApp. Entra con «Entrar con mi usuario».', rejected: 'Puedes enviar una nueva solicitud con los datos corregidos.' }[appStatus.status] || '')"></p>
+</div>
+<button @click="checkAppStatus()" class="w-full bg-white/10 border border-white/30 font-bold py-3 rounded-xl text-sm">Actualizar</button>
+<button @click="goAuth('staffLogin')" class="w-full bg-amber-400 text-slate-900 font-bold py-3 rounded-xl text-sm">Entrar con mi usuario</button>
+<button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
+</div></template>
+<template x-if="authView === 'apply'"><div class="px-5 pt-16 pb-24 max-w-md mx-auto w-full space-y-4 text-white">
+<template x-if="apply.sent"><div class="space-y-4 text-center pt-10">
+<p class="text-6xl">✅</p><p class="text-2xl font-extrabold">¡Solicitud enviada!</p>
+<p class="text-sm text-white/80">El administrador la revisará. Si te aprueban, te enviará por WhatsApp tu usuario y tu contraseña. Con esos datos entras desde «Entrar con mi usuario».</p>
+<button @click="goAuth('appStatus'); checkAppStatus()" class="w-full bg-amber-400 text-slate-900 font-bold py-3 rounded-xl">Ver el estado de mi solicitud</button>
+<button @click="goAuth('home')" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Volver al inicio</button>
+</div></template>
+<template x-if="!apply.sent"><div class="space-y-4">
+<div class="flex gap-1.5"><template x-for="i in 3" :key="i"><div class="h-1.5 flex-1 rounded-full" :class="i <= apply.step ? 'bg-amber-400' : 'bg-white/25'"></div></template></div>
+<div x-show="apply.step === 1" class="space-y-3">
+<p class="text-xl font-extrabold">¿Qué quieres hacer en Golosa?</p>
+<template x-for="t in applyTypes" :key="t.id"><button type="button" @click="apply.type = t.id; apply.step = 2" class="w-full flex items-center gap-3 text-left bg-white/10 border border-white/25 rounded-2xl p-3 active:scale-[.98]"><span class="text-3xl" x-text="t.icon"></span><span><span class="block font-extrabold text-sm" x-text="t.label"></span><span class="block text-xs text-white/70" x-text="t.desc"></span></span></button></template>
+</div>
+<div x-show="apply.step === 2" class="space-y-3">
+<p class="text-xl font-extrabold" x-text="appType(apply.type).icon + ' ' + appType(apply.type).label"></p>
+<p class="text-sm text-white/70">Cuéntanos quién eres</p>
+<input type="text" x-model="apply.name" placeholder="Nombre completo" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="tel" inputmode="tel" x-model="apply.phone" placeholder="Celular / WhatsApp" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<select x-model="apply.zone" class="w-full text-base p-3 rounded-xl text-slate-800"><template x-for="z in merchantZones" :key="z"><option :value="z" x-text="z"></option></template></select>
+<input type="email" x-model="apply.email" placeholder="Correo (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+</div>
+<div x-show="apply.step === 3" class="space-y-3">
+<template x-if="apply.type === 'rider'"><div class="space-y-3">
+<p class="text-xl font-extrabold">Tu vehículo</p>
+<select x-model="apply.vehicle" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="moto">🏍️ Moto</option><option value="bici">🚲 Bicicleta</option><option value="carro">🚗 Carro</option><option value="pie">🚶 A pie</option></select>
+<textarea x-model="apply.what" rows="3" placeholder="Horarios que puedes y si tienes experiencia (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none"></textarea>
+</div></template>
+<template x-if="apply.type !== 'rider'"><div class="space-y-3">
+<p class="text-xl font-extrabold">Tu negocio</p>
+<input type="text" x-model="apply.bizName" :placeholder="apply.type === 'finca' ? 'Nombre de la finca' : (apply.type === 'cocina' ? 'Nombre de tu cocina' : 'Nombre del negocio o empresa')" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.address" placeholder="Dirección o ubicación" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<textarea x-model="apply.what" rows="3" placeholder="¿Qué vendes, cocinas o produces?" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none"></textarea>
+<template x-if="['finca','mayorista','exportador'].includes(apply.type)"><div class="space-y-3">
+<div class="bg-white/10 border border-white/25 rounded-xl p-3 text-xs text-white/85 space-y-1"><p class="font-bold">Así venden los mayoristas</p><p>Se vende por unidad (libra, kilo), por empaque (caja, saco, quintal) o por camión o contenedor completo. Mientras más compra el cliente, menor el precio por unidad. Aquí solo nos dices cómo trabajas; los precios los pones después.</p></div>
+<input type="text" x-model="apply.volume" placeholder="Cuánto produces o mueves al mes (ej. 50 quintales)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<label class="block text-xs font-bold text-white/80">Unidad en que cuentas tu producto</label>
+<select x-model="apply.unit" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="libra">Libra</option><option value="kilo">Kilo</option><option value="unidad">Unidad</option><option value="docena">Docena</option><option value="litro">Litro</option><option value="galón">Galón</option></select>
+<label class="block text-xs font-bold text-white/80">¿Cómo lo empacas para vender en cantidad?</label>
+<select x-model="apply.pack" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="caja">Caja</option><option value="saco">Saco</option><option value="quintal">Quintal</option><option value="paleta">Paleta (pallet)</option><option value="camión">Camión completo</option><option value="contenedor">Contenedor</option></select>
+<label class="block text-xs font-bold text-white/80">¿Cómo entregas?</label>
+<select x-model="apply.delivery" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="seller">Entrego con mi camión</option><option value="pickup">Retiran en mi bodega</option><option value="both">Ambas</option></select>
+<label class="block text-xs font-bold text-white/80">¿A quién le vendes?</label>
+<select x-model="apply.sellsTo" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="local">Comercios y cocinas del país</option><option value="export">Exportación</option><option value="both">Ambos</option></select>
+</div></template>
+</div></template>
+</div>
+<p class="text-xs text-amber-200 text-center" x-text="apply.msg"></p>
+<div class="flex gap-2">
+<button type="button" @click="apply.step > 1 ? apply.step-- : goAuth('home')" class="flex-1 bg-white/10 border border-white/30 font-bold py-3 rounded-xl text-sm">Atrás</button>
+<button type="button" x-show="apply.step === 2" @click="applyNext()" class="flex-1 bg-amber-400 text-slate-900 font-extrabold py-3 rounded-xl text-sm">Siguiente</button>
+<button type="button" x-show="apply.step === 3" @click="applySubmit()" :disabled="apply.busy" class="flex-1 bg-amber-400 text-slate-900 font-extrabold py-3 rounded-xl text-sm disabled:opacity-50" x-text="apply.busy ? 'Enviando…' : 'Enviar solicitud'"></button>
+</div>
+</div></template>
 </div></template>
 <template x-if="authView === 'sellerLogin'"><div class="space-y-3">
 <p class="text-sm text-center">Acceso de vendedoras</p>
@@ -1079,6 +1185,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy" alt=""></template>
 <template x-if="!item.image"><span class="text-5xl opacity-40">🍽️</span></template>
 <span x-show="item.comps && item.comps.length" class="absolute top-2 left-2 chip-soft">⭐ Extra</span>
+<button type="button" @click.stop="toggleFav(item)" class="fav-btn" :aria-label="isFav(item) ? 'Quitar de favoritos' : 'Guardar en favoritos'" x-text="isFav(item) ? '❤️' : '🤍'"></button>
 </div>
 <div class="p-3 flex-1 flex flex-col justify-between gap-2">
 <div @click="openItem(item)" class="cursor-pointer space-y-0.5">
@@ -1865,12 +1972,40 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </div>
 
 <!-- COMERCIOS / SUPER-ADMIN · FASE 1 -->
+<div x-show="activeTab === 'escrow' && role === 'admin'" x-cloak class="space-y-4">
+<div><h2 class="font-bold text-slate-800 text-base">🛡️ Pagos protegidos</h2><p class="text-xs text-slate-500">Los compradores transfieren a Golosa. Confirma el pago, y cuando entreguen el pedido libera el dinero al proveedor menos tu comisión.</p></div>
+<div class="flex gap-2 flex-wrap"><template x-for="f in [['act','Por atender'],['held','Retenidos'],['done','Cerrados']]" :key="f[0]"><button type="button" @click="escFilter = f[0]" :class="escFilter === f[0] ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'" class="px-3 py-1.5 rounded-full text-xs font-bold" x-text="f[1] + ' (' + escrowCount(f[0]) + ')'"></button></template></div>
+<p x-show="escrowList.length === 0" class="text-center text-sm text-slate-400 py-8">No hay pagos protegidos aquí por ahora.</p>
+<template x-for="o in escrowList" :key="o.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
+<div class="flex justify-between items-start gap-2"><div><p class="font-extrabold text-sm text-slate-800" x-text="(o.buyerMerchantName || o.customerName) + ' → ' + o.merchantName"></p><p class="text-[11px] text-slate-500" x-text="new Date(o.createdAt).toLocaleDateString('es-HN') + ' · ' + itemsText(o)"></p></div><span class="font-extrabold text-violet-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+<p class="text-xs font-bold text-emerald-800" x-text="escrowSellerText(o)"></p>
+<div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg p-2"><p x-text="'Comisión Golosa (' + (Number(o.merchantCommissionPct) || 0) + '%): ' + formatMoney(escrowFee(o))"></p><p x-text="'Pago al proveedor: ' + formatMoney((Number(o.total) || 0) - escrowFee(o))"></p><p x-show="o.status" x-text="'Estado del pedido: ' + wsStatusText(o)"></p></div>
+<p x-show="o.escrow.reason" class="text-xs bg-rose-50 border border-rose-200 text-rose-800 rounded-lg p-2" x-text="'⚠️ ' + o.escrow.reason"></p>
+<div class="flex gap-2 flex-wrap">
+<button type="button" x-show="o.escrow.proofId" @click="viewProof({ proofId: o.escrow.proofId })" class="px-3 py-2 bg-white border border-sky-300 text-sky-700 font-bold rounded-xl text-xs">Ver comprobante</button>
+<button type="button" x-show="o.escrow.status === 'awaiting'" @click="escrowAdmin(o, 'hold')" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">Confirmar pago recibido</button>
+<button type="button" x-show="o.escrow.status === 'release_requested' || o.escrow.status === 'disputed' || (o.escrow.status === 'held' && o.status === 'delivered')" @click="escrowAdmin(o, 'release')" class="flex-1 bg-violet-700 text-white font-bold py-2 rounded-xl text-xs">Liberar al proveedor</button>
+<button type="button" x-show="o.escrow.status === 'awaiting' || o.escrow.status === 'held' || o.escrow.status === 'disputed'" @click="escrowAdmin(o, 'refund')" class="px-3 py-2 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-xs">Devolver al comprador</button>
+</div></div></template>
+</div>
+<div x-show="activeTab === 'applications' && role === 'admin'" x-cloak class="space-y-4">
+<div><h2 class="font-bold text-slate-800 text-base">Solicitudes</h2><p class="text-xs text-slate-500">Aprueba y se crea el usuario con el menú que le corresponde (repartidor, comercio, finca, etc.).</p></div>
+<template x-if="v2Cred"><div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3 space-y-1.5"><p class="font-extrabold text-emerald-800 text-sm" x-text="'✅ Entrégale estos datos a ' + v2Cred.name"></p><p class="text-sm text-slate-800">Usuario: <b x-text="v2Cred.user"></b></p><p class="text-sm text-slate-800">Contraseña: <b x-text="v2Cred.pass"></b></p><div class="flex gap-2"><a :href="appWaLink()" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Enviar por WhatsApp</a><button @click="v2Cred = null" class="px-4 bg-white border border-emerald-300 text-emerald-800 font-bold rounded-xl text-sm">Listo</button></div></div></template>
+<div class="flex gap-2"><template x-for="f in [['pending','Pendientes'],['approved','Aprobadas'],['rejected','Rechazadas']]" :key="f[0]"><button type="button" @click="appFilter = f[0]" :class="appFilter === f[0] ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'" class="px-3 py-1.5 rounded-full text-xs font-bold" x-text="f[1] + ' (' + appCount(f[0]) + ')'"></button></template></div>
+<template x-for="a in filteredApps" :key="a.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
+<div class="flex items-start gap-3"><span class="text-3xl" x-text="appType(a.type).icon"></span><div class="flex-1 min-w-0"><p class="font-extrabold text-sm text-slate-800" x-text="a.name"></p><p class="text-xs font-bold text-brand-700" x-text="appType(a.type).label"></p><p class="text-[11px] text-slate-500" x-text="new Date(a.createdAt).toLocaleDateString('es-HN') + ' · ' + (a.zone || '')"></p></div></div>
+<div class="text-xs text-slate-600 space-y-0.5"><p>📱 <span x-text="a.phone"></span><span x-show="a.email" x-text="' · ' + a.email"></span></p><p x-show="a.bizName">🏷️ <span x-text="a.bizName"></span></p><p x-show="a.address">📍 <span x-text="a.address"></span></p><p x-show="a.type === 'rider' && a.vehicle">🚦 Vehículo: <span x-text="a.vehicle"></span></p><p x-show="a.what" x-text="'📝 ' + a.what"></p><p x-show="a.volume" x-text="'📦 ' + a.volume"></p><p x-show="a.pack" x-text="'🚚 Empaque: ' + a.pack + ' · unidad: ' + (a.unit || '') + ' · entrega: ' + ({ seller: 'con su camión', pickup: 'retiran en bodega', both: 'entrega o retiro' }[a.delivery] || '') + ' · vende a: ' + ({ local: 'comercios del país', export: 'exportación', both: 'país y exportación' }[a.sellsTo] || '')"></p><p x-show="a.status === 'approved'" class="font-bold text-emerald-700" x-text="'✅ Usuario: ' + (a.username || '')"></p></div>
+<div x-show="a.status === 'pending'" class="flex gap-2"><button @click="approveApplication(a)" :disabled="v2Busy" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm disabled:opacity-50">Aprobar</button><button @click="rejectApplication(a)" class="px-4 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-sm">Rechazar</button></div>
+</div></template>
+<p x-show="!filteredApps.length" class="text-center text-sm text-slate-400 py-8">No hay solicitudes aquí por ahora.</p>
+</div>
 <div x-show="activeTab === 'merchants' && role === 'admin'" x-cloak class="space-y-4">
  <div><h2 class="font-bold text-slate-800 text-base" x-text="merchantKind === 'wholesale' ? '🏭 Proveedores mayoristas' : '🏪 Comercios afiliados'"></h2><p class="text-xs text-slate-500" x-text="merchantKind === 'wholesale' ? 'Solo los comercios ven lo que venden. Mismas funciones que un comercio: catálogo, pedidos y aprobación.' : 'Control maestro de publicación, zonas, tarifas y cuotas semanales'"></p></div>
  <div class="grid grid-cols-2 gap-2"><button type="button" @click="merchantKind = 'retail'; resetMerchantForm()" :class="merchantKind === 'retail' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="py-2 rounded-xl text-xs font-bold">🏪 Comercios</button><button type="button" @click="merchantKind = 'wholesale'; resetMerchantForm()" :class="merchantKind === 'wholesale' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="py-2 rounded-xl text-xs font-bold">🏭 Mayoristas</button></div>
  <form @submit.prevent="saveMerchant()" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
   <p class="font-bold text-sm text-slate-800" x-text="(merchantForm.id ? 'Editar ' : 'Crear ') + (merchantForm.kind === 'wholesale' ? 'proveedor mayorista' : 'comercio')"></p>
   <select x-model="merchantForm.kind" class="w-full text-base p-2.5 border rounded-xl"><option value="retail">🏪 Comercio / restaurante (lo ven los clientes)</option><option value="wholesale">🏭 Proveedor mayorista</option></select>
+  <select x-model="merchantForm.category" @change="merchantForm.kind = ['finca','exportador','mayorista'].includes(merchantForm.category) ? 'wholesale' : 'retail'" class="w-full text-base p-2.5 border rounded-xl"><option value="">Categoría (opcional)</option><option value="restaurante">🍽️ Restaurante / comida rápida</option><option value="cocina">👩‍🍳 Cocina casera</option><option value="finca">🌾 Finca / productor</option><option value="mayorista">🏭 Mayorista</option><option value="exportador">🚢 Exportador</option></select>
   <div x-show="merchantForm.kind === 'wholesale'" class="space-y-1"><label class="block text-xs font-bold text-slate-600">¿Quién puede ver a este proveedor?</label><select x-model="merchantForm.audience" class="w-full text-base p-2.5 border rounded-xl"><option value="merchants">🏪 Solo comercios</option><option value="premium">⭐ Solo comercios Premium</option><option value="public">🌎 Comercios y clientes (todos)</option></select><p class="text-[10px] text-slate-500">Lo puedes cambiar cuando quieras desde la lista. Premium usa el plan Premium de cada comercio.</p></div>
   <input x-model="merchantForm.name" required maxlength="80" placeholder="Nombre del restaurante" class="w-full text-base p-2.5 border rounded-xl">
   <textarea x-model="merchantForm.description" rows="2" placeholder="Descripción del comercio" class="w-full text-base p-2.5 border rounded-xl"></textarea>
@@ -1902,11 +2037,31 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 </div>
 
 <!-- MAYORISTAS (solo comercios) -->
+<div x-show="activeTab === 'quotes' && role === 'seller' && isSupplier" x-cloak class="space-y-4">
+ <div><h2 class="font-bold text-slate-800 text-base">💬 Cotizaciones</h2><p class="text-xs text-slate-500">Comercios que quieren comprarte en volumen y piden un precio especial. Responde con el total, los días de entrega y hasta cuándo vale el precio.</p></div>
+ <p x-show="quotesIn.length === 0" class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no te han pedido cotizaciones.</p>
+ <template x-for="q in quotesIn" :key="q.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+  <div class="flex justify-between items-start gap-2"><div><b class="text-sm" x-text="q.buyerName"></b><p class="text-[11px] text-slate-400" x-text="new Date(q.createdAt).toLocaleDateString('es-HN') + (q.buyerPhone ? ' · 📱 ' + q.buyerPhone : '')"></p></div><span class="text-[11px] font-bold text-violet-700 text-right" x-text="q.status === 'open' ? '⏳ Por responder' : ({ quoted: '💬 Enviada', accepted: '✅ Aceptada', declined: '❌ Sin cotizar', rejected: '🚫 Rechazada' }[q.status] || q.status)"></span></div>
+  <p class="text-sm font-bold text-slate-800" x-text="q.productName + ' · ' + q.qty + ' ' + q.levelName + (Number(q.levelQty) > 1 ? ' (' + (q.qty * q.levelQty) + ' ' + (q.unit || 'u') + ')' : '')"></p>
+  <p class="text-xs text-slate-500" x-text="'Precio de lista: ' + formatMoney(q.listPrice * q.qty)"></p>
+  <p x-show="q.needBy" class="text-xs text-slate-500" x-text="'📅 Lo necesita: ' + q.needBy"></p>
+  <p x-show="q.note" class="text-xs text-slate-500" x-text="'📝 ' + q.note"></p>
+  <p x-show="q.reply" class="text-xs font-bold text-emerald-700" x-text="q.reply ? 'Tu cotización: ' + formatMoney(q.reply.total) : ''"></p>
+  <div x-show="q.status === 'open' && qrForm.id !== q.id" class="flex gap-2"><button type="button" @click="quoteReplyOpen(q)" class="flex-1 bg-violet-700 text-white font-bold py-2 rounded-xl text-sm">Responder cotización</button><button type="button" @click="quoteDecline(q)" class="px-4 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-sm">No puedo</button></div>
+  <div x-show="q.status === 'open' && qrForm.id === q.id" class="space-y-2 bg-violet-50 border border-violet-200 rounded-xl p-3">
+   <input type="number" min="0" step="0.01" x-model="qrForm.total" placeholder="Precio total en Lps." class="w-full text-base p-2.5 border rounded-xl">
+   <div class="grid grid-cols-2 gap-2"><input type="number" min="0" x-model="qrForm.days" placeholder="Días de entrega" class="min-w-0 text-base p-2.5 border rounded-xl"><input type="text" x-model="qrForm.valid" placeholder="Válida hasta" class="min-w-0 text-base p-2.5 border rounded-xl"></div>
+   <textarea x-model="qrForm.note" rows="2" maxlength="300" placeholder="Condiciones: forma de pago, entrega, etc. (opcional)" class="w-full text-base p-2.5 border rounded-xl"></textarea>
+   <div class="flex gap-2"><button type="button" @click="qrForm.id = ''" class="flex-1 bg-white border text-slate-700 font-bold py-2.5 rounded-xl text-sm">Cancelar</button><button type="button" @click="quoteReplySend(q)" class="flex-1 bg-violet-700 text-white font-bold py-2.5 rounded-xl text-sm">Enviar cotización</button></div>
+  </div>
+ </article></template>
+</div>
 <div x-show="activeTab === 'wholesale' && role === 'seller' && !isSupplier" x-cloak class="space-y-4">
  <div><h2 class="font-bold text-slate-800 text-base">🏭 Comerciante mayorista · público</h2><p class="text-xs text-slate-500">Aquí ves lo que venden los proveedores mayoristas y les compras para tu comercio. Los clientes no ven esta sección.</p></div>
- <div class="grid grid-cols-2 gap-2">
+ <div class="grid grid-cols-3 gap-2">
   <button type="button" @click="wsView = 'catalog'" :class="wsView === 'catalog' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="py-2 rounded-xl text-xs font-bold">🛒 Proveedores</button>
   <button type="button" @click="wsView = 'orders'" :class="wsView === 'orders' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="relative py-2 rounded-xl text-xs font-bold">📦 Mis compras<span x-show="wsActiveCount > 0" class="ml-1 bg-rose-500 text-white text-[10px] rounded-full px-1.5" x-text="wsActiveCount"></span></button>
+  <button type="button" @click="wsView = 'quotes'" :class="wsView === 'quotes' ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'" class="relative py-2 rounded-xl text-xs font-bold">💬 Cotizaciones<span x-show="readyQuotesOut > 0" class="ml-1 bg-rose-500 text-white text-[10px] rounded-full px-1.5" x-text="readyQuotesOut"></span></button>
  </div>
  <div x-show="wsView === 'catalog'" class="space-y-3">
   <p x-show="wholesalersList.length === 0" class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay proveedores mayoristas publicados.</p>
@@ -1918,12 +2073,21 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
    </button>
    <div x-show="wsSel === m.id" x-cloak class="space-y-2 border-t pt-2">
     <p x-show="wholesaleItems(m).length === 0" class="text-xs text-slate-400 text-center py-3">Este proveedor aún no tiene productos aprobados.</p>
-    <template x-for="p in wholesaleItems(m)" :key="p.id"><div class="flex gap-3 items-center bg-slate-50 rounded-xl p-2">
-     <img :src="p.image || (p.images && p.images[0]) || ''" x-show="p.image || (p.images && p.images[0])" class="w-14 h-14 rounded-lg object-cover" alt="">
-     <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-800" x-text="p.name"></p><p class="text-[11px] text-slate-500" x-text="p.desc || ''"></p><p class="text-sm font-extrabold text-violet-700" x-text="formatMoney(p.price)"></p></div>
-     <div class="flex items-center gap-2"><button type="button" @click="wsQty(p, -1)" class="w-8 h-8 rounded-full bg-white border font-bold">−</button><span class="w-6 text-center text-sm font-bold" x-text="(wsCartSup === p.merchantId && wsCart[p.id]) || 0"></span><button type="button" @click="wsQty(p, 1)" class="w-8 h-8 rounded-full bg-violet-700 text-white font-bold">+</button></div>
+    <template x-for="p in wholesaleItems(m)" :key="p.id"><div class="bg-slate-50 rounded-xl p-2 space-y-2">
+     <div class="flex gap-3 items-start">
+      <img :src="p.image || (p.images && p.images[0]) || ''" x-show="p.image || (p.images && p.images[0])" class="w-14 h-14 rounded-lg object-cover" alt="">
+      <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-800" x-text="p.name"></p><p class="text-[11px] text-slate-500" x-text="p.desc || ''"></p>
+       <div class="flex flex-wrap gap-1 mt-1"><span x-show="p.avail" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5" x-text="wsAvailText(p)"></span><span x-show="p.delivery" class="text-[10px] font-bold bg-sky-100 text-sky-800 rounded-full px-2 py-0.5" x-text="wsDeliveryText(p)"></span><span x-show="p.leadDays > 0" class="text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5" x-text="'⏱ ' + p.leadDays + ' día(s)'"></span><span x-show="p.origin" class="text-[10px] font-bold bg-slate-200 text-slate-700 rounded-full px-2 py-0.5" x-text="'📍 ' + p.origin"></span><span x-show="p.season" class="text-[10px] font-bold bg-slate-200 text-slate-700 rounded-full px-2 py-0.5" x-text="'🌱 ' + p.season"></span><span x-show="p.cold" class="text-[10px] font-bold bg-cyan-100 text-cyan-800 rounded-full px-2 py-0.5">❄️ Refrigerado</span></div>
+      </div>
+     </div>
+     <template x-for="(l, li) in wsLevels(p)" :key="li"><div class="flex items-center gap-2 bg-white rounded-lg p-2 border">
+      <div class="min-w-0 flex-1"><p class="text-xs font-bold text-slate-800" x-text="l.name + (Number(l.qty) > 1 ? ' · trae ' + l.qty + ' ' + (p.unit || 'u') : '')"></p><p class="text-sm font-extrabold text-violet-700" x-text="formatMoney(l.price)"></p><p class="text-[10px] text-slate-500" x-show="Number(l.qty) > 1" x-text="formatMoney(l.price / l.qty) + ' por ' + (p.unit || 'unidad') + (Number(l.min) > 1 ? ' · mínimo ' + l.min : '')"></p></div>
+      <div class="flex items-center gap-2"><button type="button" @click="wsQtyL(p, li, -1)" class="w-8 h-8 rounded-full bg-white border font-bold">−</button><span class="w-6 text-center text-sm font-bold" x-text="wsGet(p, li)"></span><button type="button" @click="wsQtyL(p, li, 1)" class="w-8 h-8 rounded-full bg-violet-700 text-white font-bold">+</button></div>
+     </div></template>
+     <button type="button" @click="quoteOpen(p)" class="w-full bg-white border border-violet-300 text-violet-800 font-bold py-2 rounded-lg text-xs">💬 ¿Compras en volumen? Pedir cotización</button>
     </div></template>
     <div x-show="wsCartItems.length > 0" class="space-y-2 bg-violet-50 border border-violet-200 rounded-xl p-3">
+     <template x-for="(it, ix) in wsCartItems" :key="ix"><p class="text-xs text-slate-700" x-text="it.qty + ' × ' + it.name + ' = ' + formatMoney(it.price * it.qty)"></p></template>
      <textarea x-model="wsNote" rows="2" maxlength="300" placeholder="Nota para el proveedor (opcional)" class="w-full text-base p-2 border rounded-xl"></textarea>
      <div class="flex justify-between text-sm font-extrabold"><span>Total</span><span x-text="formatMoney(wsTotal)"></span></div>
      <p class="text-[11px] text-slate-500">Pago contra entrega. El proveedor acepta o rechaza el pedido.</p>
@@ -1931,6 +2095,55 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
     </div>
    </div>
   </article></template>
+ </div>
+ <div x-show="wsView === 'quotes'" class="space-y-3">
+  <p class="text-xs text-slate-500">Pide un precio especial para compras grandes. El proveedor te responde aquí y tú decides si aceptas.</p>
+  <p x-show="quotesOut.length === 0" class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no has pedido cotizaciones. Entra a un proveedor y toca «Pedir cotización».</p>
+  <template x-for="q in quotesOut" :key="q.id"><article class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+   <div class="flex justify-between items-start gap-2"><div><b class="text-sm" x-text="q.supplierName"></b><p class="text-[11px] text-slate-400" x-text="new Date(q.createdAt).toLocaleDateString('es-HN')"></p></div><span class="text-[11px] font-bold text-violet-700 text-right" x-text="quoteStatusText(q)"></span></div>
+   <p class="text-sm text-slate-800" x-text="q.productName + ' · ' + q.qty + ' ' + q.levelName + (Number(q.levelQty) > 1 ? ' (' + (q.qty * q.levelQty) + ' ' + (q.unit || 'u') + ')' : '')"></p>
+   <p x-show="q.needBy" class="text-xs text-slate-500" x-text="'📅 Lo necesitas: ' + q.needBy"></p>
+   <p x-show="q.note" class="text-xs text-slate-500" x-text="'📝 ' + q.note"></p>
+   <template x-if="q.status === 'quoted' && q.reply"><div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 space-y-1">
+    <p class="text-sm font-extrabold text-emerald-800" x-text="'Total: ' + formatMoney(q.reply.total)"></p>
+    <p class="text-[11px] text-emerald-900" x-show="q.qty * q.levelQty > 0" x-text="formatMoney(q.reply.total / (q.qty * q.levelQty)) + ' por ' + (q.unit || 'unidad') + ' (precio de lista: ' + formatMoney(q.listPrice / q.levelQty) + ')'"></p>
+    <p class="text-xs text-slate-700" x-show="q.reply.days > 0" x-text="'⏱ Entrega en ' + q.reply.days + ' día(s)'"></p>
+    <p class="text-xs text-slate-700" x-show="q.reply.valid" x-text="'📅 Válida hasta: ' + q.reply.valid"></p>
+    <p class="text-xs text-slate-700" x-show="q.reply.note" x-text="'📝 ' + q.reply.note"></p>
+    <div class="flex gap-2 pt-1"><button type="button" @click="quoteAccept(q)" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Aceptar y pedir</button><button type="button" @click="quoteReject(q)" class="px-4 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-sm">Rechazar</button></div>
+   </div></template>
+  </article></template>
+ </div>
+ <div x-show="escrowForm.open" x-cloak class="fixed inset-0 z-50 bg-black/50 flex items-end justify-center" @click.self="escrowForm.open = false">
+  <div class="bg-white w-full max-w-md rounded-t-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+   <p class="font-extrabold text-slate-800">🛡️ Pago protegido</p>
+   <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 space-y-1"><p class="font-bold text-emerald-800">Así funciona</p><p>1. Transfieres a Golosa. 2. Golosa verifica y le avisa al proveedor que ya hay pago. 3. Recibes tu pedido y confirmas. 4. Golosa le paga al proveedor. Si algo sale mal, puedes reportarlo y Golosa revisa antes de pagar.</p></div>
+   <p class="text-sm font-extrabold text-slate-800" x-text="escrowForm.o ? 'Transfiere ' + formatMoney(escrowForm.o.total) : ''"></p>
+   <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+    <p><strong>Titular:</strong> Junior Gerardo Montes Galindo</p>
+    <p><strong>BAC:</strong> 7580-72551</p>
+    <p><strong>Banco de Occidente:</strong> 21402-1227-384</p>
+    <p><strong>Banpaís:</strong> 21-303-0135-227</p>
+   </div>
+   <label class="block w-full text-center bg-sky-600 text-white font-bold py-3 rounded-xl text-sm cursor-pointer">📎 Subir comprobante<input type="file" accept="image/*,application/pdf" class="hidden" @change="escrowPick($event)"></label>
+   <p class="text-xs text-center" :class="escrowForm.name ? 'text-emerald-700 font-bold' : 'text-slate-400'" x-text="escrowForm.name ? '✔ ' + escrowForm.name : 'Falta subir el comprobante'"></p>
+   <p class="text-xs text-rose-600 text-center" x-text="escrowForm.msg"></p>
+   <div class="flex gap-2"><button type="button" @click="escrowForm.open = false" class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl text-sm">Cancelar</button><button type="button" @click="escrowPay()" :disabled="escrowForm.busy" class="flex-1 bg-emerald-600 disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm" x-text="escrowForm.busy ? 'Enviando…' : 'Enviar comprobante'"></button></div>
+  </div>
+ </div>
+ <div x-show="quoteForm.open" x-cloak class="fixed inset-0 z-50 bg-black/50 flex items-end justify-center" @click.self="quoteForm.open = false">
+  <div class="bg-white w-full max-w-md rounded-t-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+   <p class="font-extrabold text-slate-800">💬 Pedir cotización</p>
+   <p class="text-sm font-bold text-violet-800" x-text="quoteForm.p ? quoteForm.p.name + ' · ' + (quoteForm.p.merchantName || '') : ''"></p>
+   <label class="block text-xs font-bold text-slate-600">¿En qué presentación?</label>
+   <select x-model.number="quoteForm.li" class="w-full text-base p-2.5 border rounded-xl"><template x-for="(l, i) in (quoteForm.p ? wsLevels(quoteForm.p) : [])" :key="i"><option :value="i" x-text="l.name + (Number(l.qty) > 1 ? ' (' + l.qty + ' ' + ((quoteForm.p && quoteForm.p.unit) || 'u') + ')' : '') + ' · ' + formatMoney(l.price)"></option></template></select>
+   <label class="block text-xs font-bold text-slate-600">¿Cuántas necesitas?</label>
+   <input type="number" min="1" x-model.number="quoteForm.qty" class="w-full text-base p-2.5 border rounded-xl">
+   <p class="text-[11px] text-slate-500" x-text="'Con precio de lista serían ' + formatMoney(quoteEstimate) + '. Pide cotización para negociar un mejor precio.'"></p>
+   <input type="text" x-model="quoteForm.needBy" placeholder="¿Para cuándo lo necesitas? (opcional)" class="w-full text-base p-2.5 border rounded-xl">
+   <textarea x-model="quoteForm.note" rows="2" maxlength="300" placeholder="Detalles: calidad, entrega, forma de pago…" class="w-full text-base p-2.5 border rounded-xl"></textarea>
+   <div class="flex gap-2"><button type="button" @click="quoteForm.open = false" class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl text-sm">Cancelar</button><button type="button" @click="quoteSend()" :disabled="quoteBusy" class="flex-1 bg-violet-700 disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm" x-text="quoteBusy ? 'Enviando…' : 'Pedir cotización'"></button></div>
+  </div>
  </div>
  <div x-show="wsView === 'orders'" class="space-y-3">
   <p x-show="myWholesale.length === 0" class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no has hecho compras a proveedores.</p>
@@ -1940,6 +2153,9 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
    <p x-show="o.note" class="text-xs bg-slate-50 border rounded-lg p-2" x-text="'📝 ' + o.note"></p>
    <p class="text-xs font-bold" :class="o.status === 'rejected' ? 'text-rose-600' : (o.status === 'delivered' ? 'text-emerald-700' : 'text-amber-700')" x-text="wsStatusText(o)"></p>
    <p x-show="(o.status === 'confirmed' || o.status === 'on_the_way') && v2CodeOf(o)" class="text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-lg p-2" x-text="'🔐 Código de entrega: ' + v2CodeOf(o) + ' (dáselo al repartidor)'"></p>
+   <p x-show="o.escrow" class="text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-2" x-text="escrowText(o)"></p>
+   <button type="button" x-show="!o.escrow && ['pending','confirmed','on_the_way'].includes(o.status)" @click="escrowOpen(o)" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">🛡️ Pagar con pago protegido</button>
+   <div x-show="o.escrow && o.escrow.status === 'held' && (o.status === 'on_the_way' || o.status === 'delivered')" class="flex gap-2"><button type="button" @click="escrowReceived(o)" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">✅ Recibí mi pedido</button><button type="button" @click="escrowProblem(o)" class="px-3 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-xs">⚠️ Problema</button></div>
   </article></template>
  </div>
 </div>
@@ -2012,9 +2228,33 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
  <form @submit.prevent="saveMerchantProduct()" class="bg-white border rounded-2xl p-4 space-y-2">
   <h3 class="font-bold text-sm text-slate-800" x-text="productEditing ? 'Editar producto' : 'Agregar producto' "></h3>
   <input x-model="productForm.name" required maxlength="80" placeholder="Nombre del producto" class="w-full text-base p-2.5 border rounded-xl">
-  <div class="grid grid-cols-2 gap-2"><input type="number" min="0" step="0.01" x-model.number="productForm.price" required placeholder="Precio Lps." class="min-w-0 text-base p-2.5 border rounded-xl"><select x-model="productForm.category" class="min-w-0 text-base p-2.5 border rounded-xl"><option>Platos</option><option>Bebidas</option><option>Extras</option><option>Postres</option></select></div>
+  <div class="grid grid-cols-2 gap-2"><input type="number" min="0" step="0.01" x-model.number="productForm.price" :required="!isSupplier" x-show="!isSupplier" placeholder="Precio Lps." class="min-w-0 text-base p-2.5 border rounded-xl"><select x-show="!isSupplier" x-model="productForm.category" class="min-w-0 text-base p-2.5 border rounded-xl"><option>Platos</option><option>Bebidas</option><option>Extras</option><option>Postres</option></select></div>
   <textarea x-model="productForm.desc" rows="2" placeholder="Descripción del producto" class="w-full text-base p-2.5 border rounded-xl"></textarea>
-  <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+  <template x-if="isSupplier"><div class="bg-violet-50 border border-violet-200 rounded-xl p-3 space-y-3">
+   <p class="text-sm font-extrabold text-violet-900">🏭 Cómo vendes este producto</p>
+   <select x-model="productForm.category" class="w-full text-base p-2.5 border rounded-xl"><option>Hortalizas y verduras</option><option>Frutas</option><option>Granos y cereales</option><option>Carnes y pollo</option><option>Lácteos y huevos</option><option>Abarrotes</option><option>Bebidas</option><option>Empaques y desechables</option><option>Otro</option></select>
+   <div><label class="block text-xs font-bold text-slate-600">Unidad base (la más pequeña que vendes)</label><select x-model="productForm.unit" class="w-full text-base p-2.5 border rounded-xl"><option value="libra">Libra</option><option value="kilo">Kilo</option><option value="unidad">Unidad</option><option value="docena">Docena</option><option value="litro">Litro</option><option value="galón">Galón</option></select></div>
+   <div class="bg-white border border-violet-200 rounded-lg p-2 text-[11px] text-slate-600 space-y-1"><p class="font-bold text-violet-900">¿Cómo llenar los precios?</p><p>Agrega cada forma en que lo vendes. Ejemplo con tomate en libras:</p><p>• Unidad · trae 1 · Lps 12</p><p>• Caja · trae 50 · Lps 550</p><p>• Camión · trae 4,000 · Lps 38,000</p><p>Mientras más compra el cliente, más barata sale cada libra. El «mínimo» es lo menos que te pueden pedir de esa presentación.</p></div>
+   <template x-for="(l, li) in productForm.levels" :key="li"><div class="bg-white border rounded-lg p-2 space-y-1.5">
+    <div class="grid grid-cols-3 gap-1.5">
+     <div><label class="block text-[10px] font-bold text-slate-500">Se vende en</label><input list="wsLevelNames" x-model="l.name" placeholder="Caja" class="w-full min-w-0 text-base p-2 border rounded-lg"></div>
+     <div><label class="block text-[10px] font-bold text-slate-500" x-text="'Trae (' + productForm.unit + 's)'"></label><input type="number" min="1" x-model.number="l.qty" class="w-full min-w-0 text-base p-2 border rounded-lg"></div>
+     <div><label class="block text-[10px] font-bold text-slate-500">Precio Lps.</label><input type="number" min="0" step="0.01" x-model.number="l.price" class="w-full min-w-0 text-base p-2 border rounded-lg"></div>
+    </div>
+    <div class="flex items-center gap-2"><label class="text-[10px] font-bold text-slate-500">Mínimo</label><input type="number" min="1" x-model.number="l.min" class="w-20 text-base p-1.5 border rounded-lg"><p class="flex-1 text-[11px] font-bold text-violet-700" x-text="(Number(l.qty) > 0 && Number(l.price) > 0) ? formatMoney(l.price / l.qty) + ' por ' + productForm.unit : ''"></p><button type="button" x-show="productForm.levels.length > 1" @click="productForm.levels.splice(li, 1)" class="text-rose-600 text-xs font-bold">Quitar</button></div>
+   </div></template>
+   <datalist id="wsLevelNames"><option value="Unidad"></option><option value="Docena"></option><option value="Caja"></option><option value="Saco"></option><option value="Quintal"></option><option value="Paleta"></option><option value="Camión"></option><option value="Contenedor"></option></datalist>
+   <button type="button" x-show="productForm.levels.length < 5" @click="productForm.levels.push({ name: '', qty: 1, price: 0, min: 1 })" class="w-full bg-white border border-violet-300 text-violet-800 font-bold py-2 rounded-lg text-xs">＋ Agregar otra presentación (caja, saco, camión…)</button>
+   <div class="grid grid-cols-2 gap-2">
+    <div><label class="block text-[10px] font-bold text-slate-500">Disponibilidad</label><select x-model="productForm.avail" class="w-full text-base p-2 border rounded-lg"><option value="now">Disponible ahora</option><option value="season">Por temporada / cosecha</option><option value="order">Bajo pedido</option></select></div>
+    <div><label class="block text-[10px] font-bold text-slate-500">Días para entregar</label><input type="number" min="0" x-model.number="productForm.leadDays" class="w-full text-base p-2 border rounded-lg"></div>
+   </div>
+   <div><label class="block text-[10px] font-bold text-slate-500">Entrega</label><select x-model="productForm.delivery" class="w-full text-base p-2 border rounded-lg"><option value="seller">Yo entrego con mi camión</option><option value="pickup">Retiran en mi bodega</option><option value="both">Ambas</option></select></div>
+   <input type="text" x-model="productForm.origin" placeholder="Origen o zona de producción (ej. Olancho)" class="w-full text-base p-2.5 border rounded-lg">
+   <input type="text" x-model="productForm.season" placeholder="Temporada o cosecha (opcional)" class="w-full text-base p-2.5 border rounded-lg">
+   <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="productForm.cold"> Necesita refrigeración</label>
+  </div></template>
+  <div x-show="!isSupplier" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
    <div class="flex justify-between items-center"><label class="text-xs font-bold text-amber-800">⭐ Complementos (se suman al precio)</label><button type="button" @click="productForm.comps.push({ name: '', price: 0 })" class="text-xs font-bold text-brand-600">＋ Agregar</button></div>
    <template x-for="(c, ci) in productForm.comps" :key="ci"><div class="flex items-center gap-2"><input type="text" x-model="c.name" placeholder="Ej: Queso extra" class="flex-1 min-w-0 text-base p-2 border border-slate-300 rounded-xl focus:outline-none"><input type="number" inputmode="decimal" step="0.01" min="0" x-model.number="c.price" placeholder="Lps" class="w-20 text-base p-2 border border-slate-300 rounded-xl focus:outline-none"><button type="button" @click="productForm.comps.splice(ci, 1)" class="text-rose-600 font-bold px-1">✕</button></div></template>
    <p x-show="productForm.comps.length === 0" class="text-[11px] text-amber-700">Sin complementos. Toca "Agregar" para crear el primero.</p>
@@ -2067,6 +2307,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
 <div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone + ' · ' + formatDateTime(new Date(o.createdAt).toISOString())"></p></div><span class="font-extrabold text-brand-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-white border border-amber-200 rounded-lg p-2">📍 Dirección: <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
+<p x-show="o.escrow" class="text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-2" x-text="escrowSellerText(o)"></p>
 <a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 El cliente compartió su GPS · ver en mapa</a>
 <p x-show="o.outOfZone" class="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg p-2">⚠️ Según su GPS, el cliente está fuera de la zona de cobertura. Confirma con él antes de aceptar.</p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
@@ -2085,6 +2326,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
 <div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-9 h-9 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-xs" x-text="o.customerName"></p><p class="text-[11px] text-slate-500" x-text="itemsText(o)"></p><p class="text-[10px] text-slate-400" x-text="payLabel(o) + ' · ' + statusLabel(o.status)"></p></div><span class="font-extrabold text-emerald-600 text-xs" x-text="'+ ' + formatMoney(o.total)"></span></div>
 <p x-show="o.riderName" class="text-[11px] font-bold text-sky-700" x-text="'🛵 ' + o.riderName + (o.vehicle ? ' · ' + vehicleOf(o).label : '') + (o.status === 'on_the_way' ? ' · en camino' : ' · asignado, esperando que acepte')"></p>
+<p x-show="o.escrow" class="text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-2" x-text="escrowSellerText(o)"></p>
 <a x-show="o.custLat" :href="'https://www.google.com/maps?q=' + o.custLat + ',' + o.custLng" target="_blank" rel="noopener" class="block text-[11px] font-bold text-emerald-700 underline">📡 GPS del cliente · ver en mapa</a>
 <template x-if="o.status === 'confirmed' || o.status === 'on_the_way'"><div class="space-y-2">
 <template x-if="o.status === 'confirmed'"><div class="bg-sky-50 border border-sky-200 rounded-xl p-2 space-y-1.5">
@@ -2241,11 +2483,14 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <button @click="activeTab = 'orders'" :class="activeTab === 'orders' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Pedidos</span><span x-show="pendingOrders.length > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingOrders.length"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">💰</span><span>Ganancias</span></button>
 <button x-show="role === 'admin'" @click="merchantKind = 'retail'; resetMerchantForm(); activeTab = 'merchants'" :class="activeTab === 'merchants' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Comercios</span></button>
+<button x-show="role === 'admin'" @click="activeTab = 'escrow'" :class="activeTab === 'escrow' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🛡️</span><span>Protegidos</span><span x-show="escrowCount('act') > 0" x-text="escrowCount('act')" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center"></span></button>
+<button x-show="role === 'admin'" @click="activeTab = 'applications'" :class="activeTab === 'applications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">📝</span><span>Solicitudes</span><span x-show="pendingApps.length > 0" x-text="pendingApps.length" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'publications'" :class="activeTab === 'publications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span>Aprobar</span><span x-show="pendingPublications > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button>
 <button x-show="false" @click="activeTab = 'merchant'" :class="activeTab === 'merchant' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Mi comercio</span></button>
 <button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Catálogo</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" class="flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[11px] font-bold text-slate-600 leading-tight"><span x-text="'🛵 ' + v2Counts.rOn + '/' + v2Counts.rAct"></span><span x-text="'🏪 ' + v2Counts.mAll"></span></button>
 <button x-show="false" @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
+<button x-show="role === 'seller' && isSupplier" @click="activeTab = 'quotes'" :class="activeTab === 'quotes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">💬</span><span>Cotizaciones</span><span x-show="openQuotesIn > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="openQuotesIn"></span></button>
 <button x-show="role === 'seller' && !isSupplier" @click="activeTab = 'wholesale'" :class="activeTab === 'wholesale' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🏭</span><span>Mayoristas</span><span x-show="wsActiveCount > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="wsActiveCount"></span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
 <button @click="activeTab = 'support'" :class="activeTab === 'support' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🎧</span><span>Soporte</span><span x-show="supUnreadTotal() > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="supUnreadTotal()"></span></button>
@@ -2763,9 +3008,9 @@ if (this.authView === 'riderLogin') this.riderLoadDev();
 const go = () => this.fbInit();
 if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
-role: null, authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
+role: null, tip: 0, escFilter: 'act', escrowForm: { open: false, o: null, data: '', name: '', msg: '', busy: false }, quotes: [], quoteBusy: false, quoteForm: { open: false, p: null, li: 0, qty: 1, note: '', needBy: '' }, qrForm: { id: '', total: '', days: '', valid: '', note: '' }, appStatus: null, applications: [], appFilter: 'pending', apply: { step: 1, type: '', name: '', phone: '', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }, favs: (function(){ try { return JSON.parse(localStorage.getItem('golosa_favs') || '[]'); } catch (e) { return []; } })(), authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
 cust: null, custForm: { name: '', phone: '', pass: '', ref: '' }, showCustPass: false,
-menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
+menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true, unit:'libra', levels:[{ name:'Unidad', qty:1, price:0, min:1 }], avail:'now', leadDays:1, delivery:'both', origin:'', season:'', cold:false }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [], baseUnsubs: [], wholesalers: [], wholesaleProducts: [], myWholesale: [], wsView: 'catalog', wsSel: '', wsCart: {}, wsCartSup: '', wsNote: '', wsBusy: false, merchantKind: 'retail',
 WA: '50494149886',
 SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
@@ -2956,7 +3201,7 @@ if ((this.role === 'seller' || this.role === 'admin') && (!this.cfg.cycleStart |
 }));
 },
 get shipFee() { return Number(this.cfg.shipFee) || 0; },
-get grandTotal() { return this.cartTotal + this.shipFee; },
+get grandTotal() { return this.cartTotal + this.shipFee + (Number(this.tip) || 0); },
 gt(o) { return o.grandTotal != null ? o.grandTotal : (o.total || 0); },
 riderPayOf(o) { return o.riderPay != null ? Number(o.riderPay) : (Number(this.cfg.riderPay) || 0); },
 riderBal(id) {
@@ -3584,6 +3829,173 @@ startThanks() { this.showThanks = true; this.startClock(); },
 startClock() { this.nowTs = Date.now(); if (this.timerId) clearInterval(this.timerId); this.timerId = setInterval(() => { this.nowTs = Date.now(); }, 1000); },
 stopClock() { if (this.timerId) { clearInterval(this.timerId); this.timerId = null; } },
 orderKey() { return 'golosa_last_order_v1_' + ((this.cust && this.cust.phone) || ''); },
+get applyTypes() { return [
+  { id: 'rider', icon: '🛵', label: 'Repartidor', desc: 'Quiero entregar pedidos' },
+  { id: 'restaurante', icon: '🍽️', label: 'Comercio o restaurante', desc: 'Vendo comida o productos a clientes' },
+  { id: 'cocina', icon: '👩‍🍳', label: 'Cocina casera', desc: 'Cocino desde mi casa' },
+  { id: 'finca', icon: '🌾', label: 'Finca o productor', desc: 'Vendo lo que cultivo o produzco' },
+  { id: 'mayorista', icon: '🏭', label: 'Mayorista o proveedor', desc: 'Vendo en cantidad a comercios' },
+  { id: 'exportador', icon: '🚢', label: 'Importador o exportador', desc: 'Muevo producto dentro y fuera del país' }
+]; },
+appType(id) { return this.applyTypes.find(t => t.id === id) || { icon: '📝', label: id || '—', desc: '' }; },
+applyStart() { this.apply = { step: 1, type: '', name: '', phone: '', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }; this.goAuth('apply'); },
+applyNext() {
+  const a = this.apply; a.msg = '';
+  if (a.step === 2) { if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; } if (String(a.phone).replace(/\D/g, '').length < 8) { a.msg = 'Escribe un celular válido (8 números)'; return; } }
+  a.step = Math.min(3, a.step + 1);
+},
+async applySubmit() {
+  const a = this.apply; a.msg = '';
+  if (a.type !== 'rider' && (!a.bizName.trim() || !a.what.trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
+  a.busy = true;
+  try {
+    const _ref = await window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), zone: a.zone, email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle });
+    try { localStorage.setItem('golosa_app_id', _ref.id); } catch (e) {}
+    a.sent = true;
+  } catch (e) { console.error('applySubmit', e); a.msg = 'No se pudo enviar. Revisa Internet e intenta de nuevo'; }
+  a.busy = false;
+},
+async staffEnter() {
+  const raw = String(this.authName || '').trim().toLowerCase(), pass = this.authPass;
+  if (!raw || !pass) { this.authError = 'Escribe tu usuario y tu contraseña'; return; }
+  this.authError = '';
+  const cands = (raw.includes('@') || raw.indexOf('rider.') === 0) ? [raw] : [raw, 'rider.' + raw];
+  let r = null, used = '', last = null;
+  for (const u of cands) { try { await window.FB.loginStaff(u, pass); r = await window.FB.myRole(); if (r) { used = u; break; } } catch (e) { last = e; } }
+  if (!r) { try { await window.FB.signOutUser(); } catch (e) {} this.authError = last ? this.v2AuthMsg(last) : 'Tu cuenta aún no tiene un rol asignado'; return; }
+  if (r.role === 'admin') { this.authName = used; return this.adminEnter(); }
+  if (r.role === 'rider') { this.riderUser = used; return this.riderEnter(); }
+  if (r.role === 'merchant') { this.authName = used; return this.sellerEnter(); }
+  try { await window.FB.signOutUser(); } catch (e) {}
+  this.authError = 'Esta cuenta no tiene acceso a ningún menú';
+},
+get pendingApps() { return (this.applications || []).filter(a => a.status === 'pending'); },
+get filteredApps() { return (this.applications || []).filter(a => a.status === this.appFilter); },
+appCount(st) { return (this.applications || []).filter(a => a.status === st).length; },
+async approveApplication(a) {
+  if (this.role !== 'admin' || this.v2Auth !== 'fb') { this.showNotification('Entra con tu cuenta de administrador de Firebase para aprobar'); return; }
+  if (!window.confirm('¿Aprobar a ' + a.name + ' como ' + this.appType(a.type).label + '?')) return;
+  this.v2Busy = true;
+  const pass = this.genPass(), now = Date.now();
+  try {
+    let user = '', linkedId = '';
+    if (a.type === 'rider') {
+      const id = this.nextRiderId(); linkedId = id;
+      await window.FB.addRider({ id: id, name: a.name, phone: a.phone || '', zone: a.zone || 'Comayagüela', vehicle: a.vehicle || '', online: false, active: true, createdAt: now, createdBy: 'solicitud' }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
+      user = await this.v2RiderAccess(id, a.name, pass);
+    } else {
+      const wholesale = ['finca', 'mayorista', 'exportador'].includes(a.type), id = 'merchant-' + now; linkedId = id;
+      const base = this.v2SlugUser(a.bizName || a.name) || ('user' + String(now).slice(-5));
+      let uid = null, tryUser = base;
+      for (let i = 0; i < 4 && !uid; i++) {
+        try { uid = await window.FB.createAccess(tryUser, pass); }
+        catch (e) { if (e && e.code === 'auth/email-already-in-use') tryUser = base + '.' + Math.floor(10 + Math.random() * 90); else throw e; }
+      }
+      if (!uid) throw new Error('No se pudo crear el usuario');
+      user = tryUser;
+      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', sellerName: user, zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', kind: wholesale ? 'wholesale' : 'retail', category: a.type, audience: wholesale ? 'merchants' : 'public', ownerName: a.name, ownerPhone: a.phone || '', updatedAt: now, coverProtected: true, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' } });
+      await window.FB.bindRole(uid, { role: 'merchant', merchantId: id, username: user });
+    }
+    this.v2Cred = { kind: this.appType(a.type).label, name: a.name, user: user, pass: pass, phone: a.phone || '' };
+    await window.FB.updateApplication(a.id, { status: 'approved', approvedAt: now, username: user, linkedId: linkedId });
+    this.showNotification('✅ Solicitud aprobada. Envíale su usuario y clave');
+  } catch (e) { console.error('approve', e); this.showNotification(this.v2AccessErr ? this.v2AccessErr(e) : 'No se pudo aprobar'); }
+  this.v2Busy = false;
+},
+async rejectApplication(a) {
+  if (!window.confirm('¿Rechazar la solicitud de ' + a.name + '?')) return;
+  try { await window.FB.updateApplication(a.id, { status: 'rejected', rejectedAt: Date.now() }); } catch (e) { this.showNotification('No se pudo rechazar'); }
+},
+appWaLink() { const c = this.v2Cred; if (!c) return '#'; let p = String(c.phone || '').replace(/\D/g, ''); if (p.length === 8) p = '504' + p; return 'https://wa.me/' + p + '?text=' + encodeURIComponent(this.v2CredText() + '\nEntra en la app con «Entrar con mi usuario».'); },
+async checkAppStatus() { this.appStatus = { loading: true }; let id = ''; try { id = localStorage.getItem('golosa_app_id') || ''; } catch (e) {} if (!id) { this.appStatus = { none: true }; return; } try { const r = await window.FB.getApplication(id); this.appStatus = r || { none: true }; } catch (e) { this.appStatus = { error: true }; } },
+get myMid() { const m = this.sellerMerchantRec; return (m && m.id) || this.selectedMerchantId; },
+get quotesIn() { const id = this.myMid; return (this.quotes || []).filter(q => q.supplierId === id); },
+get quotesOut() { const id = this.myMid; return (this.quotes || []).filter(q => q.buyerMerchantId === id); },
+get openQuotesIn() { return this.quotesIn.filter(q => q.status === 'open').length; },
+get readyQuotesOut() { return this.quotesOut.filter(q => q.status === 'quoted').length; },
+quoteStatusText(q) { return { open: '⏳ Esperando respuesta', quoted: '💬 Cotización recibida', accepted: '✅ Aceptada · pedido enviado', declined: '❌ El proveedor no puede cotizar', rejected: '🚫 Rechazada por el comprador' }[q.status] || q.status; },
+get quoteEstimate() { const f = this.quoteForm; if (!f.p) return 0; const l = this.wsLevels(f.p)[f.li] || this.wsLevels(f.p)[0]; return (Number(f.qty) || 0) * (Number(l.price) || 0); },
+quoteOpen(p) { const l0 = this.wsLevels(p)[0]; this.quoteForm = { open: true, p: p, li: 0, qty: Math.max(1, Number(l0.min) || 1), note: '', needBy: '' }; },
+async quoteSend() {
+  const f = this.quoteForm, p = f.p, me = this.sellerMerchantRec, qty = Number(f.qty) || 0;
+  if (!p || !me) { this.showNotification('Tu cuenta todavía no está vinculada a un comercio'); return; }
+  if (qty <= 0) { this.showNotification('Escribe la cantidad que necesitas'); return; }
+  const l = this.wsLevels(p)[f.li] || this.wsLevels(p)[0];
+  this.quoteBusy = true;
+  try {
+    await window.FB.ensureAnon();
+    await window.FB.addQuote({ supplierId: p.merchantId, supplierName: p.merchantName || '', buyerMerchantId: me.id, buyerName: me.name || this.sellerName, buyerPhone: String(me.phone || me.whatsapp || '').trim(), buyerUid: window.FB.uid(), productId: p.id, productName: p.name, unit: p.unit || '', levelName: l.name, levelQty: Number(l.qty) || 1, qty: qty, listPrice: Number(l.price) || 0, note: String(f.note || '').trim(), needBy: String(f.needBy || '').trim() });
+    this.quoteForm.open = false; this.wsView = 'quotes'; this.showNotification('💬 Cotización pedida a ' + (p.merchantName || 'el proveedor'));
+  } catch (e) { console.error('quoteSend', e); this.showNotification(this.fbErr(e, 'No se pudo enviar. Revisa Internet')); }
+  this.quoteBusy = false;
+},
+quoteReplyOpen(q) { this.qrForm = { id: q.id, total: '', days: '', valid: '', note: '' }; },
+async quoteReplySend(q) {
+  const f = this.qrForm, total = Number(f.total) || 0;
+  if (total <= 0) { this.showNotification('Escribe el precio total de la cotización'); return; }
+  try { await window.FB.updateQuote(q.id, { status: 'quoted', reply: { total: total, days: Number(f.days) || 0, valid: String(f.valid || '').trim(), note: String(f.note || '').trim(), at: Date.now() } }); this.qrForm.id = ''; this.showNotification('✅ Cotización enviada'); }
+  catch (e) { this.showNotification(this.fbErr(e, 'No se pudo enviar la cotización')); }
+},
+async quoteDecline(q) { if (!window.confirm('¿Decir que no puedes cotizar esto?')) return; try { await window.FB.updateQuote(q.id, { status: 'declined' }); } catch (e) { this.showNotification('No se pudo actualizar'); } },
+async quoteReject(q) { if (!window.confirm('¿Rechazar esta cotización?')) return; try { await window.FB.updateQuote(q.id, { status: 'rejected' }); } catch (e) { this.showNotification('No se pudo actualizar'); } },
+async quoteAccept(q) {
+  const r = q.reply, me = this.sellerMerchantRec; if (!r || !me) { this.showNotification('No se pudo aceptar. Recarga la app'); return; }
+  const sup = (this.wholesalers || []).find(m => m.id === q.supplierId) || { id: q.supplierId, name: q.supplierName };
+  if (!window.confirm('¿Aceptar la cotización por ' + this.formatMoney(r.total) + '? Se enviará el pedido al proveedor.')) return;
+  const now = Date.now(), total = Number(r.total) || 0;
+  const items = [{ name: q.productName + ' · cotizado (' + q.qty + ' ' + q.levelName + ')', price: total, qty: 1, note: '' }];
+  const order = { merchantId: sup.id, merchantName: sup.name || '', merchantZone: sup.zone || '', merchantCommissionPct: Number(sup.commissionPct) || 0, customerName: me.name || this.sellerName, phone: String(me.phone || me.whatsapp || '').trim(), address: me.address || '', items, note: 'Cotización aceptada' + (r.days ? ' · entrega en ' + r.days + ' día(s)' : ''), total, status: 'pending', createdAt: now, payMethod: 'cash', paid: false, paidWith: total, change: 0, prepMinutes: 15, etaAt: now + 900000, shipFee: 0, grandTotal: total, custPhoto: me.photo || '', wholesale: true, buyerMerchantId: me.id, buyerMerchantName: me.name || '' };
+  if (this.merchantHasGps(me)) { order.custLat = Number(me.lat); order.custLng = Number(me.lng); order.custGpsAt = now; }
+  try { await window.FB.ensureAnon(); order.custUid = window.FB.uid(); } catch (e) {}
+  try { const dc = String(Math.floor(1000 + Math.random() * 9000)); order.delCodeH = await this.sha('dc:' + now + ':' + dc); localStorage.setItem('golosa_dc_' + now, dc); } catch (e) {}
+  try { await window.FB.addOrder(order); await window.FB.updateQuote(q.id, { status: 'accepted', acceptedAt: now }); this.wsView = 'orders'; this.showNotification('🏭 Pedido enviado a ' + (sup.name || 'el proveedor')); }
+  catch (e) { console.error('quoteAccept', e); this.showNotification(this.fbErr(e, 'No se pudo enviar el pedido. Revisa Internet')); }
+},
+notifyQuotes(l) {
+  const prev = V2.qPrev, cur = {}, mid = this.myMid;
+  (l || []).forEach(q => { cur[q.id] = q.status;
+    if (prev) {
+      if (q.supplierId === mid && !prev[q.id] && q.status === 'open') { this.showNotification('💬 ' + (q.buyerName || 'Un comercio') + ' pide cotización de ' + q.productName); v2Play('msg'); }
+      if (q.buyerMerchantId === mid && prev[q.id] && prev[q.id] !== q.status && q.status === 'quoted') { this.showNotification('💬 ' + (q.supplierName || 'El proveedor') + ' te envió una cotización'); v2Play('msg'); }
+    } });
+  V2.qPrev = cur;
+},
+escrowText(o) { const e = o.escrow; if (!e) return ''; return { awaiting: '⏳ Golosa está verificando tu pago', held: '🛡️ Tu dinero está protegido: Golosa lo retiene hasta que recibas tu pedido', release_requested: '✅ Confirmaste la entrega. Golosa pagará al proveedor', disputed: '⚠️ Reportaste un problema. Golosa lo está revisando', released: '💵 Pago entregado al proveedor', refunded: '↩️ Tu dinero fue devuelto' }[e.status] || ''; },
+escrowSellerText(o) { const e = o.escrow; if (!e) return ''; return { awaiting: '⏳ El comprador pagó con pago protegido. Golosa está verificando', held: '🛡️ Pago retenido por Golosa: puedes despachar con confianza', release_requested: '✅ El comprador confirmó la entrega. Golosa te liberará el pago', disputed: '⚠️ El comprador reportó un problema. Golosa lo está revisando', released: '💵 Pago liberado: ' + this.formatMoney(e.payout != null ? e.payout : o.total), refunded: '↩️ Pago devuelto al comprador' }[e.status] || ''; },
+escrowFee(o) { return Math.round((Number(o.total) || 0) * (Number(o.merchantCommissionPct) || 0)) / 100; },
+escrowGroup(f) { return { act: ['awaiting', 'release_requested', 'disputed'], held: ['held'], done: ['released', 'refunded'] }[f] || []; },
+escrowCount(f) { const g = this.escrowGroup(f); return (this.orders || []).filter(o => o.escrow && g.includes(o.escrow.status)).length; },
+get escrowList() { const g = this.escrowGroup(this.escFilter); return (this.orders || []).filter(o => o.escrow && g.includes(o.escrow.status)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); },
+escrowOpen(o) { this.escrowForm = { open: true, o: o, data: '', name: '', msg: '', busy: false }; },
+escrowPick(ev) {
+  const f = ev.target.files && ev.target.files[0], F = this.escrowForm; F.msg = ''; F.data = ''; F.name = '';
+  if (!f) return;
+  const rd = new FileReader();
+  if (f.type === 'application/pdf') { if (f.size > 600000) { F.msg = 'El PDF pesa mucho. Sube una foto del comprobante.'; return; } rd.onload = () => { F.data = rd.result; F.name = f.name; }; rd.readAsDataURL(f); return; }
+  if (f.type.indexOf('image/') !== 0) { F.msg = 'Sube una imagen o un PDF'; return; }
+  rd.onload = () => { const img = new Image(); img.onload = () => { const k = Math.min(1, 700 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let q = 0.55, d = c.toDataURL('image/jpeg', q); while (d.length > 900000 && q > 0.25) { q -= 0.1; d = c.toDataURL('image/jpeg', q); } if (d.length > 950000) { F.msg = 'La foto es muy pesada. Toma una más simple.'; return; } F.data = d; F.name = f.name; }; img.onerror = () => { F.msg = 'No se pudo leer la imagen'; }; img.src = rd.result; };
+  rd.readAsDataURL(f);
+},
+async escrowPay() {
+  const F = this.escrowForm, o = F.o; if (!o) return;
+  if (!F.data) { F.msg = 'Sube el comprobante de la transferencia'; return; }
+  F.busy = true;
+  try { const proofId = await window.FB.addProof(F.data, F.name); await window.FB.updateOrder(o.id, { escrow: { status: 'awaiting', proofId: proofId, amount: Number(o.total) || 0, paidAt: Date.now() } }); F.open = false; this.showNotification('🛡️ Comprobante enviado. Golosa verificará tu pago'); }
+  catch (e) { console.error('escrowPay', e); F.msg = this.fbErr(e, 'No se pudo enviar. Revisa Internet'); }
+  F.busy = false;
+},
+async escrowReceived(o) { if (!window.confirm('¿Ya recibiste tu pedido completo y en buen estado? Golosa le pagará al proveedor.')) return; try { await window.FB.updateOrder(o.id, { 'escrow.status': 'release_requested', 'escrow.buyerConfirmedAt': Date.now() }); this.showNotification('✅ Gracias. Golosa pagará al proveedor'); } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo confirmar')); } },
+async escrowProblem(o) { const r = String(window.prompt('Cuéntanos qué pasó con tu pedido:', '') || '').trim(); if (!r) return; try { await window.FB.updateOrder(o.id, { 'escrow.status': 'disputed', 'escrow.reason': r.slice(0, 400), 'escrow.disputedAt': Date.now() }); this.showNotification('⚠️ Golosa revisará tu caso'); } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo enviar')); } },
+async escrowAdmin(o, act) {
+  if (this.role !== 'admin') return; const now = Date.now(); let patch, msg;
+  if (act === 'hold') { patch = { 'escrow.status': 'held', 'escrow.heldAt': now }; msg = '🛡️ Pago confirmado y retenido'; }
+  else if (act === 'release') { const fee = this.escrowFee(o), payout = Math.round(((Number(o.total) || 0) - fee) * 100) / 100; if (!window.confirm('¿Liberar al proveedor ' + this.formatMoney(payout) + '? (Comisión de Golosa: ' + this.formatMoney(fee) + ')')) return; patch = { 'escrow.status': 'released', 'escrow.releasedAt': now, 'escrow.fee': fee, 'escrow.payout': payout }; msg = '💵 Pago liberado. Transfiere ' + this.formatMoney(payout) + ' al proveedor'; }
+  else { if (!window.confirm('¿Devolver ' + this.formatMoney(o.total) + ' al comprador?')) return; patch = { 'escrow.status': 'refunded', 'escrow.refundedAt': now }; msg = '↩️ Marcado como devuelto. Transfiere el dinero al comprador'; }
+  try { await window.FB.updateOrder(o.id, patch); this.showNotification(msg); } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo actualizar')); }
+},
+toggleFav(item) { const k = item.name, i = this.favs.indexOf(k); if (i >= 0) this.favs.splice(i, 1); else this.favs.push(k); try { localStorage.setItem('golosa_favs', JSON.stringify(this.favs)); } catch (e) {} },
+isFav(item) { return this.favs.indexOf(item.name) >= 0; },
 rememberOrder(o) { try { if (o) localStorage.setItem(this.orderKey(), JSON.stringify(o)); } catch (e) {} },
 forgetOrder() { try { localStorage.removeItem(this.orderKey()); } catch (e) {} },
 isActiveOrder(o) { return !!o && (o.status === 'pending' || o.status === 'confirmed' || o.status === 'on_the_way'); },
@@ -3686,10 +4098,12 @@ this.orders = this.v2OrdersFor(list);
 this.checkNewPending(list, added);
 }));
 if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
+if (this.role === 'admin' && window.FB && window.FB.watchApplications) this.unsubs.push(window.FB.watchApplications(l => { this.applications = l; }));
 if (this.role === 'seller' && window.FB && window.FB.watchWholesalers) {
 this.unsubs.push(window.FB.watchWholesalers(l => { this.wholesalers = l; }));
 this.unsubs.push(window.FB.watchWholesaleProducts(l => { this.wholesaleProducts = l; }));
 this.unsubs.push(window.FB.watchMyWholesale(l => { this.notifyWholesale(l); this.myWholesale = l; }));
+if (window.FB.watchQuotes) this.unsubs.push(window.FB.watchQuotes(l => { this.notifyQuotes(l); this.quotes = l; }));
 }
 this.startConfig(); if (window.FB) this.unsubs.push(window.FB.watchPayments(null, l => { this.payments = l; }));
 if (window.FB) this.unsubs.push(window.FB.watchResets(l => { this.resets = l; }));
@@ -3908,7 +4322,7 @@ if (buy) this.openCheckout(); else this.showNotification('Agregado al pedido. ¡
 changeQty(item, d) { const q = Math.max(0, (this.cart[item.name] || 0) + d); this.cart = Object.assign({}, this.cart, { [item.name]: q }); },
 selectCustomerMerchant(m) { this.selectedMerchantId=m.id; this.cart={}; this.customCart=[]; this.menuQuery=''; },
 // ===== Aprobación de publicaciones (vendedora envía · administrador aprueba) =====
-prodSig(p) { return JSON.stringify([String(p.name||'').trim(), Number(p.price)||0, p.desc||'', p.category||'', (p.images&&p.images[0])||p.image||'', (p.images||[]).length, (p.comps||[]).map(c=>[c.name,Number(c.price)||0])]); },
+prodSig(p) { return JSON.stringify([String(p.name||'').trim(), Number(p.price)||0, p.desc||'', p.category||'', (p.images&&p.images[0])||p.image||'', (p.images||[]).length, (p.comps||[]).map(c=>[c.name,Number(c.price)||0]), (p.levels||[]).map(l=>[l.name,Number(l.qty)||0,Number(l.price)||0,Number(l.min)||1])]); },
 dishProdId(d, mid) { return 'dish-' + mid + '-' + d.id; },
 dishStatus(d) { const p = (this.merchantProducts||[]).find(x => x.id === this.dishProdId(d, this.selectedMerchantId)); if (!p) return '📝 Sin enviar'; return this.approvalLabel(p); },
 approvalLabel(p) { const a = p.approval || 'approved'; return a === 'pending' ? '⏳ En revisión del administrador' : (a === 'rejected' ? '❌ No aprobado' : '✅ Aprobado · visible para clientes'); },
@@ -3952,10 +4366,10 @@ async approveBuild(m, quiet) { if (this.role !== 'admin' || !m.pendingBuild) ret
 async editBuildPrice(m) { if (this.role !== 'admin' || !m.pendingBuild) return; const v = window.prompt('Precio base de "Arma tu desayuno" (Lps):', m.pendingBuild.price); if (v === null) return; const n = Number(String(v).replace(',', '.')); if (!isFinite(n) || n < 0 || String(v).trim() === '') { this.showNotification('Precio no válido'); return; } try { await window.FB.saveMerchant(m.id, { pendingBuild: { ...m.pendingBuild, price: n } }); this.showNotification('Precio base actualizado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
 async rejectBuild(m) { if (this.role !== 'admin') return; try { await window.FB.saveMerchant(m.id, { buildApproval: 'rejected' }); this.showNotification('Menú de complementos no aprobado'); } catch (e) { this.showNotification(this.fbErr(e)); } },
 get sellerProducts() { return (this.merchantProducts || []).filter(p => p.merchantId === this.selectedMerchantId).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); },
-resetProductForm() { this.productForm={id:'',name:'',price:0,desc:'',category:'Platos',images:[],comps:[],available:true}; this.productEditing=false; },
-editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false}; this.productEditing=true; this.activeTab='catalog'; },
+resetProductForm() { this.productForm=Object.assign({id:'',name:'',price:0,desc:'',category:'Platos',images:[],comps:[],available:true},this.wsDefaults()); this.productEditing=false; },
+editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false,unit:p.unit||'libra',levels:JSON.parse(JSON.stringify((p.levels&&p.levels.length)?p.levels:[{name:'Unidad',qty:1,price:Number(p.price)||0,min:1}])),avail:p.avail||'now',leadDays:(p.leadDays==null?1:p.leadDays),delivery:p.delivery||'both',origin:p.origin||'',season:p.season||'',cold:!!p.cold}; this.productEditing=true; this.activeTab='catalog'; },
 async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);let q=.78,out=c.toDataURL('image/jpeg',q);while(out.length>135000&&q>.35){q-=.08;out=c.toDataURL('image/jpeg',q);}resolve(out);};img.onerror=reject;img.src=String(r.result||'');};r.onerror=reject;r.readAsDataURL(f);});if(data.length>145000){this.showNotification('No se pudo comprimir una foto lo suficiente');continue;}this.productForm.images.push(data);}catch(e){this.showNotification('No se pudo procesar una de las fotos');}}ev.target.value=''; },
-async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}const id=f.id||('prod-'+Date.now());const data={id,merchantId:m.id,merchantName:m.name,wholesale:m.kind==='wholesale',audience:(m.kind==='wholesale'?(m.audience||'merchants'):'public'),name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
+async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}if(m.kind==='wholesale'){const lv=this.wsCleanLevels(f.levels);if(!lv.length){this.showNotification('Pon al menos un precio (por unidad, caja, camión…)');return;}f.price=lv[0].price;}const id=f.id||('prod-'+Date.now());const data={...(m.kind==='wholesale'?this.wsProductExtras(f):{}),id,merchantId:m.id,merchantName:m.name,wholesale:m.kind==='wholesale',audience:(m.kind==='wholesale'?(m.audience||'merchants'):'public'),name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
 async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{...p,available:p.available===false,updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
 async deleteMerchantProduct(p) { if(!confirm('¿Eliminar '+p.name+' del catálogo?'))return;try{await window.FB.deleteMerchantProduct(p.id);this.showNotification('Producto eliminado');}catch(e){this.showNotification(this.fbErr(e));} },
 menuQuery: '',
@@ -4015,7 +4429,7 @@ const now = Date.now();
 const activeMerchant = this.merchants.find(m => m.id === this.selectedMerchantId) || this.merchants[0] || null;
 const order = { merchantId: activeMerchant ? activeMerchant.id : 'golosa-default', merchantName: activeMerchant ? activeMerchant.name : 'Golosa Restaurante', merchantZone: activeMerchant ? activeMerchant.zone : 'Comayagüela', merchantCommissionPct: activeMerchant ? Number(activeMerchant.commissionPct)||0 : 0, customerName: this.cust.name, phone: this.cust.phone, address: (this.cust && this.cust.address) || '', items: this.cartItems, note: this.orderNote.trim(), total: this.cartTotal, status: 'pending', createdAt: now, payMethod: this.payMethod, paid: false, prepMinutes: 15, etaAt: now + 900000 };
 if (this.payMethod === 'cash') { order.paidWith = Number(this.paidWith); order.change = Number(this.paidWith) - this.grandTotal; }
-order.shipFee = this.shipFee; order.grandTotal = this.cartTotal + this.shipFee; order.custPhoto = (this.cust && this.cust.photo) || '';
+order.shipFee = this.shipFee; order.tip = Number(this.tip) || 0; order.grandTotal = this.cartTotal + this.shipFee + order.tip; order.custPhoto = (this.cust && this.cust.photo) || '';
 try { await window.FB.ensureAnon(); order.custUid = window.FB.uid(); } catch (e) {}
 try { const _dc = String(Math.floor(1000 + Math.random() * 9000)); order.delCodeH = await this.sha('dc:' + order.createdAt + ':' + _dc); localStorage.setItem('golosa_dc_' + order.createdAt, _dc); } catch (e) {}
 if (this.custGps && this.custOutOfZone) order.outOfZone = true;
@@ -4023,7 +4437,7 @@ if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custG
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
 const _ref = await window.FB.addOrder(order); if (_ref && _ref.id) order.id = _ref.id;
-this.orderSent = order; this.rememberOrder(order); this.watchLiveOrder(order.id); this.cart = {}; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
+this.orderSent = order; this.rememberOrder(order); this.watchLiveOrder(order.id); this.cart = {}; this.tip = 0; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
 } catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
 this.busy = false;
 },
@@ -4076,7 +4490,7 @@ this.showNotification('Menú publicado para los clientes');
 async ensureLegacyMerchant() { if(this.role!=='admin'||this.merchants.length||!this.menuItems.length||this._merchantMigrationStarted)return; this._merchantMigrationStarted=true; const first=this.menuItems.find(x=>x.image); try{await window.FB.saveMerchant('golosa-default',{name:'Golosa Restaurante',description:'Comidas y desayunos',address:this.menuInfo.address||'',zone:'Comayagüela',shipFee:Number(this.cfg&&this.cfg.shipFee)||0,commissionPct:0,tempCover:first?first.image:'',cover:'',status:'published',visibility:'all',legacyMenu:true,audience:'public',kind:'retail',createdAt:Date.now()});}catch(e){this._merchantMigrationStarted=false;this.showNotification(this.fbErr(e,'No se pudo migrar el menú anterior'));} },
 get publishedMerchants() { return (this.merchants || []).filter(m => m.status === 'published' && (m.visibility === 'all' || (m.visibility === 'zone' && (!this.custZone || m.zone === this.custZone)))); },
 get merchantAccounting() { const week = Date.now() - 7*86400000; return (this.merchants || []).map(m => { const done = this.orders.filter(o => o.merchantId === m.id && o.status === 'delivered' && (o.deliveredAt || o.createdAt) >= week); return { merchantId:m.id, name:m.name, orders:done.length, commission:done.reduce((a,o)=>a+(Number(o.platformCommission) || Number(o.total || 0)*Number(m.commissionPct || 0)/100),0) }; }); },
-resetMerchantForm() { this.merchantForm = { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind: this.merchantKind === 'wholesale' ? 'wholesale' : 'retail', audience: 'merchants' }; },
+resetMerchantForm() { this.merchantForm = { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind: this.merchantKind === 'wholesale' ? 'wholesale' : 'retail', category: '', audience: 'merchants' }; },
 editMerchant(m) { this.merchantForm = Object.assign({},m); this.activeTab='merchants'; },
 async readMerchantCover(e) { const f=e.target.files && e.target.files[0]; if(!f) return; if(f.size>700000){this.showNotification('Usa una foto menor de 700 KB');e.target.value='';return;} const r=new FileReader(); r.onload=()=>{this.merchantForm.cover=String(r.result||'');}; r.readAsDataURL(f); },
 async saveMerchant() { if(this.role!=='admin') return; const f=this.merchantForm; if(!f.name.trim()){this.showNotification('Escribe el nombre del comercio');return;} const id=f.id || ('merchant-'+Date.now()); const old=this.merchants.find(x=>x.id===id)||{}; const data={...old,...f,id,name:f.name.trim(),zone:f.zone||'Comayagüela',shipFee:Math.max(0,Number(f.shipFee)||0),commissionPct:Math.min(100,Math.max(0,Number(f.commissionPct)||0)),updatedAt:Date.now(),coverProtected:true,kind:(f.kind==='wholesale'?'wholesale':'retail'),audience:(f.kind==='wholesale'?(['merchants','premium','public'].includes(f.audience)?f.audience:'merchants'):'public')}; try{await window.FB.saveMerchant(id,data);const oa=old.audience||(old.kind==='wholesale'?'merchants':'public');if(old.id&&oa!==data.audience){try{await window.FB.setProductsAudience(id,data.audience);}catch(e2){console.warn('audiencia productos',e2);}}this.resetMerchantForm();this.showNotification('Comercio guardado');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el comercio'));} },
@@ -4736,8 +5150,17 @@ get merchantsByKind() { return (this.merchants || []).filter(m => (this.merchant
 get wholesalersList() { return (this.wholesalers || []).filter(m => m.status === 'published' && m.id !== this.selectedMerchantId).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))); },
 wholesaleItems(m) { return (this.wholesaleProducts || []).filter(p => p.merchantId === m.id && p.available !== false && (p.approval || 'approved') === 'approved'); },
 wsOpen(m) { this.wsSel = this.wsSel === m.id ? '' : m.id; },
-wsQty(p, d) { if (this.wsCartSup && this.wsCartSup !== p.merchantId) this.wsCart = {}; this.wsCartSup = p.merchantId; const q = Math.max(0, Math.min(999, (this.wsCart[p.id] || 0) + d)); this.wsCart = Object.assign({}, this.wsCart, { [p.id]: q }); },
-get wsCartItems() { const sup = this.wsSel; if (!sup || this.wsCartSup !== sup) return []; return (this.wholesaleProducts || []).filter(p => p.merchantId === sup && (this.wsCart[p.id] || 0) > 0).map(p => ({ name: p.name, price: Number(p.price) || 0, qty: this.wsCart[p.id], note: '' })); },
+wsDefaults() { return { unit: 'libra', levels: [{ name: 'Unidad', qty: 1, price: 0, min: 1 }], avail: 'now', leadDays: 1, delivery: 'both', origin: '', season: '', cold: false }; },
+wsCleanLevels(ls) { return (ls || []).map(l => ({ name: String(l.name || '').trim() || 'Unidad', qty: Math.max(1, Number(l.qty) || 1), price: Number(l.price) || 0, min: Math.max(1, Number(l.min) || 1) })).filter(l => l.price > 0); },
+wsProductExtras(f) { return { unit: f.unit || 'libra', levels: this.wsCleanLevels(f.levels), avail: f.avail || 'now', leadDays: Math.max(0, Number(f.leadDays) || 0), delivery: f.delivery || 'both', origin: String(f.origin || '').trim(), season: String(f.season || '').trim(), cold: !!f.cold }; },
+wsLevels(p) { return (p.levels && p.levels.length) ? p.levels : [{ name: 'Unidad', qty: 1, price: Number(p.price) || 0, min: 1 }]; },
+wsKey(p, i) { return i ? p.id + '|' + i : p.id; },
+wsGet(p, i) { return (this.wsCartSup === p.merchantId && this.wsCart[this.wsKey(p, i)]) || 0; },
+wsQtyL(p, i, d) { if (this.wsCartSup && this.wsCartSup !== p.merchantId) this.wsCart = {}; this.wsCartSup = p.merchantId; const l = this.wsLevels(p)[i], min = Math.max(1, Number(l.min) || 1), cur = this.wsCart[this.wsKey(p, i)] || 0; let q = cur + d; if (d > 0 && cur === 0) q = min; if (q < min) q = 0; q = Math.min(999, q); this.wsCart = Object.assign({}, this.wsCart, { [this.wsKey(p, i)]: q }); },
+wsQty(p, d) { this.wsQtyL(p, 0, d); },
+wsAvailText(p) { return { now: '✅ Disponible ahora', season: '🌱 Por temporada', order: '📅 Bajo pedido' }[p.avail || 'now'] || ''; },
+wsDeliveryText(p) { return { seller: '🚚 Entrega a domicilio', pickup: '🏬 Retiras en bodega', both: '🚚 Entrega o retiro' }[p.delivery || 'both'] || ''; },
+get wsCartItems() { const sup = this.wsSel; if (!sup || this.wsCartSup !== sup) return []; const out = []; (this.wholesaleProducts || []).filter(p => p.merchantId === sup).forEach(p => { const multi = !!(p.levels && p.levels.length); this.wsLevels(p).forEach((l, i) => { const q = this.wsCart[this.wsKey(p, i)] || 0; if (q > 0) out.push({ name: multi ? p.name + ' · ' + l.name + (Number(l.qty) > 1 ? ' (' + l.qty + ' ' + (p.unit || 'u') + ')' : '') : p.name, price: Number(l.price) || 0, qty: q, note: '' }); }); }); return out; },
 get wsTotal() { return this.wsCartItems.reduce((a, i) => a + i.price * i.qty, 0); },
 get wsActiveCount() { return (this.myWholesale || []).filter(o => o.status === 'pending' || o.status === 'confirmed' || o.status === 'on_the_way').length; },
 wsStatusText(o) { return { pending: '⏳ Esperando al proveedor', confirmed: '✅ Aceptado · preparando', on_the_way: '🛵 En camino', delivered: '📦 Entregado', rejected: '❌ Rechazado' }[o.status] || o.status; },
@@ -5457,6 +5880,18 @@ F.watchThemes = cb => W(() => snap(doc(db, "config", "themes"), s => cb(s.exists
 F.watchThemePhotos = cb => W(() => snap(doc(db, "config", "themePhotos"), s => cb(s.exists() ? s.data() : {})));
 F.saveThemes = d => setDoc(doc(db, "config", "themes"), d, { merge: true });
 F.saveThemePhotos = d => setDoc(doc(db, "config", "themePhotos"), d, { merge: true });
+F.addApplication = a => addDoc(collection(db, "applications"), Object.assign({}, a, { status: "pending", createdAt: Date.now() }));
+F.addQuote = q => addDoc(collection(db, "quotes"), Object.assign({}, q, { status: "open", createdAt: Date.now() }));
+F.updateQuote = (id, d) => updateDoc(doc(db, "quotes", id), d);
+F.watchQuotes = cb => W(() => {
+  const q = collection(db, "quotes"), srt = l => cb(l.sort((a, b) => b.createdAt - a.createdAt));
+  if (scope.role === "seller" && scope.merchantId) return multiWatch([query(q, where("supplierId", "==", scope.merchantId)), query(q, where("buyerMerchantId", "==", scope.merchantId))], srt, false);
+  if (!openScope()) { cb([]); return NOOP; }
+  return snap(q, s => srt(toList(s)));
+});
+F.getApplication = async id => { const x = await getDoc(doc(db, "applications", id)); return x.exists() ? { id: x.id, ...x.data() } : null; };
+F.updateApplication = (id, d) => updateDoc(doc(db, "applications", id), d);
+F.watchApplications = cb => W(() => { if (!openScope()) { cb([]); return NOOP; } return snap(collection(db, "applications"), s => cb(toList(s).sort((a, b) => b.createdAt - a.createdAt))); });
 
 // Antes de cualquier lectura/escritura puntual, asegura que haya una sesión (anónima para clientes).
 Object.keys(F).forEach(k => {
