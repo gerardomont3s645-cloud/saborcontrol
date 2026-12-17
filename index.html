@@ -2568,6 +2568,20 @@ input, select, textarea, button {
       <select x-model="freightForm.vehicle" class="min-w-0 border rounded-xl p-3"><option value="">Vehículo requerido</option><option>Pickup</option><option>Camión liviano</option><option>Camión pesado</option><option>Furgón</option><option>Plataforma</option><option>Contenedor</option><option>Otro</option></select>
     </div>
     <textarea x-model="freightForm.notes" rows="2" class="w-full border rounded-xl p-3" placeholder="Detalles, carga/descarga y condiciones"></textarea>
+    <div class="rounded-xl border border-violet-100 bg-violet-50 p-3 space-y-2">
+      <p class="text-xs font-extrabold text-violet-900">Ubicación administrativa de la carga</p>
+      <input x-model="freightForm.department" class="w-full border rounded-lg p-2.5" placeholder="Departamento (ej. Francisco Morazán)" required>
+      <div class="grid grid-cols-2 gap-2">
+        <input x-model="freightForm.municipality" class="min-w-0 border rounded-lg p-2.5" placeholder="Municipio" required>
+        <input x-model="freightForm.zone" class="min-w-0 border rounded-lg p-2.5" placeholder="Zona / sector" required>
+      </div>
+      <p class="text-[11px] text-violet-800">Usá los mismos nombres de departamento, municipio y zona registrados en el perfil del comercio.</p>
+    </div>
+    <div class="rounded-xl border p-3 space-y-2">
+      <label class="block text-xs font-extrabold text-slate-700">Destinatario (opcional)</label>
+      <input x-model="freightForm.recipientUid" class="w-full border rounded-lg p-2.5" placeholder="UID de Firebase del destinatario">
+      <p class="text-[11px] text-slate-500">Si lo agregás, esa cuenta podrá consultar esta carga, el contrato y el seguimiento GPS. No ingresés teléfono ni contraseña aquí.</p>
+    </div>
     <label class="block text-xs font-bold text-slate-600">Quién puede ver la publicación</label>
     <select x-model="freightForm.audience" class="w-full border rounded-xl p-3"><option value="local">Local / zona</option><option value="municipal">Municipal</option><option value="departmental">Departamental</option><option value="national">Nacional</option><option value="private">Privado / participantes</option></select>
     <button @click="freightPublish()" :disabled="freightBusy" class="w-full bg-violet-700 text-white rounded-xl p-3 font-black disabled:opacity-50" x-text="freightBusy?'Publicando...':'Publicar solicitud'"></button>
@@ -2578,6 +2592,7 @@ input, select, textarea, button {
       <div class="flex justify-between gap-2"><b x-text="r.title"></b><span class="text-[10px] rounded-full bg-emerald-100 text-emerald-800 px-2 py-1 h-fit" x-text="r.status||'open'"></span></div>
       <p class="text-sm">📍 <span x-text="r.origin"></span> → <span x-text="r.destination"></span></p>
       <p class="text-xs text-slate-500" x-text="(r.cargo||'Carga')+' · '+(r.weight||'Peso no indicado')+' kg · '+(r.vehicle||'Vehículo por definir')"></p>
+      <p class="text-[11px] text-slate-500" x-text="[r.department,r.municipality,r.zone].filter(Boolean).join(' · ')"></p>
       <p class="text-xs text-slate-600" x-text="r.notes||''"></p>
       <button x-show="role==='seller' && canFreight && r.ownerUid!==freightUid" @click="freightOfferFor(r)" class="w-full bg-orange-500 text-white rounded-xl p-2 font-bold">Presentar tarifa / negociar</button>
     </article></template>
@@ -2965,6 +2980,16 @@ function v2Unlock() {
 function appData() {
 return {
 activeTab: 'orders',
+freightView: 'publish',
+freightRequests: [], freightOffers: [], freightContracts: [],
+freightBusy: false, freightDialog: null, freightOfferPrice: '', freightOfferNotes: '',
+freightForm: { title:'', origin:'', destination:'', cargo:'', weight:'', date:'', vehicle:'', notes:'', audience:'local', department:'', municipality:'', zone:'', recipientUid:'' },
+get freightUid() { return window.FB && window.FB.uid ? window.FB.uid() : ''; },
+get canFreight() {
+  if (this.role === 'admin') return true;
+  const m = this.sellerMerchantRec || {};
+  return ['finca','mayorista','exportador','transportista'].includes(m.category) || m.freightEnabled === true;
+},
 custTab: 'menu',
 showShare: false, showOffers: false, offers: [], offersSeen: [], offersNew: [], referrals: [],
 APK_URL: 'https://github.com/gerardomont3s645-cloud/saborcontrol/releases/download/V1/Golosa.apk',
@@ -5788,6 +5813,133 @@ async v2ThemePhotoRemove(id) {
   if (this.role !== 'admin') return;
   try { await window.FB.saveThemePhotos({ [id]: '', updatedAt: Date.now() }); this.themePhotos = Object.assign({}, this.themePhotos, { [id]: '' }); try { localStorage.setItem('golosa_theme_photos', JSON.stringify(this.themePhotos)); } catch (e) {} this.v2ThemeApply(); this.showNotification('Foto quitada'); }
   catch (e) { this.showNotification(this.fbErr(e, 'No se pudo quitar la foto')); }
+},
+// ---------------- GOLOSA LOGÍSTICA: flujo de carga ----------------
+freightSetDefaults() {
+  const m = this.sellerMerchantRec || {};
+  this.freightForm.department = this.freightForm.department || m.department || '';
+  this.freightForm.municipality = this.freightForm.municipality || m.municipality || '';
+  this.freightForm.zone = this.freightForm.zone || m.zone || '';
+},
+async freightPublish() {
+  if (this.freightBusy) return;
+  const f = this.freightForm, m = this.sellerMerchantRec || {};
+  const audience = String(f.audience || 'local');
+  const recipientUid = String(f.recipientUid || '').trim();
+  if (!String(f.title || '').trim() || !String(f.origin || '').trim() || !String(f.destination || '').trim()) {
+    this.showNotification('Completá el título, origen y destino'); return;
+  }
+  if (!String(f.department || '').trim() || !String(f.municipality || '').trim() || !String(f.zone || '').trim()) {
+    this.showNotification('Completá departamento, municipio y zona'); return;
+  }
+  if (recipientUid && recipientUid === this.freightUid) {
+    this.showNotification('El destinatario no puede ser la misma cuenta remitente'); return;
+  }
+  this.freightBusy = true;
+  try {
+    await window.FB.ensureAnon();
+    const data = {
+      title:String(f.title).trim(), origin:String(f.origin).trim(), destination:String(f.destination).trim(),
+      cargo:String(f.cargo || '').trim(), weight:Number(f.weight) || 0, date:String(f.date || ''),
+      vehicle:String(f.vehicle || ''), notes:String(f.notes || '').trim(), audience,
+      department:String(f.department).trim(), municipality:String(f.municipality).trim(), zone:String(f.zone).trim(),
+      ownerUid:window.FB.uid(), ownerMerchantId:m.id || '', ownerMerchantName:m.name || this.sellerName || '',
+      recipientUid, status:'open', createdAt:Date.now(), updatedAt:Date.now()
+    };
+    await window.FB.freightPublish(data);
+    this.freightForm = { title:'', origin:'', destination:'', cargo:'', weight:'', date:'', vehicle:'', notes:'', audience:'local', department:data.department, municipality:data.municipality, zone:data.zone, recipientUid:'' };
+    this.freightView = 'requests';
+    await this.freightLoad();
+    this.showNotification('Solicitud de carga publicada');
+  } catch (e) {
+    console.error('freightPublish', e);
+    this.showNotification(this.fbErr(e, 'No se pudo publicar. Verificá los permisos y el alcance permitido'));
+  } finally { this.freightBusy = false; }
+},
+async freightLoad() {
+  try {
+    await window.FB.ensureAnon();
+    const d = await window.FB.freightLoad();
+    this.freightRequests = d.requests || [];
+    this.freightOffers = d.offers || [];
+    this.freightContracts = d.contracts || [];
+    this.freightSetDefaults();
+  } catch (e) {
+    console.error('freightLoad', e);
+    this.showNotification(this.fbErr(e, 'No se pudo cargar logística'));
+  }
+},
+freightOfferFor(r) {
+  this.freightDialog = { request:r, counter:false };
+  this.freightOfferPrice = '';
+  this.freightOfferNotes = '';
+},
+freightCounterOffer(o) {
+  this.freightDialog = { offer:o, counter:true };
+  this.freightOfferPrice = String(o.price || '');
+  this.freightOfferNotes = '';
+},
+async freightSendOffer() {
+  const d = this.freightDialog, price = Number(this.freightOfferPrice);
+  if (!d || !Number.isFinite(price) || price <= 0) { this.showNotification('Ingresá una tarifa válida'); return; }
+  if (d.counter) {
+    this.showNotification('La contraoferta todavía requiere habilitar el permiso correspondiente en Firestore Rules. No se envió.');
+    return;
+  }
+  const r = d.request, m = this.sellerMerchantRec || {};
+  try {
+    await window.FB.ensureAnon();
+    await window.FB.freightOffer({
+      requestId:r.id, requestTitle:r.title || 'Servicio de transporte',
+      ownerUid:r.ownerUid, ownerMerchantId:r.ownerMerchantId || '',
+      carrierUid:window.FB.uid(), carrierMerchantId:m.id || '',
+      carrierName:m.name || this.sellerName || '',
+      price, notes:String(this.freightOfferNotes || '').trim(),
+      status:'pending', createdAt:Date.now()
+    });
+    this.freightDialog = null;
+    await this.freightLoad();
+    this.freightView = 'offers';
+    this.showNotification('Oferta enviada al remitente');
+  } catch (e) {
+    console.error('freightSendOffer', e);
+    this.showNotification(this.fbErr(e, 'No se pudo enviar la oferta'));
+  }
+},
+async freightAcceptOffer(o) {
+  if (!o || (this.role !== 'admin' && o.ownerUid !== this.freightUid)) return;
+  if (!window.confirm('¿Aceptar esta tarifa y crear el contrato de transporte?')) return;
+  try {
+    await window.FB.ensureAnon();
+    await window.FB.freightAccept(o);
+    await this.freightLoad();
+    this.freightView = 'contracts';
+    this.showNotification('Contrato creado. El destinatario también tendrá acceso si fue registrado en la solicitud.');
+  } catch (e) {
+    console.error('freightAcceptOffer', e);
+    this.showNotification(this.fbErr(e, 'No se pudo aceptar. Actualizá la lista e intentá de nuevo'));
+  }
+},
+async freightShareGps(c) {
+  if (!c || c.status !== 'active' || (this.role !== 'admin' && c.carrierUid !== this.freightUid)) return;
+  if (!navigator.geolocation) { this.showNotification('Este dispositivo no tiene GPS'); return; }
+  navigator.geolocation.getCurrentPosition(async p => {
+    try {
+      await window.FB.freightGps(c.id, { lat:p.coords.latitude, lng:p.coords.longitude, at:Date.now() });
+      await this.freightLoad();
+      this.showNotification('Ubicación compartida con los participantes del contrato');
+    } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo compartir la ubicación')); }
+  }, e => this.showNotification(e.code === 1 ? 'Permití el acceso a la ubicación' : 'No se pudo obtener la ubicación GPS'),
+  { enableHighAccuracy:true, timeout:15000, maximumAge:5000 });
+},
+async freightFinish(c) {
+  if (!c || c.status !== 'active' || (this.role !== 'admin' && c.ownerUid !== this.freightUid && c.carrierUid !== this.freightUid)) return;
+  if (!window.confirm('¿Confirmás que la carga fue entregada? Se cerrará el seguimiento GPS.')) return;
+  try {
+    await window.FB.freightFinish(c.id);
+    await this.freightLoad();
+    this.showNotification('Entrega completada y seguimiento cerrado');
+  } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo cerrar el contrato')); }
 }
 }
 }
@@ -6117,49 +6269,88 @@ F.freightPublish = d => addDoc(collection(db, "freightRequests"), d);
 F.freightOffer = d => addDoc(collection(db, "freightOffers"), d);
 F.freightLoad = async () => {
   const uid = F.uid(), role = scope.role;
-  let rq, of, ct;
+  const uniq = (...snaps) => {
+    const m = new Map();
+    snaps.forEach(s => s && s.docs.forEach(d => m.set(d.id, { id:d.id, ...d.data() })));
+    return [...m.values()];
+  };
+  let requests = [], offers = [], contracts = [];
   if (role === "admin") {
-    [rq, of, ct] = await Promise.all([
+    const [rq, of, ct] = await Promise.all([
       getDocs(collection(db, "freightRequests")),
       getDocs(collection(db, "freightOffers")),
       getDocs(collection(db, "freightContracts"))
     ]);
+    requests = toList(rq); offers = toList(of); contracts = toList(ct);
   } else {
-    const ownReq = query(collection(db, "freightRequests"), where("ownerUid", "==", uid));
-    const publicReq = query(collection(db, "freightRequests"), where("status", "==", "open"), where("audience", "==", "national"));
-    const ownOffers = query(collection(db, "freightOffers"), where("ownerUid", "==", uid));
-    const carrierOffers = query(collection(db, "freightOffers"), where("carrierUid", "==", uid));
-    const ownContracts = query(collection(db, "freightContracts"), where("ownerUid", "==", uid));
-    const carrierContracts = query(collection(db, "freightContracts"), where("carrierUid", "==", uid));
-    const [r1,r2,o1,o2,c1,c2] = await Promise.all([getDocs(ownReq),getDocs(publicReq),getDocs(ownOffers),getDocs(carrierOffers),getDocs(ownContracts),getDocs(carrierContracts)]);
-    const uniq = (...snaps) => { const m = new Map(); snaps.forEach(s => s.docs.forEach(d => m.set(d.id,{id:d.id,...d.data()}))); return [...m.values()]; };
-    const contracts = uniq(c1,c2);
-    for (const c of contracts) {
-      if (c.status === "active") {
-        try { const gps = await getDoc(doc(db, "freightTracking", c.id)); if (gps.exists()) c.lastGps = gps.data(); } catch (e) {}
+    const merchantSnap = scope.merchantId
+      ? await getDoc(doc(db, "merchants", scope.merchantId)) : null;
+    const merchant = merchantSnap && merchantSnap.exists() ? merchantSnap.data() : {};
+    const rq = collection(db, "freightRequests");
+    const requestQueries = [
+      getDocs(query(rq, where("ownerUid", "==", uid))),
+      getDocs(query(rq, where("recipientUid", "==", uid)))
+    ];
+    // Consultas segmentadas por alcance para que los filtros coincidan con las reglas.
+    if (scope.role === "seller") {
+      requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "national"))));
+      if (merchant.department) {
+        requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "departmental"), where("department", "==", merchant.department))));
+        if (merchant.municipality) {
+          requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "municipal"), where("department", "==", merchant.department), where("municipality", "==", merchant.municipality))));
+          if (merchant.zone) requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "local"), where("department", "==", merchant.department), where("municipality", "==", merchant.municipality), where("zone", "==", merchant.zone))));
+        }
       }
     }
-    return { requests:uniq(r1,r2), offers:uniq(o1,o2), contracts };
+    const [rSnaps, o1, o2, c1, c2, c3] = await Promise.all([
+      Promise.all(requestQueries),
+      getDocs(query(collection(db, "freightOffers"), where("ownerUid", "==", uid))),
+      getDocs(query(collection(db, "freightOffers"), where("carrierUid", "==", uid))),
+      getDocs(query(collection(db, "freightContracts"), where("ownerUid", "==", uid))),
+      getDocs(query(collection(db, "freightContracts"), where("carrierUid", "==", uid))),
+      getDocs(query(collection(db, "freightContracts"), where("recipientUid", "==", uid)))
+    ]);
+    requests = uniq(...rSnaps);
+    offers = uniq(o1, o2);
+    contracts = uniq(c1, c2, c3);
   }
-  const contracts = toList(ct);
   for (const c of contracts) {
     if (c.status === "active") {
-      try { const gps = await getDoc(doc(db, "freightTracking", c.id)); if (gps.exists()) c.lastGps = gps.data(); } catch (e) {}
+      try {
+        const gps = await getDoc(doc(db, "freightTracking", c.id));
+        if (gps.exists()) c.lastGps = gps.data();
+      } catch (e) {}
     }
   }
-  return { requests:toList(rq), offers:toList(of), contracts };
+  return { requests, offers, contracts };
 };
 F.freightAccept = async o => {
   const uid = F.uid();
-  const ref = await addDoc(collection(db, "freightContracts"), {
-    requestId:o.requestId, offerId:o.id, title:o.requestTitle, ownerUid:o.ownerUid, carrierUid:o.carrierUid,
-    ownerMerchantId:o.ownerMerchantId||"", carrierMerchantId:o.carrierMerchantId||"",
-    finalPrice:Number(o.price), status:"active", origin:o.origin||"", destination:o.destination||"",
-    acceptedAt:Date.now(), createdAt:Date.now()
+  const requestRef = doc(db, "freightRequests", o.requestId);
+  const offerRef = doc(db, "freightOffers", o.id);
+  const contractRef = doc(collection(db, "freightContracts"));
+  await runTransaction(db, async tx => {
+    const [requestSnap, offerSnap] = await Promise.all([tx.get(requestRef), tx.get(offerRef)]);
+    if (!requestSnap.exists() || !offerSnap.exists()) throw new Error("La solicitud u oferta ya no existe");
+    const r = requestSnap.data(), offer = offerSnap.data();
+    if (r.ownerUid !== uid || offer.ownerUid !== uid) throw new Error("Solo el remitente puede aceptar");
+    if (r.status !== "open" || offer.status !== "pending") throw new Error("La carga u oferta ya fue tomada");
+    if (offer.requestId !== o.requestId || offer.carrierUid !== o.carrierUid) throw new Error("La oferta no corresponde a esta carga");
+    const now = Date.now();
+    tx.set(contractRef, {
+      requestId:o.requestId, offerId:o.id, title:r.title || o.requestTitle || "Servicio de transporte",
+      ownerUid:r.ownerUid, carrierUid:offer.carrierUid,
+      recipientUid:r.recipientUid || "",
+      ownerMerchantId:r.ownerMerchantId || "", carrierMerchantId:offer.carrierMerchantId || "",
+      finalPrice:Number(offer.price), status:"active",
+      origin:r.origin || "", destination:r.destination || "",
+      department:r.department || "", municipality:r.municipality || "", zone:r.zone || "",
+      acceptedAt:now, createdAt:now
+    });
+    tx.update(offerRef, {status:"accepted", contractId:contractRef.id, acceptedAt:now});
+    tx.update(requestRef, {status:"contracted", contractId:contractRef.id, updatedAt:now});
   });
-  await updateDoc(doc(db, "freightOffers", o.id), {status:"accepted", contractId:ref.id, acceptedAt:Date.now()});
-  await updateDoc(doc(db, "freightRequests", o.requestId), {status:"contracted", contractId:ref.id});
-  return ref.id;
+  return contractRef.id;
 };
 F.freightGps = (id, p) => setDoc(doc(db, "freightTracking", id), p);
 F.freightFinish = async id => { await updateDoc(doc(db, "freightContracts", id), {status:"delivered", deliveredAt:Date.now()}); await deleteDoc(doc(db, "freightTracking", id)); };
