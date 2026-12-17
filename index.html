@@ -745,6 +745,33 @@ input, select, textarea, button {
 }
 </style>
 
+<style id="golosa-admin-grid">
+/* ===== Admin: menú en cuadrícula tipo app ===== */
+body.admin-fullscreen > nav.bottom-nav{display:none!important}
+body.admin-fullscreen > header > div > div:last-child{flex:0 0 auto!important;flex-basis:auto!important;gap:8px!important;flex-wrap:nowrap!important}
+body.admin-fullscreen > header > div > div:first-child{flex:1 1 0!important}
+body.admin-fullscreen > header > div > div:last-child > button:not(.g-keep){display:none!important}
+body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+.adm-home{display:flex;flex-direction:column;gap:16px}
+.adm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.adm-stat{border-radius:16px;padding:10px 6px;text-align:center;color:#fff;line-height:1.15}
+.adm-stat small{display:block;font-size:10px;font-weight:700;opacity:.9}
+.adm-stat b{display:block;font-size:15px;font-weight:900;margin-top:3px;word-break:break-word}
+.adm-sec{font-size:12px;font-weight:800;color:#64748b;margin:0 4px -4px}
+.adm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.adm-app{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;background:none;border:0;min-width:0;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.adm-ico{position:relative;width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 16px -8px var(--c2),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s}
+.adm-app:active .adm-ico{transform:scale(.9)}
+.adm-lbl{font-size:11.5px;font-weight:700;color:#1e293b;text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.adm-bdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.adm-back{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9999px;background:#f1f5f9;border:1px solid #e2e8f0;color:#334155;font-size:12px;font-weight:800}
+.adm-dock{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:28rem;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -8px 24px -10px rgba(15,23,42,.18)}
+.adm-dock button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:14px;color:#94a3b8;font-size:10.5px;font-weight:700;background:none;border:0}
+.adm-dock button span:first-child{font-size:22px;line-height:1.2}
+.adm-dock button.on{color:#047857;background:#ecfdf5}
+.adm-dock .adm-bdg{top:0;right:22%}
+@media (min-width:640px){.adm-dock{max-width:36rem}.adm-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()" x-effect="document.documentElement.dataset.role = role || 'home'; var _m=document.querySelector('meta[name=theme-color]'); if(_m) _m.content = ({customer:'#ff7633',seller:'#0f766e',rider:'#16a34a',admin:'#1e293b'})[role] || '#7c3aed'">
 
@@ -1761,9 +1788,9 @@ input, select, textarea, button {
 <p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
-<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="merchantKind = 'wholesale'; resetMerchantForm(); activeTab = 'merchants'" aria-label="Proveedores mayoristas" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏭</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
+<div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="g-keep bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="merchantKind = 'wholesale'; resetMerchantForm(); activeTab = 'merchants'" aria-label="Proveedores mayoristas" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏭</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
 <button x-show="role === 'admin'" @click="showThemes = true" aria-label="Temas de la app" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition text-base">🎨</button>
-<button @click="openSearch()" aria-label="Buscar" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
+<button @click="openSearch()" aria-label="Buscar" class="g-keep bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><i class="fa-solid fa-magnifying-glass text-base"></i></button>
 </div>
 </div>
 <div class="seller-hero" aria-label="Mi comercio">
@@ -1774,6 +1801,39 @@ input, select, textarea, button {
 </header>
 
 <main x-show="role === 'seller' || role === 'admin'" x-cloak class="flex-1 overflow-y-auto pb-28 p-4 space-y-5">
+
+<!-- ADMIN: INICIO EN CUADRÍCULA -->
+<div x-show="activeTab === 'home' && role === 'admin'" x-cloak class="adm-home">
+<div class="adm-stats">
+<div class="adm-stat" style="background:linear-gradient(145deg,#10b981,#047857)"><small>Ganancia hoy</small><b x-text="formatMoney(v2FeeTotals.today)"></b></div>
+<div class="adm-stat" style="background:linear-gradient(145deg,#f43f5e,#be123c)"><small>Por cobrar</small><b x-text="formatMoney(v2FeeTotals.owed)"></b></div>
+<div class="adm-stat" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><small>🛵 En línea</small><b x-text="v2Counts.rOn + ' / ' + v2Counts.rAct"></b></div>
+</div>
+<p class="adm-sec">Operación diaria</p>
+<div class="adm-grid">
+<button type="button" class="adm-app" style="--c1:#fde68a;--c2:#f59e0b" @click="activeTab = 'orders'"><span class="adm-ico">🔔<span x-show="pendingOrders.length > 0" x-text="pendingOrders.length" class="adm-bdg"></span></span><span class="adm-lbl">Pedidos</span></button>
+<button type="button" class="adm-app" style="--c1:#a7f3d0;--c2:#10b981" @click="activeTab = 'dashboard'"><span class="adm-ico">💰</span><span class="adm-lbl">Ganancias</span></button>
+<button type="button" class="adm-app" style="--c1:#bae6fd;--c2:#0ea5e9" @click="activeTab = 'riders'"><span class="adm-ico">🛵</span><span class="adm-lbl">Repartidores</span></button>
+<button type="button" class="adm-app" style="--c1:#c7d2fe;--c2:#6366f1" @click="activeTab = 'freight'; freightLoad()"><span class="adm-ico">🚚</span><span class="adm-lbl">Carga</span></button>
+<button type="button" class="adm-app" style="--c1:#fecdd3;--c2:#f43f5e" @click="activeTab = 'escrow'"><span class="adm-ico">🛡️<span x-show="escrowCount('act') > 0" x-text="escrowCount('act')" class="adm-bdg"></span></span><span class="adm-lbl">Protegidos</span></button>
+<button type="button" class="adm-app" style="--c1:#e9d5ff;--c2:#a855f7" @click="activeTab = 'support'"><span class="adm-ico">🎧<span x-show="supUnreadTotal() > 0" x-text="supUnreadTotal()" class="adm-bdg"></span></span><span class="adm-lbl">Soporte</span></button>
+</div>
+<p class="adm-sec">Comercios y proveedores</p>
+<div class="adm-grid">
+<button type="button" class="adm-app" style="--c1:#fed7aa;--c2:#f97316" @click="merchantKind = 'retail'; resetMerchantForm(); activeTab = 'merchants'"><span class="adm-ico">🏪</span><span class="adm-lbl">Comercios</span></button>
+<button type="button" class="adm-app" style="--c1:#d9f99d;--c2:#84cc16" @click="merchantKind = 'wholesale'; resetMerchantForm(); activeTab = 'merchants'"><span class="adm-ico">🏭</span><span class="adm-lbl">Mayoristas</span></button>
+<button type="button" class="adm-app" style="--c1:#99f6e4;--c2:#14b8a6" @click="activeTab = 'applications'"><span class="adm-ico">📝<span x-show="pendingApps.length > 0" x-text="pendingApps.length" class="adm-bdg"></span></span><span class="adm-lbl">Solicitudes</span></button>
+<button type="button" class="adm-app" style="--c1:#fef08a;--c2:#eab308" @click="activeTab = 'publications'"><span class="adm-ico">✅<span x-show="pendingPublications > 0" x-text="pendingPublications" class="adm-bdg"></span></span><span class="adm-lbl">Aprobar</span></button>
+<button type="button" class="adm-app" style="--c1:#fbcfe8;--c2:#ec4899" @click="activeTab = 'referrals'"><span class="adm-ico">🎁<span x-show="refPending > 0" x-text="refPending" class="adm-bdg"></span></span><span class="adm-lbl">Referidos</span></button>
+<button type="button" class="adm-app" style="--c1:#cbd5e1;--c2:#64748b" @click="activeTab = 'history'"><span class="adm-ico">🧾</span><span class="adm-lbl">Historial</span></button>
+</div>
+<p class="adm-sec">Herramientas</p>
+<div class="adm-grid">
+<button type="button" class="adm-app" style="--c1:#ddd6fe;--c2:#8b5cf6" @click="showThemes = true"><span class="adm-ico">🎨</span><span class="adm-lbl">Temas</span></button>
+<button type="button" class="adm-app" style="--c1:#bfdbfe;--c2:#3b82f6" @click="openSearch()"><span class="adm-ico">🔍</span><span class="adm-lbl">Buscar</span></button>
+</div>
+</div>
+<button type="button" x-show="role === 'admin' && activeTab !== 'home'" x-cloak @click="activeTab = 'home'" class="adm-back">⊞ Menú principal</button>
 
 <!-- DASHBOARD -->
 <!-- ADMIN: GANANCIAS POR COMERCIO Y REPARTIDOR -->
@@ -2692,6 +2752,12 @@ input, select, textarea, button {
 <button x-show="role === 'admin' || (role === 'seller' && canFreight)" @click="activeTab = 'freight'; freightLoad()" :class="activeTab === 'freight' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-2 rounded-lg text-xs"><span class="text-lg mb-0.5">🚚</span><span>Carga</span></button>
 <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Historial</span></button>
 <button @click="activeTab = 'support'" :class="activeTab === 'support' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🎧</span><span>Soporte</span><span x-show="supUnreadTotal() > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="supUnreadTotal()"></span></button>
+</nav>
+<nav x-show="role === 'admin'" x-cloak class="adm-dock" aria-label="Navegación del administrador">
+<button type="button" @click="activeTab = 'home'" :class="activeTab === 'home' ? 'on' : ''"><span>⊞</span><span>Inicio</span></button>
+<button type="button" @click="activeTab = 'orders'" :class="activeTab === 'orders' ? 'on' : ''"><span>🔔</span><span>Pedidos</span><span x-show="pendingOrders.length > 0" x-text="pendingOrders.length" class="adm-bdg"></span></button>
+<button type="button" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'on' : ''"><span>💰</span><span>Ganancias</span></button>
+<button type="button" @click="activeTab = 'support'" :class="activeTab === 'support' ? 'on' : ''"><span>🎧</span><span>Soporte</span><span x-show="supUnreadTotal() > 0" x-text="supUnreadTotal()" class="adm-bdg"></span></button>
 </nav>
 
 <!-- MODAL INSUMO -->
@@ -4338,7 +4404,7 @@ this.sellerName = this.authName.trim(); this.role = 'seller'; this.activeTab = '
 },
 async adminEnter() {
 if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'admin', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== this.ADMIN_HASH) { this.authError = 'Clave incorrecta'; return; }
-this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'dashboard'; this.authError = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
+this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'home'; this.authError = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
 },
 startStaff() {
 try { if (window.FB) this.fbInit(); } catch (e) {}
@@ -5531,7 +5597,7 @@ async adminEnter() {
     else if (await this.sha(pass) !== this.ADMIN_HASH) { this.authError = 'Clave incorrecta'; return; }
     window.FB.setScope({ role: 'legacy' }); this.v2Auth = 'legacy';
   }
-  this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'dashboard'; this.authError = ''; this.authPass = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
+  this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'home'; this.authError = ''; this.authPass = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
 },
 async sellerEnter() {
   const user = String(this.authName || '').trim();
