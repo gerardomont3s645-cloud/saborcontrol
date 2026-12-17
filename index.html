@@ -145,28 +145,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 @media(max-width:360px){.rider-content{padding-left:10px;padding-right:10px}.rider-action-card{min-height:132px;padding:8px 4px}.rider-action-icon{font-size:34px}.rider-online-bar{padding:10px}.rider-state-pill{padding:6px 9px;font-size:11px}}
 </style>
 
-<style id="golosa-application-scroll-fix">
-/* Solicitudes: habilita scroll vertical en móviles cuando el formulario de 3 pasos
-   supera la altura visible. La portada fullscreen mantiene su propio overflow:hidden. */
-body:not(.cover-fullscreen-mode) > .home-anim {
-  overflow-x:hidden !important;
-  overflow-y:auto !important;
-  height:100vh;
-  height:100dvh;
-  min-height:0 !important;
-  max-height:100dvh;
-  box-sizing:border-box;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-}
-body:not(.cover-fullscreen-mode) > .home-anim > div.px-5.pt-16.pb-24 {
-  min-height:100%;
-  box-sizing:border-box;
-  padding-top:calc(16px + env(safe-area-inset-top,0px)) !important;
-  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important;
-}
-</style>
-
 
 <style id="seller-fullscreen-layout">
 /* Área de vendedora únicamente: ocupa el viewport completo del teléfono */
@@ -701,6 +679,41 @@ html[data-role="admin"] .bottom-nav,html[data-role="seller"] .bottom-nav{justify
 .tip-chip{padding:8px 14px;border-radius:9999px;border:1px solid #e2e8f0;font-weight:700;font-size:12px;background:#fff;color:#475569}
 .tip-chip.on{background:#16a34a;border-color:#16a34a;color:#fff}
 </style>
+
+<style id="golosa-android-form-scroll-fix">
+/* Android WebView: permite desplazar formularios largos dentro de overlays y modales.
+   Se aplica al contenedor del modal, no bloquea los gestos verticales ni el scroll interno. */
+.fixed.inset-0 {
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+.fixed.inset-0 > * {
+  flex-shrink: 0;
+  max-height: none;
+}
+[role="dialog"], .modal-scroll, .form-scroll {
+  min-height: 0;
+  max-height: calc(100dvh - 24px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+input, select, textarea, button {
+  touch-action: manipulation;
+}
+@supports not (height: 100dvh) {
+  .fixed.inset-0 { max-height: 100vh; }
+  [role="dialog"], .modal-scroll, .form-scroll { max-height: calc(100vh - 24px); }
+}
+</style>
+
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()" x-effect="document.documentElement.dataset.role = role || 'home'; var _m=document.querySelector('meta[name=theme-color]'); if(_m) _m.content = ({customer:'#ff7633',seller:'#0f766e',rider:'#16a34a',admin:'#1e293b'})[role] || '#7c3aed'">
 
@@ -3901,17 +3914,8 @@ async applySubmit() {
     const _ref = await window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), zone: a.zone, email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle });
     try { localStorage.setItem('golosa_app_id', _ref.id); } catch (e) {}
     a.sent = true;
-  } catch (e) {
-    console.error('applySubmit', e);
-    const code = String(e && (e.code || e.message) || '').toLowerCase();
-    if (code.includes('permission-denied') || code.includes('insufficient permissions')) {
-      a.msg = 'Firebase bloqueó la solicitud (permisos). El administrador debe habilitar la creación en “applications” en las reglas de Firestore.';
-    } else if (code.includes('unavailable') || code.includes('network') || !navigator.onLine) {
-      a.msg = 'Sin conexión con Firebase. Revisa Internet y vuelve a intentar.';
-    } else {
-      a.msg = 'No se pudo enviar (' + (e && e.code ? e.code : 'error') + '). Revisa la conexión o las reglas de Firebase.';
-    }
-  } finally { a.busy = false; }
+  } catch (e) { console.error('applySubmit', e); a.msg = 'No se pudo enviar. Revisa Internet e intenta de nuevo'; }
+  a.busy = false;
 },
 async staffEnter() {
   const raw = String(this.authName || '').trim().toLowerCase(), pass = this.authPass;
@@ -5970,13 +5974,50 @@ F.watchThemePhotos = cb => W(() => snap(doc(db, "config", "themePhotos"), s => c
 F.saveThemes = d => setDoc(doc(db, "config", "themes"), d, { merge: true });
 F.saveThemePhotos = d => setDoc(doc(db, "config", "themePhotos"), d, { merge: true });
 F.addApplication = a => addDoc(collection(db, "applications"), Object.assign({}, a, { status: "pending", createdAt: Date.now() }));
-F.addChat = m => addDoc(collection(db, "chats"), Object.assign({}, m, { createdAt: Date.now() }));
+F.addChat = async m => {
+  // La sesión autenticada y el comercio activo deben coincidir con el emisor.
+  const u = auth.currentUser;
+  if (!u || !scope.merchantId || scope.role !== "seller") throw new Error("chat-sin-sesion-comercio");
+  const rs = await getDoc(doc(db, "userRoles", u.uid));
+  if (!rs.exists() || rs.data().role !== "merchant" || rs.data().merchantId !== scope.merchantId) {
+    throw new Error("chat-comercio-no-autorizado");
+  }
+  const buyerMerchantId = String(m && m.buyerMerchantId || "");
+  const supplierId = String(m && m.supplierId || "");
+  const expectedFrom = scope.merchantId === supplierId ? "supplier" : "buyer";
+  const body = String(m && m.text || "").trim().slice(0, 500);
+  if (!buyerMerchantId || !supplierId || buyerMerchantId === supplierId ||
+      ![buyerMerchantId, supplierId].includes(scope.merchantId) ||
+      m.from !== expectedFrom || !body ||
+      m.threadId !== buyerMerchantId + "__" + supplierId) {
+    throw new Error("chat-datos-invalidos");
+  }
+  return addDoc(collection(db, "chats"), Object.assign({}, m, {
+    buyerMerchantId, supplierId, from: expectedFrom, text: body, senderUid: u.uid, createdAt: Date.now()
+  }));
+};
 F.watchChats = cb => W(() => {
   const q = collection(db, "chats"), srt = l => cb(l.sort((a, b) => a.createdAt - b.createdAt));
   if (scope.role === "seller" && scope.merchantId) return multiWatch([query(q, where("supplierId", "==", scope.merchantId)), query(q, where("buyerMerchantId", "==", scope.merchantId))], srt, false);
   cb([]); return NOOP;
 });
-F.addQuote = q => addDoc(collection(db, "quotes"), Object.assign({}, q, { status: "open", createdAt: Date.now() }));
+F.addQuote = async q => {
+  const u = auth.currentUser;
+  if (!u || !scope.merchantId || scope.role !== "seller") throw new Error("quote-sin-sesion-comercio");
+  const rs = await getDoc(doc(db, "userRoles", u.uid));
+  if (!rs.exists() || rs.data().role !== "merchant" || rs.data().merchantId !== scope.merchantId) {
+    throw new Error("quote-comercio-no-autorizado");
+  }
+  const buyerMerchantId = String(q && q.buyerMerchantId || "");
+  const supplierId = String(q && q.supplierId || "");
+  const qty = Number(q && q.qty), listPrice = Number(q && q.listPrice);
+  if (buyerMerchantId !== scope.merchantId || !supplierId || supplierId === buyerMerchantId ||
+      q.buyerUid !== u.uid || !(qty > 0) || !(listPrice >= 0) ||
+      !q.productId || !q.productName) throw new Error("quote-datos-invalidos");
+  return addDoc(collection(db, "quotes"), Object.assign({}, q, {
+    buyerMerchantId, supplierId, qty, listPrice, status: "open", createdAt: Date.now()
+  }));
+};
 F.updateQuote = (id, d) => updateDoc(doc(db, "quotes", id), d);
 F.watchQuotes = cb => W(() => {
   const q = collection(db, "quotes"), srt = l => cb(l.sort((a, b) => b.createdAt - a.createdAt));
