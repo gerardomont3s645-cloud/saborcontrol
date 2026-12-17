@@ -680,6 +680,37 @@ html[data-role="admin"] .bottom-nav,html[data-role="seller"] .bottom-nav{justify
 .tip-chip.on{background:#16a34a;border-color:#16a34a;color:#fff}
 </style>
 
+<style id="golosa-apply-screen-scroll-fix">
+/* Solicitud de registro: scroll propio para Android/WebView y pantallas cortas. */
+.home-anim:has(.apply-screen-scroll) {
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+.apply-screen-scroll {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  max-width:32rem !important;
+  height:100% !important;
+  max-height:100% !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior-y:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+  touch-action:pan-y !important;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
+  box-sizing:border-box !important;
+}
+.apply-screen-scroll > .space-y-4 { padding-bottom:18px; }
+</style>
+
 <style id="golosa-android-form-scroll-fix">
 /* Android WebView: permite desplazar formularios largos dentro de overlays y modales.
    Se aplica al contenedor del modal, no bloquea los gestos verticales ni el scroll interno. */
@@ -1066,7 +1097,7 @@ input, select, textarea, button {
 <button @click="goAuth('staffLogin')" class="w-full bg-amber-400 text-slate-900 font-bold py-3 rounded-xl text-sm">Entrar con mi usuario</button>
 <button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
 </div></template>
-<template x-if="authView === 'apply'"><div class="px-5 pt-16 pb-24 max-w-md mx-auto w-full space-y-4 text-white">
+<template x-if="authView === 'apply'"><div class="apply-screen-scroll px-5 pt-16 pb-24 max-w-md mx-auto w-full space-y-4 text-white">
 <template x-if="apply.sent"><div class="space-y-4 text-center pt-10">
 <p class="text-6xl">✅</p><p class="text-2xl font-extrabold">¡Solicitud enviada!</p>
 <p class="text-sm text-white/80">El administrador la revisará. Si te aprueban, te enviará por WhatsApp tu usuario y tu contraseña. Con esos datos entras desde «Entrar con mi usuario».</p>
@@ -1084,7 +1115,15 @@ input, select, textarea, button {
 <p class="text-sm text-white/70">Cuéntanos quién eres</p>
 <input type="text" x-model="apply.name" placeholder="Nombre completo" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="tel" inputmode="tel" x-model="apply.phone" placeholder="Celular / WhatsApp" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<select x-model="apply.zone" class="w-full text-base p-3 rounded-xl text-slate-800"><template x-for="z in merchantZones" :key="z"><option :value="z" x-text="z"></option></template></select>
+<label class="block text-xs font-bold text-white/85">Departamento</label>
+<select x-model="apply.department" class="w-full text-base p-3 rounded-xl text-slate-800">
+<option value="">Selecciona el departamento</option>
+<option>Atlántida</option><option>Choluteca</option><option>Colón</option><option>Comayagua</option><option>Copán</option><option>Cortés</option><option>El Paraíso</option><option>Francisco Morazán</option><option>Gracias a Dios</option><option>Intibucá</option><option>Islas de la Bahía</option><option>La Paz</option><option>Lempira</option><option>Ocotepeque</option><option>Olancho</option><option>Santa Bárbara</option><option>Valle</option><option>Yoro</option>
+</select>
+<label class="block text-xs font-bold text-white/85">Municipio</label>
+<input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800">
+<label class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
+<input type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
 <input type="email" x-model="apply.email" placeholder="Correo (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 </div>
 <div x-show="apply.step === 3" class="space-y-3">
@@ -3177,7 +3216,7 @@ if (this.authView === 'riderLogin') this.riderLoadDev();
 const go = () => this.fbInit();
 if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
-role: null, tip: 0, chats: [], chatTick: 0, chatBox: { open: false, buyerId: '', supplierId: '', buyerName: '', supplierName: '', text: '', busy: false }, escFilter: 'act', escrowForm: { open: false, o: null, data: '', name: '', msg: '', busy: false }, quotes: [], quoteBusy: false, quoteForm: { open: false, p: null, li: 0, qty: 1, note: '', needBy: '' }, qrForm: { id: '', total: '', days: '', valid: '', note: '' }, appStatus: null, applications: [], appFilter: 'pending', apply: { step: 1, type: '', name: '', phone: '', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }, favs: (function(){ try { return JSON.parse(localStorage.getItem('golosa_favs') || '[]'); } catch (e) { return []; } })(), authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
+role: null, tip: 0, chats: [], chatTick: 0, chatBox: { open: false, buyerId: '', supplierId: '', buyerName: '', supplierName: '', text: '', busy: false }, escFilter: 'act', escrowForm: { open: false, o: null, data: '', name: '', msg: '', busy: false }, quotes: [], quoteBusy: false, quoteForm: { open: false, p: null, li: 0, qty: 1, note: '', needBy: '' }, qrForm: { id: '', total: '', days: '', valid: '', note: '' }, appStatus: null, applications: [], appFilter: 'pending', apply: { step: 1, type: '', name: '', phone: '', department: 'Francisco Morazán', municipality: 'Distrito Central', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }, favs: (function(){ try { return JSON.parse(localStorage.getItem('golosa_favs') || '[]'); } catch (e) { return []; } })(), authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
 cust: null, custForm: { name: '', phone: '', pass: '', ref: '' }, showCustPass: false,
 menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true, unit:'libra', levels:[{ name:'Unidad', qty:1, price:0, min:1 }], avail:'now', leadDays:1, delivery:'both', origin:'', season:'', cold:false }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [], baseUnsubs: [], wholesalers: [], wholesaleProducts: [], myWholesale: [], wsView: 'catalog', wsSel: '', wsCart: {}, wsCartSup: '', wsNote: '', wsBusy: false, merchantKind: 'retail',
@@ -4008,10 +4047,14 @@ get applyTypes() { return [
   { id: 'transportista', icon: '🚛', label: 'Transportista de carga', desc: 'Ofrezco camiones, fletes y transporte nacional' }
 ]; },
 appType(id) { return this.applyTypes.find(t => t.id === id) || { icon: '📝', label: id || '—', desc: '' }; },
-applyStart() { this.apply = { step: 1, type: '', name: '', phone: '', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }; this.goAuth('apply'); },
+applyStart() { this.apply = { step: 1, type: '', name: '', phone: '', department: 'Francisco Morazán', municipality: 'Distrito Central', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }; this.goAuth('apply'); },
 applyNext() {
   const a = this.apply; a.msg = '';
-  if (a.step === 2) { if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; } if (String(a.phone).replace(/\D/g, '').length < 8) { a.msg = 'Escribe un celular válido (8 números)'; return; } }
+  if (a.step === 2) {
+    if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; }
+    if (String(a.phone).replace(/\D/g, '').length < 8) { a.msg = 'Escribe un celular válido (8 números)'; return; }
+    if (!String(a.department || '').trim() || !String(a.municipality || '').trim() || !String(a.zone || '').trim()) { a.msg = 'Completa departamento, municipio y zona'; return; }
+  }
   a.step = Math.min(3, a.step + 1);
 },
 async applySubmit() {
@@ -4020,10 +4063,18 @@ async applySubmit() {
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
   try {
-    const _ref = await window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), zone: a.zone, email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle });
+    await window.FB.ensureAnon();
+    const _ref = await window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), department: a.department.trim(), municipality: a.municipality.trim(), zone: a.zone.trim(), email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle, applicantUid: window.FB.uid() });
     try { localStorage.setItem('golosa_app_id', _ref.id); } catch (e) {}
     a.sent = true;
-  } catch (e) { console.error('applySubmit', e); a.msg = 'No se pudo enviar. Revisa Internet e intenta de nuevo'; }
+  } catch (e) {
+    console.error('applySubmit', e);
+    const code = String((e && e.code) || '');
+    a.msg = code === 'permission-denied' ? 'Firebase bloqueó la solicitud. Publica las reglas actualizadas de applications.'
+      : code === 'auth/network-request-failed' ? 'No hay conexión con Firebase. Revisa Internet e intenta de nuevo.'
+      : code === 'unavailable' ? 'Firebase no está disponible en este momento. Intenta de nuevo.'
+      : 'No se pudo enviar (' + (code || 'error de conexión') + '). Revisa Firebase e intenta de nuevo';
+  }
   a.busy = false;
 },
 async staffEnter() {
@@ -4052,7 +4103,7 @@ async approveApplication(a) {
     let user = '', linkedId = '';
     if (a.type === 'rider') {
       const id = this.nextRiderId(); linkedId = id;
-      await window.FB.addRider({ id: id, name: a.name, phone: a.phone || '', zone: a.zone || 'Comayagüela', vehicle: a.vehicle || '', online: false, active: true, createdAt: now, createdBy: 'solicitud' }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
+      await window.FB.addRider({ id: id, name: a.name, phone: a.phone || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', vehicle: a.vehicle || '', online: false, active: true, createdAt: now, createdBy: 'solicitud' }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
       user = await this.v2RiderAccess(id, a.name, pass);
     } else {
       const wholesale = ['finca', 'mayorista', 'exportador', 'transportista'].includes(a.type), id = 'merchant-' + now; linkedId = id;
@@ -4064,7 +4115,7 @@ async approveApplication(a) {
       }
       if (!uid) throw new Error('No se pudo crear el usuario');
       user = tryUser;
-      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', sellerName: user, zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', kind: wholesale ? 'wholesale' : 'retail', category: a.type, activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', ownerName: a.name, ownerPhone: a.phone || '', updatedAt: now, coverProtected: true, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' } });
+      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', sellerName: user, department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', kind: wholesale ? 'wholesale' : 'retail', category: a.type, activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', ownerName: a.name, ownerPhone: a.phone || '', updatedAt: now, coverProtected: true, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' } });
       await window.FB.bindRole(uid, { role: 'merchant', merchantId: id, username: user });
     }
     this.v2Cred = { kind: this.appType(a.type).label, name: a.name, user: user, pass: pass, phone: a.phone || '' };
