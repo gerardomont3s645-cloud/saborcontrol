@@ -985,6 +985,8 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 .gl-join p{margin:0 0 9px;font-size:12px;font-weight:700;color:#3b4f8f}
 .gl-join-btn{display:block;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffd23a,#f5a800);color:#0a1f63;font-family:inherit;font-weight:900;font-size:16px;box-shadow:0 8px 16px -8px rgba(245,168,0,.9)}
 .gl-join-btn:active{transform:scale(.98)}
+.gl-cust{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:linear-gradient(180deg,#2f6bff,#1743c4);color:#fff;font-family:inherit;font-weight:900;font-size:16px;text-shadow:none;box-shadow:0 8px 16px -8px rgba(23,67,196,.9)}
+.gl-cust:active{transform:scale(.98)}
 </style>
 <!-- INICIO DE SESIÓN ÚNICO: un solo acceso para cliente, vendedor y repartidor -->
 <div x-show="authView === 'home'" x-init="try{riderLoadDev()}catch(e){}" class="glogin" aria-label="Iniciar sesión">
@@ -997,6 +999,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <div class="gl-pass"><input :type="showPass ? 'text' : 'password'" class="gl-in" x-model="authPass" @keydown.enter="unifiedEnter()" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña"><button type="button" class="gl-eye" @click="showPass = !showPass" :aria-label="showPass ? 'Ocultar contraseña' : 'Ver contraseña'"><svg x-show="!showPass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg x-show="showPass" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19C5.6 19 2 12 2 12a18 18 0 0 1 4.1-5M9.9 5.2A9.6 9.6 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg></button></div>
 <template x-if="riderDev && riderDev.pinHash"><div class="gl-pin"><input type="password" inputmode="numeric" maxlength="6" class="gl-in" x-model="riderPin" @keydown.enter="riderLoginPin()" placeholder="Tu código (PIN)"><button type="button" @click="riderLoginPin()">Entrar con PIN</button></div></template>
 <button type="button" class="gl-btn" @click="unifiedEnter()">Entrar</button>
+<button type="button" class="gl-cust" @click="custStart()" x-text="cust ? '🛒 Entrar como ' + String(cust.name || '').split(' ')[0] : '🛒 Soy cliente · Crear mi cuenta'"></button>
 <p class="gl-err" x-text="authError"></p>
 <div class="gl-links">
 <button type="button" class="gl-link" @click="unifiedBio()">👆 Entrar con huella o patrón</button>
@@ -1004,7 +1007,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <button type="button" class="gl-link" @click="googleEnter()">🔵 Continuar con Google (clientes)</button>
 </div>
 <div class="gl-join">
-<p>¿Aún no tienes cuenta?</p>
+<p>¿Quieres vender o repartir con Golosa?</p>
 <button type="button" class="gl-join-btn" @click="applyStart()">📝 Quiero unirme</button>
 <div class="gl-links"><button type="button" class="gl-link" @click="goAuth('appStatus'); checkAppStatus()">Ver el estado de mi solicitud</button></div>
 </div>
@@ -1024,13 +1027,15 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
 </div></template>
 <template x-if="authView === 'custProfile'"><div class="space-y-3">
-<p class="text-sm text-center">Crea tu cuenta</p>
-<input type="text" x-model="custForm.name" placeholder="Tu nombre" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="tel" inputmode="numeric" x-model="custForm.phone" placeholder="Tu número de celular" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="password" x-model="custForm.pass" placeholder="Crea tu propia clave (mín. 4)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<p class="text-lg font-extrabold text-center">🛒 Crea tu cuenta de cliente</p>
+<p class="text-xs text-center text-brand-100">Solo tu nombre, tu celular y tu foto. ¡Y listo para pedir!</p>
+<label class="flex flex-col items-center gap-2 cursor-pointer"><span class="w-24 h-24 rounded-full overflow-hidden bg-white/15 border-2 border-white/60 flex items-center justify-center text-4xl"><img x-show="custForm.photo" :src="custForm.photo" class="w-full h-full object-cover" alt="Mi foto"><span x-show="!custForm.photo">👤</span></span><span class="text-xs font-bold underline" x-text="custForm.photo ? 'Cambiar foto' : '📷 Agregar mi foto'"></span><input type="file" accept="image/*" class="hidden" @change="custPhotoPick($event)"></label>
+<input type="text" x-model="custForm.name" autocomplete="name" placeholder="Tu nombre" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="tel" inputmode="numeric" x-model="custForm.phone" @keydown.enter="custCreate()" autocomplete="tel" placeholder="Tu número de celular" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="tel" inputmode="numeric" x-model="custForm.ref" placeholder="¿Te invitó un amigo? Escribe su código (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <button @click="custCreate()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Guardar y entrar</button>
 <p class="text-xs text-amber-200 text-center" x-text="authError"></p>
+<button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
 </div></template>
 <template x-if="authView === 'custGoogle'"><div class="space-y-3">
 <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3"><img :src="gUser && gUser.photo" class="w-12 h-12 rounded-full" alt=""><div class="text-sm min-w-0"><p class="font-bold truncate" x-text="gUser && gUser.name"></p><p class="text-xs text-brand-100 truncate" x-text="gUser && gUser.email"></p></div></div>
@@ -3249,7 +3254,7 @@ const go = () => this.fbInit();
 if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
 role: null, tip: 0, chats: [], chatTick: 0, chatBox: { open: false, buyerId: '', supplierId: '', buyerName: '', supplierName: '', text: '', busy: false }, escFilter: 'act', escrowForm: { open: false, o: null, data: '', name: '', msg: '', busy: false }, quotes: [], quoteBusy: false, quoteForm: { open: false, p: null, li: 0, qty: 1, note: '', needBy: '' }, qrForm: { id: '', total: '', days: '', valid: '', note: '' }, appStatus: null, applications: [], appFilter: 'pending', apply: { step: 1, type: '', name: '', phone: '', department: 'Francisco Morazán', municipality: 'Distrito Central', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }, favs: (function(){ try { return JSON.parse(localStorage.getItem('golosa_favs') || '[]'); } catch (e) { return []; } })(), authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
-cust: null, custForm: { name: '', phone: '', pass: '', ref: '' }, showCustPass: false,
+cust: null, custForm: { name: '', phone: '', pass: '', ref: '', photo: '' }, showCustPass: false,
 menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true, unit:'libra', levels:[{ name:'Unidad', qty:1, price:0, min:1 }], avail:'now', leadDays:1, delivery:'both', origin:'', season:'', cold:false }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [], baseUnsubs: [], wholesalers: [], wholesaleProducts: [], myWholesale: [], wsView: 'catalog', wsSel: '', wsCart: {}, wsCartSup: '', wsNote: '', wsBusy: false, merchantKind: 'retail',
 WA: '50494149886',
@@ -3294,10 +3299,9 @@ const f = this.custForm;
 const phone = String(f.phone).replace(/\D/g, '');
 if (!f.name.trim()) { this.authError = 'Escribe tu nombre'; return; }
 if (phone.length < 8) { this.authError = 'Escribe un celular válido (mín. 8 dígitos)'; return; }
-if (String(f.pass).length < 4 || f.pass === '1234') { this.authError = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
-this.cust = { name: f.name.trim(), phone: phone, pass: f.pass, address: (f.address || '').trim() };
+this.cust = { name: f.name.trim(), phone: phone, pass: '', address: (f.address || '').trim(), photo: f.photo || '' };
 try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
-if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('cust', { phone: phone, pass: f.pass, name: this.cust.name }); } catch (e) {} if (!r.ok) { this.cust = null; try { localStorage.removeItem('sabor_customer'); } catch (e) {} this.authError = r.msg || 'No se pudo crear la cuenta'; return; } }
+if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('cust', { phone: phone, pass: f.pass || '', name: this.cust.name }); } catch (e) {} if (!r.ok) { this.cust = null; try { localStorage.removeItem('sabor_customer'); } catch (e) {} this.authError = r.msg || 'No se pudo crear la cuenta'; return; } }
 this.startCustomer();
 this.registerReferral(f.ref); f.ref = '';
 },
@@ -3392,6 +3396,12 @@ openSettings() {
 const c = this.cust || {}, f = { cur: '', new1: '', new2: '', msg: '' };
 this.setF = this.role === 'customer' ? Object.assign(f, { name: c.name || '', phone: c.phone || '', address: c.address || '', photo: c.photo || '' }) : Object.assign(f, { name: this.cfg.sellerDisplay || this.sellerName || '', phone: '', address: '', photo: this.cfg.sellerPhoto || '' });
 this.showSettings = true;
+},
+async custPhotoPick(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.custForm.photo = await this.imgData(f, 160, .7); },
+custStart() {
+  if (!this.cust) { this.custForm = { name: '', phone: '', pass: '', ref: '', photo: '' }; this.authError = ''; this.authView = 'custProfile'; return; }
+  if (!this.cust.pass) { this.authError = ''; this.startCustomer(); return; }
+  this.authError = ''; this.authView = 'custLogin';
 },
 async setPhotoPick(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.setF.photo = await this.imgData(f, 160, .7); },
 async saveSettings() {
@@ -4110,21 +4120,21 @@ async applySubmit() {
 },
 async unifiedEnter() {
   const raw = String(this.authName || '').trim();
-  if (!raw || !this.authPass) { this.authError = 'Escribe tu usuario y tu contraseña'; return; }
+  if (!raw) { this.authError = 'Escribe tu usuario o tu celular'; return; }
   this.authError = '';
   const ph = raw.replace(/[\s+\-()]/g, '');
-  const c = this.cust;
-  const isMyPhone = !!c && /^\d{8,}$/.test(ph) && String(c.phone || '').replace(/\D/g, '').slice(-8) === ph.slice(-8);
+  const c = this.cust, isPhone = /^\d{8,}$/.test(ph);
+  const isMyPhone = !!c && isPhone && String(c.phone || '').replace(/\D/g, '').slice(-8) === ph.slice(-8);
   const isMyName = !!c && raw.toLowerCase() === String(c.name || '').trim().toLowerCase();
-  if (isMyPhone || isMyName) { return this.custEnter(); }
-  if (/^\d{8,}$/.test(ph)) {
-    if (!c && this.authPass === '1234') { this.custForm.phone = ph; this.authView = 'custProfile'; return; }
-    this.authError = c ? 'Ese celular no coincide con la cuenta de este teléfono' : 'No encontramos tu cuenta. Si eres cliente nuevo toca "Quiero unirme"';
-    return;
+  if (isMyPhone || isMyName) {
+    if (!c.pass) { this.startCustomer(); return; }
+    if (!this.authPass) { this.authError = 'Escribe tu clave'; return; }
+    return this.custEnter();
   }
+  if (isPhone) { this.custForm = { name: '', phone: ph, pass: '', ref: '', photo: '' }; this.authView = 'custProfile'; return; }
+  if (!this.authPass) { this.authError = 'Escribe tu contraseña'; return; }
   await this.staffEnter();
-  // cliente antiguo de este teléfono que solo recuerda su clave
-  if (!this.role && this.authView === 'home' && c && this.authPass === c.pass) { this.authError = ''; return this.custEnter(); }
+  if (!this.role && this.authView === 'home' && c && c.pass && this.authPass === c.pass) { this.authError = ''; return this.custEnter(); }
 },
 async unifiedBio() {
   this.authError = '';
