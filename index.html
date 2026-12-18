@@ -1291,70 +1291,179 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
   </div>
   <div class="cust-search flex items-center gap-2 px-3 py-2.5">
     <span class="text-mutedink">🔍</span>
-    <input type="search" placeholder="Buscar en el menú..." class="flex-1 bg-transparent text-sm text-ink placeholder:text-mutedink focus:outline-none" x-model="menuQuery">
+    <input type="search" :placeholder="customerView === 'categories' ? 'Buscar categoría o negocio...' : (customerView === 'stores' ? 'Buscar negocio...' : 'Buscar productos o servicios...')" class="flex-1 bg-transparent text-sm text-ink placeholder:text-mutedink focus:outline-none" x-model="menuQuery">
   </div>
 </div>
 
-<!-- TAB 1: MENÚ / PLATOS (CLIENTE) -->
-<div x-show="custTab === 'menu'" class="px-4 pt-3 pb-4 space-y-4 flex-1">
-<div x-show="publishedMerchants.length" class="space-y-2"><p class="text-xs font-extrabold text-slate-700">🏪 Comercios disponibles</p><div class="flex gap-2 overflow-x-auto pb-1"><template x-for="m in publishedMerchants" :key="m.id"><button @click="selectCustomerMerchant(m)" class="min-w-[130px] max-w-[160px] p-2 rounded-xl border text-left" :class="selectedMerchantId === m.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white'"><img x-show="m.cover || m.tempCover" :src="m.cover || m.tempCover" class="w-full h-16 object-cover rounded-lg mb-1"><b class="block text-xs truncate" x-text="m.name"></b><small class="text-[10px] text-slate-500" x-text="m.zone"></small></button></template></div></div>
-<button type="button" @click="openBuild()" class="banner-orange w-full text-left p-4 sm:p-5 relative min-h-[132px] active:scale-[.99] transition">
-  <div class="relative z-10 max-w-[62%] text-white">
-    <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90 mb-1">⭐ Especial</p>
-    <h2 class="text-[28px] sm:text-[32px] font-extrabold text-white leading-tight">Arma tu desayuno</h2>
-    <p class="text-sm font-medium text-white/90 mt-1" x-text="'Desde ' + formatMoney(buildBase) + ' · a tu gusto'"></p>
-    <span class="inline-flex mt-3 bg-white text-[#ff7633] text-xs font-extrabold px-3 py-1.5 rounded-full">Pedir ahora →</span>
-  </div>
-  <div class="absolute right-2 bottom-0 top-0 w-[42%] flex items-end justify-center text-7xl sm:text-8xl pointer-events-none select-none">🍳🥞</div>
-</button>
+<!-- TAB 1: DIRECTORIO DE NEGOCIOS Y CATÁLOGOS (CLIENTE) -->
+<div x-show="custTab === 'menu'" class="px-4 pt-4 pb-5 space-y-4 flex-1">
 
-<template x-if="customCart.length > 0"><div class="space-y-2"><h3 class="font-bold text-slate-800 text-sm">Tus platos con complementos</h3>
-<template x-for="(c, i) in customCart" :key="i"><div class="flex justify-between items-center bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="min-w-0 mr-2"><p class="text-xs font-bold text-slate-800" x-text="c.name"></p><p class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(c.price)"></p></div><button @click="customCart.splice(i, 1)" class="text-rose-600 text-xs font-bold">Quitar</button></div></template></div></template>
+  <!-- NIVEL 1: CATEGORÍAS DEL ÁRBOL DE NEGOCIOS -->
+  <section x-show="customerView === 'categories'" class="space-y-4">
+    <div>
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Explora Golosa</p>
+      <h2 class="text-2xl font-extrabold text-ink leading-tight">¿Qué estás buscando?</h2>
+      <p class="text-xs text-mutedink mt-1">Selecciona una categoría para ver los negocios y servicios disponibles.</p>
+    </div>
+    <template x-if="filteredCustomerDirectoryGroups.length === 0">
+      <div class="bg-white border border-line rounded-2xl p-6 text-center text-sm text-mutedink">No encontramos categorías o negocios con esa búsqueda.</div>
+    </template>
+    <div class="grid grid-cols-2 gap-3">
+      <template x-for="g in filteredCustomerDirectoryGroups" :key="g.id">
+        <button type="button" @click="openCustomerCategory(g)" class="text-left bg-white border border-line rounded-2xl p-3 shadow-sm active:scale-[.98] transition min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <span class="w-11 h-11 rounded-2xl bg-brand-50 flex items-center justify-center text-2xl" x-text="g.icon"></span>
+            <span class="chip-soft" x-text="g.count + (g.count === 1 ? ' negocio' : ' negocios')"></span>
+          </div>
+          <p class="font-extrabold text-sm text-ink mt-3 leading-tight" x-text="g.customerLabel"></p>
+          <p class="text-[10px] text-mutedink mt-1 line-clamp-2" x-text="g.customerDesc"></p>
+          <span class="inline-flex text-[11px] font-extrabold text-brand-600 mt-3">Ver disponibles →</span>
+        </button>
+      </template>
+    </div>
+    <div class="rounded-2xl bg-gradient-to-r from-violet-700 to-indigo-600 text-white p-4">
+      <p class="text-xs font-bold text-white/80">GOLOSA</p>
+      <p class="font-extrabold text-lg">Negocios, productos y servicios en un solo lugar.</p>
+      <p class="text-xs text-white/80 mt-1">Las nuevas empresas aparecerán en su categoría cuando estén publicadas.</p>
+    </div>
+  </section>
 
-<div class="flex justify-between items-center pt-1">
-  <h2 class="font-extrabold text-ink text-[25px] leading-tight tracking-tight" x-text="(merchants.find(m => m.id === selectedMerchantId)?.name || 'Menú') + ' · Catálogo'"></h2>
-  <span class="chip-soft" x-text="filteredMenu.length + ' platos'"></span>
-</div>
+  <!-- NIVEL 2: NEGOCIOS DE LA CATEGORÍA ELEGIDA -->
+  <section x-show="customerView === 'stores'" class="space-y-4">
+    <div class="flex items-center gap-3">
+      <button type="button" @click="customerBackToCategories()" class="w-10 h-10 shrink-0 rounded-full bg-white border border-line text-xl">‹</button>
+      <div class="min-w-0 flex-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Categoría seleccionada</p>
+        <h2 class="text-xl font-extrabold text-ink leading-tight" x-text="customerCategoryLabel"></h2>
+        <p class="text-xs text-mutedink" x-text="customerCategoryMerchants.length + ' negocios disponibles'"></p>
+      </div>
+    </div>
+    <template x-if="customerCategoryMerchants.length === 0">
+      <div class="bg-white border border-dashed border-line rounded-2xl p-7 text-center space-y-2">
+        <span class="text-4xl" x-text="customerCategoryIcon"></span>
+        <p class="font-extrabold text-ink text-sm">Todavía no hay negocios publicados</p>
+        <p class="text-xs text-mutedink">Cuando un negocio de esta categoría sea aprobado y publicado, aparecerá aquí automáticamente.</p>
+      </div>
+    </template>
+    <div class="space-y-3">
+      <template x-for="m in customerCategoryMerchants" :key="m.id">
+        <button type="button" @click="selectCustomerMerchant(m)" class="w-full flex items-center gap-3 p-3 bg-white border border-line rounded-2xl text-left shadow-sm active:scale-[.99] transition">
+          <div class="w-24 h-20 shrink-0 rounded-xl overflow-hidden bg-brand-50 flex items-center justify-center">
+            <img x-show="m.cover || m.tempCover" :src="m.cover || m.tempCover" class="w-full h-full object-cover" loading="lazy" alt="">
+            <span x-show="!m.cover && !m.tempCover" class="text-4xl" x-text="customerCategoryIcon"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-extrabold text-ink text-sm truncate" x-text="m.name"></p>
+            <p class="text-[11px] text-mutedink line-clamp-2 mt-0.5" x-text="m.description || m.address || 'Negocio disponible en Golosa'"></p>
+            <p class="text-[10px] text-brand-600 font-bold mt-1" x-text="(m.zone || 'Disponible') + ' · Ver catálogo'"></p>
+          </div>
+          <span class="text-xl text-brand-600">›</span>
+        </button>
+      </template>
+    </div>
+  </section>
 
-<!-- CUADRÍCULA DE PLATOS CON FOTO -->
-<template x-if="filteredMenu.length === 0"><p class="text-sm text-mutedink bg-white border border-line rounded-2xl p-6 text-center">No hay platos que coincidan. Prueba otra búsqueda.</p></template>
-<div class="grid grid-cols-2 gap-3 sm:gap-4">
-<template x-for="item in filteredMenu" :key="item.name">
-<div class="card-food flex flex-col">
-<div @click="openItem(item)" class="relative aspect-[4/3] bg-[#f4f0f7] flex items-center justify-center overflow-hidden cursor-pointer">
-<template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy" alt=""></template>
-<template x-if="!item.image"><span class="text-5xl opacity-40">🍽️</span></template>
-<span x-show="item.comps && item.comps.length" class="absolute top-2 left-2 chip-soft">⭐ Extra</span>
-<button type="button" @click.stop="toggleFav(item)" class="fav-btn" :aria-label="isFav(item) ? 'Quitar de favoritos' : 'Guardar en favoritos'" x-text="isFav(item) ? '❤️' : '🤍'"></button>
-</div>
-<div class="p-3 flex-1 flex flex-col justify-between gap-2">
-<div @click="openItem(item)" class="cursor-pointer space-y-0.5">
-<p class="font-bold text-ink text-sm leading-tight line-clamp-2" x-text="item.name"></p>
-<p class="text-[12px] text-mutedink line-clamp-1" x-text="item.desc || 'Hecho al momento'"></p>
-</div>
-<div class="flex items-center justify-between gap-2">
-<p class="text-sm text-brand-600 font-extrabold" x-text="formatMoney(item.price)"></p>
-<div class="flex items-center gap-1">
-<button type="button" @click="changeQty(item, -1)" class="w-8 h-8 rounded-full bg-[#f4f0f7] font-bold text-ink text-sm active:scale-95" aria-label="Quitar">−</button>
-<span class="text-sm font-bold w-5 text-center text-ink" x-text="cart[item.name] || 0"></span>
-<button type="button" @click="changeQty(item, 1)" class="btn-add flex items-center justify-center text-lg leading-none active:scale-95" aria-label="Agregar">+</button>
-</div>
-</div>
-</div>
-</div>
-</template>
-</div>
+  <!-- NIVEL 3: CATÁLOGO DEL NEGOCIO SELECCIONADO -->
+  <section x-show="customerView === 'catalog'" class="space-y-4">
+    <div class="flex items-center gap-3">
+      <button type="button" @click="customerBackToStores()" class="w-10 h-10 shrink-0 rounded-full bg-white border border-line text-xl">‹</button>
+      <div class="min-w-0 flex-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Catálogo del negocio</p>
+        <h2 class="text-xl font-extrabold text-ink leading-tight truncate" x-text="customerSelectedMerchant ? customerSelectedMerchant.name : 'Negocio'"></h2>
+        <p class="text-xs text-mutedink truncate" x-text="customerSelectedMerchant ? (customerSelectedMerchant.description || customerSelectedMerchant.zone || '') : ''"></p>
+      </div>
+    </div>
 
-<template x-if="cartItems.length > 0"><div class="space-y-2"><label class="block text-xs font-bold text-slate-700">📝 Nota por producto (opcional)</label><template x-for="it in cartItems" :key="it.name"><div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1"><p class="text-xs font-bold text-slate-800" x-text="it.qty + ' x ' + it.name"></p><input type="text" maxlength="120" :value="itemNotes[it.name] || ''" @input="itemNotes[it.name] = $event.target.value" placeholder="Ej: sin cebolla, bien tostado..." class="w-full text-base p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none"></div></template></div></template>
-<div><label class="block text-xs font-bold text-slate-700 mb-1">Nota general del pedido (cocina)</label>
-<textarea x-model="orderNote" rows="2" placeholder="Ej: Frijoles fritos con queso, tortilla bien caliente..." class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea></div>
+    <div x-show="customerSelectedMerchant && (customerSelectedMerchant.cover || customerSelectedMerchant.tempCover)" class="w-full h-36 rounded-2xl overflow-hidden bg-brand-50">
+      <img :src="customerSelectedMerchant ? (customerSelectedMerchant.cover || customerSelectedMerchant.tempCover) : ''" class="w-full h-full object-cover" alt="">
+    </div>
+    <div x-show="customerSelectedMerchant && customerSelectedMerchant.address" class="text-xs text-mutedink bg-white border border-line rounded-xl p-3">
+      📍 <span x-text="customerSelectedMerchant ? customerSelectedMerchant.address : ''"></span>
+    </div>
 
-<div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3"><span class="text-sm text-brand-800">Total</span><strong class="text-brand-700 text-base" x-text="formatMoney(cartTotal)"></strong></div>
-<button @click="openCheckout()" :disabled="busy || cartTotal <= 0" class="w-full btn-orange disabled:opacity-50 py-3.5 active:scale-[.98] transition">🛒 Confirmar compra</button>
-<p class="text-xs text-rose-600 text-center" x-text="orderMsg"></p>
+    <button x-show="customerSelectedMerchant && customerSelectedMerchant.legacyMenu && customerSelectedMerchant.buildApproval !== 'pending'" type="button" @click="openBuild()" class="banner-orange w-full text-left p-4 relative min-h-[125px] active:scale-[.99] transition">
+      <div class="relative z-10 max-w-[65%] text-white">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90 mb-1">⭐ Especial</p>
+        <h3 class="text-2xl font-extrabold text-white leading-tight">Arma tu desayuno</h3>
+        <p class="text-sm font-medium text-white/90 mt-1" x-text="'Desde ' + formatMoney(buildBase) + ' · a tu gusto'"></p>
+        <span class="inline-flex mt-2 bg-white text-[#ff7633] text-xs font-extrabold px-3 py-1.5 rounded-full">Pedir ahora →</span>
+      </div>
+      <div class="absolute right-2 bottom-0 top-0 w-[35%] flex items-center justify-center text-6xl pointer-events-none">🍳🥞</div>
+    </button>
 
-<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><p class="font-bold text-slate-700">Mi cuenta</p><p x-text="cust ? 'Nombre: ' + cust.name : ''"></p><p x-text="cust ? 'Celular: ' + cust.phone : ''"></p><p x-show="cust && webauthnOk"><button @click="cust && cust.credId ? null : enableBio()" class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-lg" x-text="cust && cust.credId ? '👆 Huella / patrón activado' : '👆 Activar huella / patrón'"></button></p>
-<p><button @click="showCustPass = !showCustPass" class="text-brand-600 underline" x-text="showCustPass ? 'Ocultar clave' : 'Ver mi clave'"></button> <strong x-show="showCustPass" x-text="cust ? cust.pass : ''"></strong></p></div>
+    <template x-if="customCart.length > 0"><div class="space-y-2">
+      <h3 class="font-bold text-slate-800 text-sm">Tus platos con complementos</h3>
+      <template x-for="(c, i) in customCart" :key="i">
+        <div class="flex justify-between items-center bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <div class="min-w-0 mr-2"><p class="text-xs font-bold text-slate-800" x-text="c.name"></p><p class="text-xs text-brand-600 font-extrabold" x-text="formatMoney(c.price)"></p></div>
+          <button @click="customCart.splice(i, 1)" class="text-rose-600 text-xs font-bold">Quitar</button>
+        </div>
+      </template>
+    </div></template>
+
+    <div class="flex justify-between items-center pt-1 gap-2">
+      <div class="min-w-0">
+        <h3 class="font-extrabold text-ink text-lg leading-tight">Productos y servicios</h3>
+        <p class="text-[11px] text-mutedink">Todo lo publicado por este negocio.</p>
+      </div>
+      <span class="chip-soft shrink-0" x-text="filteredMenu.length + ' artículos'"></span>
+    </div>
+
+    <template x-if="filteredMenu.length === 0">
+      <p class="text-sm text-mutedink bg-white border border-line rounded-2xl p-6 text-center">Este negocio todavía no tiene productos o servicios publicados.</p>
+    </template>
+    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+      <template x-for="item in filteredMenu" :key="item.id || item.name">
+        <div class="card-food flex flex-col">
+          <div @click="openItem(item)" class="relative aspect-[4/3] bg-[#f4f0f7] flex items-center justify-center overflow-hidden cursor-pointer">
+            <template x-if="item.image"><img :src="item.image" class="w-full h-full object-cover" loading="lazy" alt=""></template>
+            <template x-if="!item.image"><span class="text-5xl opacity-40">🛍️</span></template>
+            <span x-show="item.comps && item.comps.length" class="absolute top-2 left-2 chip-soft">⭐ Opciones</span>
+            <button type="button" @click.stop="toggleFav(item)" class="fav-btn" :aria-label="isFav(item) ? 'Quitar de favoritos' : 'Guardar en favoritos'" x-text="isFav(item) ? '❤️' : '🤍'"></button>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+            <div @click="openItem(item)" class="cursor-pointer space-y-0.5">
+              <p class="font-bold text-ink text-sm leading-tight line-clamp-2" x-text="item.name"></p>
+              <p class="text-[12px] text-mutedink line-clamp-2" x-text="item.desc || item.category || 'Disponible en este negocio'"></p>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm text-brand-600 font-extrabold" x-text="formatMoney(item.price)"></p>
+              <div class="flex items-center gap-1">
+                <button type="button" @click="changeQty(item, -1)" class="w-8 h-8 rounded-full bg-[#f4f0f7] font-bold text-ink text-sm active:scale-95" aria-label="Quitar">−</button>
+                <span class="text-sm font-bold w-5 text-center text-ink" x-text="cart[item.name] || 0"></span>
+                <button type="button" @click="changeQty(item, 1)" class="btn-add flex items-center justify-center text-lg leading-none active:scale-95" aria-label="Agregar">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <template x-if="cartItems.length > 0"><div class="space-y-2">
+      <label class="block text-xs font-bold text-slate-700">📝 Nota por producto (opcional)</label>
+      <template x-for="it in cartItems" :key="it.name">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
+          <p class="text-xs font-bold text-slate-800" x-text="it.qty + ' x ' + it.name"></p>
+          <input type="text" maxlength="120" :value="itemNotes[it.name] || ''" @input="itemNotes[it.name] = $event.target.value" placeholder="Escribe una indicación..." class="w-full text-base p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        </div>
+      </template>
+    </div></template>
+    <div x-show="cartItems.length > 0">
+      <label class="block text-xs font-bold text-slate-700 mb-1">Nota general</label>
+      <textarea x-model="orderNote" rows="2" placeholder="Detalles de tu pedido..." class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+      <div class="flex justify-between items-center bg-brand-50 border border-brand-100 rounded-xl p-3 mt-2"><span class="text-sm text-brand-800">Total</span><strong class="text-brand-700 text-base" x-text="formatMoney(cartTotal)"></strong></div>
+      <button @click="openCheckout()" :disabled="busy || cartTotal <= 0" class="w-full btn-orange disabled:opacity-50 py-3.5 mt-2 active:scale-[.98] transition">🛒 Confirmar compra</button>
+      <p class="text-xs text-rose-600 text-center" x-text="orderMsg"></p>
+    </div>
+
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+      <p class="font-bold text-slate-700">Mi cuenta</p>
+      <p x-text="cust ? 'Nombre: ' + cust.name : ''"></p>
+      <p x-text="cust ? 'Celular: ' + cust.phone : ''"></p>
+      <p x-show="cust && webauthnOk"><button @click="cust && cust.credId ? null : enableBio()" class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-lg" x-text="cust && cust.credId ? '👆 Huella / patrón activado' : '👆 Activar huella / patrón'"></button></p>
+      <p><button @click="showCustPass = !showCustPass" class="text-brand-600 underline" x-text="showCustPass ? 'Ocultar clave' : 'Ver mi clave'"></button> <strong x-show="showCustPass" x-text="cust ? cust.pass : ''"></strong></p>
+    </div>
+  </section>
 </div>
 
 <!-- TAB 2: MI PEDIDO / ESTADO (CLIENTE) -->
@@ -1392,7 +1501,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <button type="button" x-show="!v2CodeOf(trackableOrder)" @click="v2NewCode(trackableOrder)" class="mt-1 bg-amber-500 text-white font-bold text-xs px-4 py-2 rounded-xl">Ver / generar mi código</button>
 <div x-show="trackableOrder.arrivedAt" class="bg-emerald-600 text-white rounded-xl p-2 text-xs font-extrabold">🛵 ¡Tu repartidor ya llegó! Sal a recibirlo.</div>
 </div></template>
-<template x-if="!currentOrder"><div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2"><span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p><p class="text-xs text-slate-400">Pide tu desayuno desde la pestaña Menú</p><button @click="custTab = 'menu'" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button></div></template>
+<template x-if="!currentOrder"><div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2"><span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p><p class="text-xs text-slate-400">Explora los negocios desde Inicio</p><button @click="custTab = 'menu'; customerView = 'categories'; customerCategory = ''; menuQuery = ''" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button></div></template>
 <template x-if="currentOrder">
 <div class="space-y-4">
 <div class="bg-gradient-to-b from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6 text-center space-y-4 shadow-sm">
@@ -1441,7 +1550,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 
 <!-- BARRA DE NAVEGACIÓN INFERIOR (CLIENTE) -->
 <nav class="bottom-nav nav-cust fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl z-30 flex items-end justify-around px-1 pt-1" style="padding-bottom:calc(0.35rem + env(safe-area-inset-bottom,0px))">
-<button type="button" @click="custTab = 'menu'" :class="custTab === 'menu' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
+<button type="button" @click="custTab = 'menu'; customerView = 'categories'; customerCategory = ''; menuQuery = ''" :class="custTab === 'menu' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
   <span class="text-xl mb-0.5">🏠</span><span>Inicio</span>
 </button>
 <button type="button" @click="custTab = 'history'" :class="custTab === 'history' ? 'active text-brand-600' : 'text-mutedink'" class="nav-item flex flex-col items-center justify-center text-[10px] font-semibold transition">
@@ -3121,11 +3230,23 @@ function v2Loop(key, kind) { if (V2.timers[key]) return; const s = V2_SND[kind];
 function v2Stop(key) { if (V2.timers[key]) { clearInterval(V2.timers[key]); delete V2.timers[key]; } }
 function v2Notify(title, body, tag) {
   try {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    const opt = { body: body, tag: tag || title, renotify: true, requireInteraction: true, vibrate: [300, 150, 300] };
-    try { new Notification(title, opt); }
-    catch (e) { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => { if (r) r.showNotification(title, opt); }).catch(() => {}); }
-  } catch (e) {}
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const opt = {
+      body: body, tag: tag || title, renotify: true,
+      requireInteraction: true, vibrate: [300, 150, 300],
+      icon: './icon-192.png', badge: './icon-192.png'
+    };
+    // En Android/PWA es preferible mostrar la notificación desde el Service Worker.
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(reg => {
+        if (reg && reg.showNotification) return reg.showNotification(title, opt);
+        return new Notification(title, opt);
+      }).catch(() => { try { new Notification(title, opt); } catch (e) {} });
+      return true;
+    }
+    new Notification(title, opt);
+    return true;
+  } catch (e) { return false; }
 }
 function v2SilentUrl() { const sr = 8000, n = sr, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
 function v2Unlock() {
@@ -3148,7 +3269,7 @@ get canFreight() {
   const m = this.sellerMerchantRec || {};
   return ['finca','mayorista','exportador','transportista'].includes(m.category) || m.freightEnabled === true;
 },
-custTab: 'menu',
+custTab: 'menu', customerView: 'categories', customerCategory: '',
 showShare: false, showOffers: false, offers: [], offersSeen: [], offersNew: [], referrals: [],
 APK_URL: 'https://github.com/gerardomont3s645-cloud/saborcontrol/releases/download/V1/Golosa.apk',
 get shareCode() { return (this.cust && this.cust.phone) || ''; },
@@ -4608,7 +4729,7 @@ this.startCustomer();
 },
 startCustomer() {
 if (window.FB && window.FB.setScope) window.FB.setScope({ role: 'customer' });
-this.role = 'customer'; this.authError = '';
+this.role = 'customer'; this.authError = ''; this.customerView = 'categories'; this.customerCategory = ''; this.menuQuery = '';
 this.restoreOrder();
 if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; this.syncOrderFromList(l); }));
 this.startConfig(); this.custSyncProfile();
@@ -4860,7 +4981,7 @@ this.showItem = false;
 if (buy) this.openCheckout(); else this.showNotification('Agregado al pedido. ¡Sigue comprando!');
 },
 changeQty(item, d) { const q = Math.max(0, (this.cart[item.name] || 0) + d); this.cart = Object.assign({}, this.cart, { [item.name]: q }); },
-selectCustomerMerchant(m) { this.selectedMerchantId=m.id; this.cart={}; this.customCart=[]; this.menuQuery=''; },
+selectCustomerMerchant(m) { this.selectedMerchantId=m.id; this.cart={}; this.customCart=[]; this.menuQuery=''; this.customerView='catalog'; },
 // ===== Aprobación de publicaciones (vendedora envía · administrador aprueba) =====
 prodSig(p) { return JSON.stringify([String(p.name||'').trim(), Number(p.price)||0, p.desc||'', p.category||'', (p.images&&p.images[0])||p.image||'', (p.images||[]).length, (p.comps||[]).map(c=>[c.name,Number(c.price)||0]), (p.levels||[]).map(l=>[l.name,Number(l.qty)||0,Number(l.price)||0,Number(l.min)||1])]); },
 dishProdId(d, mid) { return 'dish-' + mid + '-' + d.id; },
@@ -5028,6 +5149,68 @@ this.showNotification('Menú publicado para los clientes');
 // ===== Comercios / Super-Admin / despacho híbrido · Fase 1 =====
 // La migración del menú antiguo solo puede iniciarla el Super-Admin.
 async ensureLegacyMerchant() { if(this.role!=='admin'||this.merchants.length||!this.menuItems.length||this._merchantMigrationStarted)return; this._merchantMigrationStarted=true; const first=this.menuItems.find(x=>x.image); try{await window.FB.saveMerchant('golosa-default',{name:'Golosa Restaurante',description:'Comidas y desayunos',address:this.menuInfo.address||'',zone:'Comayagüela',shipFee:Number(this.cfg&&this.cfg.shipFee)||0,commissionPct:0,tempCover:first?first.image:'',cover:'',status:'published',visibility:'all',legacyMenu:true,audience:'public',kind:'retail',createdAt:Date.now()});}catch(e){this._merchantMigrationStarted=false;this.showNotification(this.fbErr(e,'No se pudo migrar el menú anterior'));} },
+customerNormalize(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); },
+customerGroupOfMerchant(m) {
+  const c = this.customerNormalize(m && m.category);
+  if (!c) {
+    if (m && (m.legacyMenu || m.id === 'golosa-default')) return 'comida';
+    const catalog = (this.merchantProducts || []).filter(p => p.merchantId === (m && m.id));
+    if (catalog.some(p => /platos?|bebidas?|comidas?|desayunos?|menus?/.test(this.customerNormalize(p.category)))) return 'comida';
+    const about = this.customerNormalize((m && m.name || '') + ' ' + (m && m.description || ''));
+    if (/restaurante|comida|cocina|hot.?dog|crazy.?dog|baleada|pupuser|pizza|pollo frito|cafeteria/.test(about)) return 'comida';
+    return (m && m.kind === 'wholesale') ? 'campo' : 'tiendas';
+  }
+  const tree = window.GOLOSA_TREE || [];
+  for (const g of tree) {
+    const hit = (g.items || []).find(i => this.customerNormalize(i.id) === c || this.customerNormalize(i.label) === c);
+    if (hit) return g.id;
+  }
+  const aliases = {
+    restaurante:'comida', cocina:'comida', food:'comida', comida:'comida', alimentos:'comida',
+    tienda:'tiendas', comercio:'tiendas', shop:'tiendas', pulperia:'tiendas',
+    transporte:'reparto', transport:'reparto', transportista:'reparto', taxi:'reparto', flete:'reparto', rider:'reparto',
+    finca:'campo', farm:'campo', mayorista:'campo', wholesale:'campo', exportador:'campo',
+    tech:'tecnologia', tecnologia:'tecnologia', trade:'oficios', servicios:'oficios', pro:'profesionales',
+    property:'inmuebles', vehicle:'inmuebles', event:'eventos', rental:'eventos'
+  };
+  return aliases[c] || (m && m.kind === 'wholesale' ? 'campo' : 'tiendas');
+},
+get customerDirectoryGroups() {
+  const labels = {
+    comida:['Restaurantes','VIP, tradicionales, rurales, cocinas y comida preparada.'],
+    tiendas:['Comercios y tiendas','Pulperías, supermercados, ropa, tecnología y artículos.'],
+    reparto:['Fletes y transporte','Taxis, mototaxis, viajes, mudanzas y encomiendas.'],
+    tecnologia:['Tecnología','Celulares, computadoras, electrónica y reparaciones.'],
+    campo:['Campo y mayoreo','Productores, fincas, proveedores y ventas al por mayor.'],
+    inmuebles:['Inmuebles y vehículos','Casas, terrenos, apartamentos, carros y motos.'],
+    oficios:['Servicios y oficios','Electricistas, plomeros, técnicos y otros especialistas.'],
+    profesionales:['Profesionales','Salud, asesoría, educación y servicios profesionales.'],
+    eventos:['Eventos y alquileres','Sonido, fotografía, salones, decoración y renta.'],
+    otros:['Otros negocios y servicios','Ofertas que no encajan en las categorías anteriores.']
+  };
+  const all = window.GOLOSA_TREE || [];
+  return all.map(g => {
+    const info = labels[g.id] || [g.label, 'Negocios y servicios disponibles.'];
+    const count = this.publishedMerchants.filter(m => this.customerGroupOfMerchant(m) === g.id).length;
+    return {...g, customerLabel:info[0], customerDesc:info[1], count};
+  });
+},
+get filteredCustomerDirectoryGroups() {
+  const q = this.customerNormalize(this.menuQuery);
+  return this.customerDirectoryGroups.filter(g => !q || this.customerNormalize(g.customerLabel + ' ' + g.customerDesc + ' ' + g.label).includes(q) ||
+    this.publishedMerchants.some(m => this.customerGroupOfMerchant(m) === g.id && this.customerNormalize(m.name + ' ' + (m.description || '')).includes(q)));
+},
+get customerCategoryRecord() { return this.customerDirectoryGroups.find(g => g.id === this.customerCategory) || null; },
+get customerCategoryLabel() { return this.customerCategoryRecord ? this.customerCategoryRecord.customerLabel : 'Negocios disponibles'; },
+get customerCategoryIcon() { return this.customerCategoryRecord ? this.customerCategoryRecord.icon : '🏪'; },
+get customerCategoryMerchants() {
+  const q = this.customerNormalize(this.menuQuery);
+  return this.publishedMerchants.filter(m => this.customerGroupOfMerchant(m) === this.customerCategory && (!q || this.customerNormalize(m.name + ' ' + (m.description || '') + ' ' + (m.address || '')).includes(q)));
+},
+get customerSelectedMerchant() { return (this.merchants || []).find(m => m.id === this.selectedMerchantId) || null; },
+openCustomerCategory(g) { this.customerCategory = g.id; this.customerView = 'stores'; this.menuQuery = ''; },
+customerBackToCategories() { this.customerView = 'categories'; this.customerCategory = ''; this.menuQuery = ''; },
+customerBackToStores() { this.customerView = 'stores'; this.menuQuery = ''; this.cart = {}; this.customCart = []; },
 get publishedMerchants() { return (this.merchants || []).filter(m => this.treeAllows(m) && m.status === 'published' && (m.visibility === 'all' || (m.visibility === 'zone' && (!this.custZone || m.zone === this.custZone)))); },
 get merchantAccounting() { const week = Date.now() - 7*86400000; return (this.merchants || []).map(m => { const done = this.orders.filter(o => o.merchantId === m.id && o.status === 'delivered' && (o.deliveredAt || o.createdAt) >= week); return { merchantId:m.id, name:m.name, orders:done.length, commission:done.reduce((a,o)=>a+(Number(o.platformCommission) || Number(o.total || 0)*Number(m.commissionPct || 0)/100),0) }; }); },
 resetMerchantForm() { this.merchantForm = { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind: this.merchantKind === 'wholesale' ? 'wholesale' : 'retail', category: '', audience: 'merchants' }; },
@@ -5318,7 +5501,11 @@ v2KeepAlive(on) {
     else if (V2.audio && !V2.audio.paused) V2.audio.pause();
   } catch (e) {}
 },
-v2NotifyOnce(key, title, body) { if (V2.notifTag[key]) return; V2.notifTag[key] = 1; v2Notify(title, body, key); },
+v2NotifyOnce(key, title, body) {
+  if (V2.notifTag[key]) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (v2Notify(title, body, key)) V2.notifTag[key] = 1;
+},
 v2Tick() {
   try {
     if (!this.role) {
@@ -6722,19 +6909,25 @@ Object.keys(F).forEach(k => {
 window.dispatchEvent(new Event("fb-ready"));
 </script>
 <script>
-// Forzar actualización inmediata y limpiar cachés viejos
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(function(registrations) {
-    for (let registration of registrations) {
-      registration.unregister();
-    }
-  });
-}
-if ('caches' in window) {
-  caches.keys().then(function(names) {
-    for (let name of names) caches.delete(name);
-  });
-}
+// GOLOSA PWA: conservar y registrar el Service Worker.
+// No desregistrar workers ni borrar las cachés en cada apertura.
+(function registerGolosaServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+    console.warn('Golosa: las notificaciones requieren HTTPS o localhost.');
+    return;
+  }
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(function (registration) {
+        console.info('Golosa Service Worker activo:', registration.scope);
+        return registration.update().catch(function () {});
+      })
+      .catch(function (error) {
+        console.error('No se pudo registrar el Service Worker de Golosa:', error);
+      });
+  }, { once: true });
+})();
 </script>
 <script>
 function gExport(){
