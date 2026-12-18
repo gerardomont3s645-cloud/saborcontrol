@@ -4196,7 +4196,7 @@ async clientSubmit() {
   a.busy = true;
   try {
     await window.FB.ensureAnon();
-    const keys = [username, email, phone].map(v => this.sha('golosa-customer-login:' + v));
+    const keys = await Promise.all([username, email, phone].map(v => this.sha('golosa-customer-login:' + v)));
     for (const key of keys) {
       if (await window.FB.getCustomerLogin(key)) throw new Error('Ese usuario, correo o celular ya está registrado.');
     }
@@ -4498,8 +4498,8 @@ notifyChats(l) {
   });
   V2.chMax = Math.max(prev || 0, max);
 },
-toggleFav(item) { const k = item.name, i = this.favs.indexOf(k); if (i >= 0) this.favs.splice(i, 1); else this.favs.push(k); try { localStorage.setItem('golosa_favs', JSON.stringify(this.favs)); } catch (e) {} },
-isFav(item) { return this.favs.indexOf(item.name) >= 0; },
+toggleFav(item) { if (!Array.isArray(this.favs)) this.favs = []; const k = String(item && item.name || ''), i = this.favs.indexOf(k); if (i >= 0) this.favs.splice(i, 1); else this.favs.push(k); try { localStorage.setItem('golosa_favs', JSON.stringify(this.favs)); } catch (e) {} },
+isFav(item) { return Array.isArray(this.favs) && this.favs.indexOf(String(item && item.name || '')) >= 0; },
 rememberOrder(o) { try { if (o) localStorage.setItem(this.orderKey(), JSON.stringify(o)); } catch (e) {} },
 forgetOrder() { try { localStorage.removeItem(this.orderKey()); } catch (e) {} },
 isActiveOrder(o) { return !!o && (o.status === 'pending' || o.status === 'confirmed' || o.status === 'on_the_way'); },
@@ -5574,7 +5574,7 @@ supMsgsOf(thread) { return (this.supAll || []).filter(m => m.thread === thread).
 supUnread(thread) { this.supTick; const seen = this.supSeenMap()[thread] || 0, me = this.role === 'admin' ? 'admin' : 'user'; return this.supMsgsOf(thread).filter(m => m.from !== me && (m.at || 0) > seen).length; },
 supMarkSeen(thread) { if (!thread) return; const mp = this.supSeenMap(), last = this.supMsgsOf(thread).reduce((a, x) => Math.max(a, x.at || 0), 0); if ((mp[thread] || 0) < last) { mp[thread] = last; try { localStorage.setItem('golosa_sup_seen', JSON.stringify(mp)); } catch (e) {} this.supTick++; } },
 supMyThread() { return this.role === 'rider' ? 'rider_' + this.riderId : (this.role === 'seller' ? 'store_' + (this.selectedMerchantId || '') : ''); },
-supUnreadTotal(kind) { this.supTick; if (this.role === 'rider' || this.role === 'seller') return this.supUnread(this.supMyThread()); const ths = {}; (this.supAll || []).forEach(m => { if (!kind || m.thread.indexOf(kind + '_') === 0) ths[m.thread] = 1; }); return Object.keys(ths).reduce((a, t) => a + this.supUnread(t), 0); },
+supUnreadTotal(kind) { this.supTick; if (this.role === 'rider' || this.role === 'seller') return this.supUnread(this.supMyThread()); const ths = {}; (this.supAll || []).forEach(m => { const thread = String(m && m.thread || ''); if (thread && (!kind || thread.indexOf(String(kind) + '_') === 0)) ths[thread] = 1; }); return Object.keys(ths).reduce((a, t) => a + this.supUnread(t), 0); },
 supAdminList() {
   this.supTick; const kind = this.supAdminTab;
   const src = kind === 'rider' ? (this.riders || []).map(r => ({ thread: 'rider_' + r.id, name: r.name || ('Repartidor ' + r.id), sub: '#' + r.id })) : (this.merchants || []).map(m => ({ thread: 'store_' + m.id, name: m.name, sub: m.zone || '' }));
