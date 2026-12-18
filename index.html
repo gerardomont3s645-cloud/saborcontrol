@@ -1004,10 +1004,10 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 </div>
 <div x-show="!role" x-cloak class="home-font home-anim flex-1 min-h-screen text-white p-0 relative overflow-hidden">
 <style id="golosa-login-unico">
-.glogin{position:absolute;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#f6faff;color:#0a1f63;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
-.gl-wrap{position:relative;max-width:30rem;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:#f6faff}
+.glogin{position:fixed;inset:0;z-index:50;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#f6faff;color:#0a1f63;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+.gl-wrap{position:relative;width:100%;max-width:none;margin:0 auto;min-height:100dvh;min-height:100vh;display:flex;flex-direction:column;background:#f6faff;overflow:hidden;border-radius:0 0 24px 24px}
 .gl-hero{position:relative;z-index:1;flex:0 0 auto;height:clamp(170px,60vw,290px)}
-.gl-art{position:absolute;top:0;left:0;z-index:0;display:block;width:100%;height:auto;pointer-events:none}
+.gl-art{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none;border-radius:inherit}
 .gl-admin{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:15px;opacity:.45}
 .gl-sheet{position:relative;z-index:1;flex:1 0 auto;padding:6px 22px calc(22px + env(safe-area-inset-bottom,0px));background:transparent;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
 .gl-title{margin:0 0 12px;text-align:center;font-size:20px;font-weight:900;letter-spacing:-.2px}
@@ -1145,11 +1145,11 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <div class="flex gap-1.5"><template x-for="i in 3" :key="i"><div class="h-1.5 flex-1 rounded-full" :class="i <= apply.step ? 'bg-amber-400' : 'bg-white/25'"></div></template></div>
 <div x-show="apply.step === 1" class="space-y-3">
 <p class="text-xl font-extrabold">¿Qué quieres hacer en Golosa?</p>
-<button type="button" @click="apply.type = 'cliente'; apply.step = 2" class="w-full flex items-center gap-3 text-left bg-amber-400 text-slate-900 rounded-2xl p-3 active:scale-[.98]"><span class="text-3xl">🛒</span><span><span class="block font-extrabold text-sm">Quiero ser cliente, comprador</span><span class="block text-xs">Pido comida, productos y servicios</span></span></button>
+<button type="button" @click="applyChooseType('cliente')" class="w-full flex items-center gap-3 text-left bg-amber-400 text-slate-900 rounded-2xl p-3 active:scale-[.98]"><span class="text-3xl">🛒</span><span><span class="block font-extrabold text-sm">Quiero ser cliente, comprador</span><span class="block text-xs">Pido comida, productos y servicios</span></span></button>
 <p class="text-xs font-bold text-white/80 pt-1">Quiero ofrecer, vender o trabajar</p>
 <input type="search" x-model="apply.q" placeholder="🔍 Busca tu negocio u oficio" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <template x-for="g in applyGroups" :key="g.id"><div class="space-y-2"><p class="text-sm font-extrabold pt-2" x-text="g.icon + ' ' + g.label"></p>
-<div class="grid grid-cols-2 gap-2"><template x-for="t in g.items" :key="t.id"><button type="button" @click="apply.type = t.id; apply.step = 2" class="flex items-center gap-2 text-left bg-white/10 border border-white/25 rounded-xl p-2.5 active:scale-[.98]"><span class="text-2xl" x-text="t.icon"></span><span class="text-xs font-bold leading-tight" x-text="t.label"></span></button></template></div></div></template>
+<div class="grid grid-cols-2 gap-2"><template x-for="t in g.items" :key="t.id"><button type="button" @click="applyChooseType(t.id)" class="flex items-center gap-2 text-left bg-white/10 border border-white/25 rounded-xl p-2.5 active:scale-[.98]"><span class="text-2xl" x-text="t.icon"></span><span class="text-xs font-bold leading-tight" x-text="t.label"></span></button></template></div></div></template>
 </div>
 <div x-show="apply.step === 2 && apply.type === 'cliente'" class="space-y-3">
 <p class="text-xl font-extrabold">🛒 Crea tu cuenta de cliente</p>
@@ -3359,7 +3359,7 @@ fbInit() {
 this.fbStop();
 this.baseUnsubs.push(window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; if (!this.selectedMerchantId && this.merchants.length && this.role !== 'seller') this.selectedMerchantId = this.merchants[0].id; }));
 if (window.FB.watchTreeAccess) this.baseUnsubs.push(window.FB.watchTreeAccess(d => { this.treeAcc = { pub: (d && d.pub) || {}, see: (d && d.see) || {} }; }));
-if (window.FB.watchMerchants) this.baseUnsubs.push(window.FB.watchMerchants(async l => { l = this.v2NoWholesale(l); this.merchants = this.v2MerchantsFor(l); if (!this.selectedMerchantId && l.length && this.role !== 'seller') this.selectedMerchantId = l[0].id; if (this.role === 'seller' && l.length) { const sm=l.find(x=>String(x.sellerName||'').trim().toLowerCase()===String(this.sellerName||'').trim().toLowerCase())||l.find(x=>x.id===this.selectedMerchantId)||null; if(sm){ this.selectedMerchantId=sm.id; this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''}; } } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true,audience:'public',kind:'retail', createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
+if (window.FB.watchMerchants) this.baseUnsubs.push(window.FB.watchMerchants(async l => { l = this.v2NoWholesale(l); this.merchants = this.v2MerchantsFor(l); if (!this.selectedMerchantId && l.length && this.role !== 'seller') this.selectedMerchantId = l[0].id; if (this.role === 'seller') { const sm = this.v2Auth === 'fb' ? l.find(x => x.id === this.selectedMerchantId) : l.find(x => String(x.sellerName || '').trim().toLowerCase() === String(this.sellerName || '').trim().toLowerCase()); if (sm) { this.selectedMerchantId = sm.id; this.merchantSellerEdit = { name: sm.name || '', description: sm.description || '', address: sm.address || '', hours: sm.hours || '' }; } else { this.selectedMerchantId = ''; this.merchantSellerEdit = { name: '', description: '', address: '', hours: '' }; } } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true,audience:'public',kind:'retail', createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
 if (window.FB.watchPhotoRequests) this.baseUnsubs.push(window.FB.watchPhotoRequests(l => { this.merchantPhotoRequests = l.filter(x => x.status !== 'done'); }));
 if (window.FB.watchMerchantProducts) this.baseUnsubs.push(window.FB.watchMerchantProducts(l => { this.merchantProducts = this.v2ProductsFor(l); }));
 },
@@ -4232,6 +4232,7 @@ async clientSubmit() {
 },
 appType(id) { return this.applyTypes.find(t => t.id === id) || { icon: '📝', label: id || '—', desc: '' }; },
 applyStart() { this.apply = { step: 1, type: '', name: '', phone: '', department: 'Francisco Morazán', municipality: 'Distrito Central', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', extra: {}, q: '', user: '', pass: '', pass2: '', secOn: true, refs: '', dphone: '', lat: null, lng: null, sent: false, busy: false, msg: '' }; this.goAuth('apply'); },
+applyChooseType(id) { const a = this.apply; a.type = String(id || ''); a.step = 2; a.name = ''; a.phone = ''; a.department = 'Francisco Morazán'; a.municipality = 'Distrito Central'; a.zone = 'Comayagüela'; a.email = ''; a.bizName = ''; a.address = ''; a.what = ''; a.volume = ''; a.unit = 'libra'; a.pack = 'caja'; a.delivery = 'both'; a.sellsTo = 'local'; a.vehicle = 'moto'; a.extra = {}; a.refs = ''; a.dphone = ''; a.lat = null; a.lng = null; a.msg = ''; a.sent = false; },
 applyNext() {
   const a = this.apply; a.msg = '';
   if (a.type === 'cliente' && a.step === 2) {
@@ -4253,23 +4254,47 @@ applyNext() {
 async applySubmit() {
   const a = this.apply; a.msg = '';
   if (a.type === 'cliente') return this.clientSubmit();
-  if (a.type !== 'rider' && (!a.bizName.trim() || !a.what.trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type !== 'rider' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
   try {
     const _lim = ms => new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms));
     await Promise.race([window.FB.ensureAnon(), _lim(12000)]);
-    const _ref = await Promise.race([window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), department: a.department.trim(), municipality: a.municipality.trim(), zone: a.zone.trim(), email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle, extra: a.extra || {}, group: this.appType(a.type).grp || '', applicantUid: window.FB.uid() }), _lim(20000)]);
+    const applicantUid = window.FB.uid();
+    if (!applicantUid) {
+      const e = new Error('No se pudo autenticar esta solicitud. Activa el proveedor Anónimo en Firebase Authentication y vuelve a intentar.');
+      e.code = 'golosa/anonymous-auth-required'; throw e;
+    }
+    // Solo se envían campos propios del tipo elegido; no se reutilizan valores
+    // de otro comercio, oficio o socio que haya usado esta pantalla.
+    const safeExtra = {};
+    for (const f of this.appFields(a.type)) {
+      const v = a.extra && a.extra[f.k];
+      if (v !== undefined && v !== null && v !== '') safeExtra[f.k] = Array.isArray(v) ? v.slice(0, 6) : String(v);
+    }
+    const payload = {
+      type: String(a.type), name: String(a.name || '').trim(), phone: String(a.phone || '').trim(),
+      department: String(a.department || '').trim(), municipality: String(a.municipality || '').trim(),
+      zone: String(a.zone || '').trim(), email: String(a.email || '').trim(),
+      bizName: String(a.bizName || '').trim(), address: String(a.address || '').trim(),
+      what: String(a.what || '').trim(), volume: String(a.volume || '').trim(),
+      unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo,
+      vehicle: a.vehicle, extra: safeExtra, group: this.appType(a.type).grp || '', applicantUid
+    };
+    const _ref = await Promise.race([window.FB.addApplication(payload), _lim(20000)]);
     try { localStorage.setItem('golosa_app_id', _ref.id); } catch (e) {}
     a.sent = true;
   } catch (e) {
     console.error('applySubmit', e);
     const code = String((e && e.code) || '');
-    a.msg = code === 'permission-denied' ? 'Firebase bloqueó la solicitud. Publica las reglas actualizadas de applications.'
-      : code === 'auth/network-request-failed' ? 'No hay conexión con Firebase. Revisa Internet e intenta de nuevo.'
-      : code === 'timeout' ? 'Tardó demasiado en responder. Revisa tu Internet e intenta de nuevo.'
-      : code === 'unavailable' ? 'Firebase no está disponible en este momento. Intenta de nuevo.'
-      : 'No se pudo enviar (' + (code || 'error de conexión') + '). Revisa Firebase e intenta de nuevo';
+    a.msg = code === 'permission-denied'
+      ? 'Firebase rechazó la solicitud. Publica las reglas de applications y confirma que Authentication > Anónimo esté activado.'
+      : code === 'golosa/anonymous-auth-required'
+        ? (e.message || 'Activa el inicio de sesión anónimo en Firebase Authentication.')
+        : code === 'auth/network-request-failed' ? 'No hay conexión con Firebase. Revisa Internet e intenta de nuevo.'
+        : code === 'timeout' ? 'Tardó demasiado en responder. Revisa tu Internet e intenta de nuevo.'
+        : code === 'unavailable' ? 'Firebase no está disponible en este momento. Intenta de nuevo.'
+        : 'No se pudo enviar (' + (code || 'error de conexión') + '). Revisa Firebase e intenta de nuevo';
   }
   a.busy = false;
 },
@@ -4358,7 +4383,7 @@ async approveApplication(a) {
       await window.FB.addRider({ id: id, name: a.name, phone: a.phone || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', vehicle: a.vehicle || '', online: false, active: true, createdAt: now, createdBy: 'solicitud' }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
       user = await this.v2RiderAccess(id, a.name, pass);
     } else {
-      const wholesale = ['finca', 'mayorista', 'exportador', 'transportista'].includes(a.type), id = 'merchant-' + now; linkedId = id;
+      const wholesale = ['finca', 'mayorista', 'exportador', 'transportista'].includes(a.type), id = 'merchant-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : (now + '-' + Math.random().toString(36).slice(2, 10))); linkedId = id;
       const base = this.v2SlugUser(a.bizName || a.name) || ('user' + String(now).slice(-5));
       let uid = null, tryUser = base;
       for (let i = 0; i < 4 && !uid; i++) {
@@ -4367,7 +4392,11 @@ async approveApplication(a) {
       }
       if (!uid) throw new Error('No se pudo crear el usuario');
       user = tryUser;
-      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', sellerName: user, department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', category: a.type, profile: a.extra || {}, kind: wholesale ? 'wholesale' : 'retail', category: a.type, activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', ownerName: a.name, ownerPhone: a.phone || '', updatedAt: now, coverProtected: true, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' } });
+      // Documento público: solo información comercial que puede ver un cliente.
+      // Los datos personales y campos específicos de la afiliación quedan aislados
+      // en merchantPrivate, accesible únicamente al admin y al dueño autenticado.
+      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', category: a.type, kind: wholesale ? 'wholesale' : 'retail', activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', updatedAt: now, coverProtected: true });
+      await window.FB.saveMerchantPrivate(id, { sellerName: user, ownerName: a.name || '', ownerPhone: a.phone || '', ownerEmail: a.email || '', applicantUid: a.applicantUid || '', applicationId: a.id || '', profile: a.extra || {}, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' }, createdAt: now });
       await window.FB.bindRole(uid, { role: 'merchant', merchantId: id, username: user });
     }
     this.v2Cred = { kind: this.appType(a.type).label, name: a.name, user: user, pass: pass, phone: a.phone || '' };
@@ -6533,7 +6562,11 @@ F.saveThemes = d => setDoc(doc(db, "config", "themes"), d, { merge: true });
 F.saveThemePhotos = d => setDoc(doc(db, "config", "themePhotos"), d, { merge: true });
 F.watchTreeAccess = cb => W(() => snap(doc(db, "config", "treeAccess"), s => cb(s.exists() ? s.data() : {})));
 F.saveTreeAccess = d => setDoc(doc(db, "config", "treeAccess"), d);
-F.addApplication = a => addDoc(collection(db, "applications"), Object.assign({}, a, { status: "pending", createdAt: Date.now() }));
+F.addApplication = async a => {
+  const u = auth.currentUser;
+  if (!u) { const e = new Error("No hay una sesión autenticada para enviar la solicitud"); e.code = "golosa/anonymous-auth-required"; throw e; }
+  return addDoc(collection(db, "applications"), Object.assign({}, a, { applicantUid: u.uid, status: "pending", createdAt: Date.now() }));
+};
 F.addChat = async m => {
   // La sesión autenticada y el comercio activo deben coincidir con el emisor.
   const u = auth.currentUser;
