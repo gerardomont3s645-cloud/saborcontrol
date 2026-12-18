@@ -4092,8 +4092,9 @@ async applySubmit() {
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
   try {
-    await window.FB.ensureAnon();
-    const _ref = await window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), department: a.department.trim(), municipality: a.municipality.trim(), zone: a.zone.trim(), email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle, applicantUid: window.FB.uid() });
+    const _lim = ms => new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms));
+    await Promise.race([window.FB.ensureAnon(), _lim(12000)]);
+    const _ref = await Promise.race([window.FB.addApplication({ type: a.type, name: a.name.trim(), phone: a.phone.trim(), department: a.department.trim(), municipality: a.municipality.trim(), zone: a.zone.trim(), email: a.email.trim(), bizName: a.bizName.trim(), address: a.address.trim(), what: a.what.trim(), volume: a.volume.trim(), unit: a.unit, pack: a.pack, delivery: a.delivery, sellsTo: a.sellsTo, vehicle: a.vehicle, applicantUid: window.FB.uid() }), _lim(20000)]);
     try { localStorage.setItem('golosa_app_id', _ref.id); } catch (e) {}
     a.sent = true;
   } catch (e) {
@@ -4101,6 +4102,7 @@ async applySubmit() {
     const code = String((e && e.code) || '');
     a.msg = code === 'permission-denied' ? 'Firebase bloqueó la solicitud. Publica las reglas actualizadas de applications.'
       : code === 'auth/network-request-failed' ? 'No hay conexión con Firebase. Revisa Internet e intenta de nuevo.'
+      : code === 'timeout' ? 'Tardó demasiado en responder. Revisa tu Internet e intenta de nuevo.'
       : code === 'unavailable' ? 'Firebase no está disponible en este momento. Intenta de nuevo.'
       : 'No se pudo enviar (' + (code || 'error de conexión') + '). Revisa Firebase e intenta de nuevo';
   }
@@ -4111,14 +4113,18 @@ async unifiedEnter() {
   if (!raw || !this.authPass) { this.authError = 'Escribe tu usuario y tu contraseña'; return; }
   this.authError = '';
   const ph = raw.replace(/[\s+\-()]/g, '');
+  const c = this.cust;
+  const isMyPhone = !!c && /^\d{8,}$/.test(ph) && String(c.phone || '').replace(/\D/g, '').slice(-8) === ph.slice(-8);
+  const isMyName = !!c && raw.toLowerCase() === String(c.name || '').trim().toLowerCase();
+  if (isMyPhone || isMyName) { return this.custEnter(); }
   if (/^\d{8,}$/.test(ph)) {
-    const mine = this.cust && String(this.cust.phone || '').replace(/\D/g, '').slice(-8) === ph.slice(-8);
-    if (mine) { return this.custEnter(); }
-    if (!this.cust && this.authPass === '1234') { this.custForm.phone = ph; this.authView = 'custProfile'; return; }
-    this.authError = this.cust ? 'Ese celular no coincide con la cuenta de este teléfono' : 'No encontramos tu cuenta. Si eres cliente nuevo toca "Quiero unirme"';
+    if (!c && this.authPass === '1234') { this.custForm.phone = ph; this.authView = 'custProfile'; return; }
+    this.authError = c ? 'Ese celular no coincide con la cuenta de este teléfono' : 'No encontramos tu cuenta. Si eres cliente nuevo toca "Quiero unirme"';
     return;
   }
-  return this.staffEnter();
+  await this.staffEnter();
+  // cliente antiguo de este teléfono que solo recuerda su clave
+  if (!this.role && this.authView === 'home' && c && this.authPass === c.pass) { this.authError = ''; return this.custEnter(); }
 },
 async unifiedBio() {
   this.authError = '';
@@ -4135,7 +4141,17 @@ async staffEnter() {
   const cands = (raw.includes('@') || raw.indexOf('rider.') === 0) ? [raw] : [raw, 'rider.' + raw];
   let r = null, used = '', last = null;
   for (const u of cands) { try { await window.FB.loginStaff(u, pass); r = await window.FB.myRole(); if (r) { used = u; break; } } catch (e) { last = e; } }
-  if (!r) { try { await window.FB.signOutUser(); } catch (e) {} this.authError = last ? this.v2AuthMsg(last) : 'Tu cuenta aún no tiene un rol asignado'; return; }
+  if (!r) {
+    try { await window.FB.signOutUser(); } catch (e) {}
+    if (LEGACY_LOGIN && (!last || this.v2CanFallback(last))) {
+      const orig = String(this.authName || '').trim();
+      this.authError = '';
+      if (orig.indexOf('@') < 0) { this.riderUser = orig; await this.riderEnter(); if (this.role || this.authView === 'riderChange') return; }
+      this.authName = orig; this.authError = ''; await this.sellerEnter(); if (this.role) return;
+      this.authName = orig; this.authError = 'Usuario o contraseña incorrectos'; return;
+    }
+    this.authError = last ? this.v2AuthMsg(last) : 'Tu cuenta aún no tiene un rol asignado'; return;
+  }
   if (r.role === 'admin') { this.authName = used; return this.adminEnter(); }
   if (r.role === 'rider') { this.riderUser = used; return this.riderEnter(); }
   if (r.role === 'merchant') { this.authName = used; return this.sellerEnter(); }
