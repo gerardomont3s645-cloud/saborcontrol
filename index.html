@@ -69,6 +69,22 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .fa-chart-pie::before{content:"📊"}.fa-burger::before{content:"🍔"}
 .fa-receipt::before{content:"🧾"}.fa-magnifying-glass::before{content:"🔍"}.fa-xmark::before{content:"✕"}.fa-circle-check::before{content:"✅"}
 nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
+
+/* Directorio visual: tarjetas fotográficas rectangulares */
+.customer-directory-home{padding-bottom:1.25rem}
+.customer-directory-heading{padding:.15rem .05rem .25rem}
+.customer-category-feature{height:210px;border-radius:22px;background:#352047;box-shadow:0 12px 28px rgba(42,22,58,.16)}
+.customer-photo-shade{background:linear-gradient(90deg,rgba(18,13,25,.78) 0%,rgba(18,13,25,.48) 52%,rgba(18,13,25,.12) 100%),linear-gradient(0deg,rgba(18,13,25,.45),transparent 70%)}
+.customer-feature-kicker{font-size:10px;font-weight:900;letter-spacing:.14em;padding:7px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.13);backdrop-filter:blur(8px)}
+.customer-count-pill{display:inline-flex;align-items:center;white-space:nowrap;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.94);color:#54218d;font-size:11px;font-weight:900;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.customer-count-small{font-size:9px;padding:6px 8px}
+.customer-category-grid{grid-auto-rows:154px}
+.customer-category-tile{height:154px;border-radius:18px;background:#40314d;box-shadow:0 7px 18px rgba(35,20,48,.13)}
+.customer-tile-shade{background:linear-gradient(0deg,rgba(17,12,24,.88) 0%,rgba(17,12,24,.30) 72%,rgba(17,12,24,.08) 100%)}
+.customer-directory-footer{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:linear-gradient(110deg,#54218d,#087f9d);color:white;box-shadow:0 8px 20px rgba(47,45,110,.16)}
+@media(min-width:520px){.customer-category-grid{grid-auto-rows:180px}.customer-category-tile{height:180px}.customer-category-feature{height:245px}}
+@media(prefers-reduced-motion:no-preference){.customer-category-feature,.customer-category-tile{transition:transform .22s ease,box-shadow .22s ease}.customer-category-feature:active,.customer-category-tile:active{transform:scale(.985)}}
+
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7c3aed">
@@ -1298,33 +1314,67 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <!-- TAB 1: DIRECTORIO DE NEGOCIOS Y CATÁLOGOS (CLIENTE) -->
 <div x-show="custTab === 'menu'" class="px-4 pt-4 pb-5 space-y-4 flex-1">
 
-  <!-- NIVEL 1: CATEGORÍAS DEL ÁRBOL DE NEGOCIOS -->
-  <section x-show="customerView === 'categories'" class="space-y-4">
-    <div>
-      <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Explora Golosa</p>
-      <h2 class="text-2xl font-extrabold text-ink leading-tight">¿Qué estás buscando?</h2>
-      <p class="text-xs text-mutedink mt-1">Selecciona una categoría para ver los negocios y servicios disponibles.</p>
+  <!-- NIVEL 1: PORTADA PUBLICITARIA DE CATEGORÍAS -->
+  <section x-show="customerView === 'categories'" class="space-y-4 customer-directory-home">
+    <div class="customer-directory-heading">
+      <p class="text-[11px] font-extrabold uppercase tracking-[.18em] text-brand-600">Descubre Golosa</p>
+      <h2 class="text-[27px] font-extrabold text-ink leading-tight">¿Qué se te antoja hoy?</h2>
+      <p class="text-sm text-mutedink mt-1">Restaurantes, comercios y servicios cerca de ti.</p>
     </div>
+
     <template x-if="filteredCustomerDirectoryGroups.length === 0">
       <div class="bg-white border border-line rounded-2xl p-6 text-center text-sm text-mutedink">No encontramos categorías o negocios con esa búsqueda.</div>
     </template>
-    <div class="grid grid-cols-2 gap-3">
-      <template x-for="g in filteredCustomerDirectoryGroups" :key="g.id">
-        <button type="button" @click="openCustomerCategory(g)" class="text-left bg-white border border-line rounded-2xl p-3 shadow-sm active:scale-[.98] transition min-w-0">
-          <div class="flex items-start justify-between gap-2">
-            <span class="w-11 h-11 rounded-2xl bg-brand-50 flex items-center justify-center text-2xl" x-text="g.icon"></span>
-            <span class="chip-soft" x-text="g.count + (g.count === 1 ? ' negocio' : ' negocios')"></span>
+
+    <!-- Restaurantes: categoría principal destacada -->
+    <template x-for="g in filteredCustomerDirectoryGroups.filter(x => x.id === 'comida')" :key="g.id">
+      <button type="button" @click="openCustomerCategory(g)" class="customer-category-feature relative w-full overflow-hidden text-left active:scale-[.99] transition">
+        <img :src="g.customerPhoto" alt="Restaurantes y comida" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+        <div class="absolute inset-0 customer-photo-shade"></div>
+        <div class="relative z-10 flex min-h-[205px] flex-col justify-between p-5 text-white">
+          <div class="flex items-start justify-between gap-3">
+            <span class="customer-feature-kicker">CATEGORÍA DESTACADA</span>
+            <span class="customer-count-pill" x-text="g.count + (g.count === 1 ? ' negocio' : ' negocios')"></span>
           </div>
-          <p class="font-extrabold text-sm text-ink mt-3 leading-tight" x-text="g.customerLabel"></p>
-          <p class="text-[10px] text-mutedink mt-1 line-clamp-2" x-text="g.customerDesc"></p>
-          <span class="inline-flex text-[11px] font-extrabold text-brand-600 mt-3">Ver disponibles →</span>
+          <div>
+            <p class="text-3xl font-extrabold tracking-tight">Restaurantes</p>
+            <p class="text-sm text-white/90 mt-1 max-w-[85%]">VIP, tradicionales, rurales, cocinas y comida preparada.</p>
+            <span class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full bg-white text-[#54218d] text-sm font-extrabold">Explorar restaurantes <span aria-hidden="true">→</span></span>
+          </div>
+        </div>
+      </button>
+    </template>
+
+    <div class="flex items-center justify-between pt-1">
+      <div>
+        <p class="text-base font-extrabold text-ink">Explora más categorías</p>
+        <p class="text-xs text-mutedink">Encuentra productos y servicios</p>
+      </div>
+      <span class="text-[10px] font-bold uppercase tracking-wider text-mutedink">Directorio</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 customer-category-grid">
+      <template x-for="g in filteredCustomerDirectoryGroups.filter(x => x.id !== 'comida')" :key="g.id">
+        <button type="button" @click="openCustomerCategory(g)" class="customer-category-tile relative overflow-hidden text-left active:scale-[.98] transition">
+          <img :src="g.customerPhoto" :alt="g.customerLabel" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+          <div class="absolute inset-0 customer-tile-shade"></div>
+          <div class="relative z-10 flex h-full flex-col justify-between p-3 text-white">
+            <div class="flex justify-end">
+              <span class="customer-count-pill customer-count-small" x-text="g.count + (g.count === 1 ? ' negocio' : ' negocios')"></span>
+            </div>
+            <div>
+              <p class="font-extrabold text-[15px] leading-tight drop-shadow" x-text="g.customerLabel"></p>
+              <p class="text-[10px] text-white/85 mt-1 line-clamp-2" x-text="g.customerDesc"></p>
+              <span class="inline-flex text-[11px] font-extrabold mt-3 border-b border-white/80 pb-0.5">Ver opciones →</span>
+            </div>
+          </div>
         </button>
       </template>
     </div>
-    <div class="rounded-2xl bg-gradient-to-r from-violet-700 to-indigo-600 text-white p-4">
-      <p class="text-xs font-bold text-white/80">GOLOSA</p>
-      <p class="font-extrabold text-lg">Negocios, productos y servicios en un solo lugar.</p>
-      <p class="text-xs text-white/80 mt-1">Las nuevas empresas aparecerán en su categoría cuando estén publicadas.</p>
+
+    <div class="customer-directory-footer">
+      <span class="text-xl">✦</span>
+      <div><p class="font-extrabold text-sm">Todo Golosa, en un solo lugar</p><p class="text-xs opacity-80">Los nuevos negocios aparecerán al publicarse.</p></div>
     </div>
   </section>
 
@@ -1349,8 +1399,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
       <template x-for="m in customerCategoryMerchants" :key="m.id">
         <button type="button" @click="selectCustomerMerchant(m)" class="w-full flex items-center gap-3 p-3 bg-white border border-line rounded-2xl text-left shadow-sm active:scale-[.99] transition">
           <div class="w-24 h-20 shrink-0 rounded-xl overflow-hidden bg-brand-50 flex items-center justify-center">
-            <img x-show="m.cover || m.tempCover" :src="m.cover || m.tempCover" class="w-full h-full object-cover" loading="lazy" alt="">
-            <span x-show="!m.cover && !m.tempCover" class="text-4xl" x-text="customerCategoryIcon"></span>
+            <img :src="m.cover || m.tempCover || customerCategoryPhoto(customerCategory)" class="w-full h-full object-cover" loading="lazy" alt="">
           </div>
           <div class="min-w-0 flex-1">
             <p class="font-extrabold text-ink text-sm truncate" x-text="m.name"></p>
@@ -5188,11 +5237,27 @@ get customerDirectoryGroups() {
     eventos:['Eventos y alquileres','Sonido, fotografía, salones, decoración y renta.'],
     otros:['Otros negocios y servicios','Ofertas que no encajan en las categorías anteriores.']
   };
+  const photos = {
+    comida:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85',
+    reparto:'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=82',
+    tiendas:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=82',
+    tecnologia:'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=82',
+    campo:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=82',
+    inmuebles:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=82',
+    oficios:'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=82',
+    profesionales:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=82',
+    eventos:'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=82',
+    otros:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=82'
+  };
+  const priority = ['comida','reparto','tiendas','campo','tecnologia','oficios','profesionales','inmuebles','eventos','otros'];
   const all = window.GOLOSA_TREE || [];
   return all.map(g => {
     const info = labels[g.id] || [g.label, 'Negocios y servicios disponibles.'];
     const count = this.publishedMerchants.filter(m => this.customerGroupOfMerchant(m) === g.id).length;
-    return {...g, customerLabel:info[0], customerDesc:info[1], count};
+    return {...g, customerLabel:info[0], customerDesc:info[1], count, customerPhoto:photos[g.id] || photos.otros};
+  }).sort((a,b) => {
+    const ai=priority.indexOf(a.id), bi=priority.indexOf(b.id);
+    return (ai<0?99:ai)-(bi<0?99:bi);
   });
 },
 get filteredCustomerDirectoryGroups() {
@@ -5208,6 +5273,7 @@ get customerCategoryMerchants() {
   return this.publishedMerchants.filter(m => this.customerGroupOfMerchant(m) === this.customerCategory && (!q || this.customerNormalize(m.name + ' ' + (m.description || '') + ' ' + (m.address || '')).includes(q)));
 },
 get customerSelectedMerchant() { return (this.merchants || []).find(m => m.id === this.selectedMerchantId) || null; },
+customerCategoryPhoto(id) { const g=this.customerDirectoryGroups.find(x=>x.id===id); return g ? g.customerPhoto : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=82'; },
 openCustomerCategory(g) { this.customerCategory = g.id; this.customerView = 'stores'; this.menuQuery = ''; },
 customerBackToCategories() { this.customerView = 'categories'; this.customerCategory = ''; this.menuQuery = ''; },
 customerBackToStores() { this.customerView = 'stores'; this.menuQuery = ''; this.cart = {}; this.customCart = []; },
