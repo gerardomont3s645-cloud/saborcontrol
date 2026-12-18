@@ -702,6 +702,20 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 .adm-dock .adm-bdg{top:0;right:22%}
 @media (min-width:640px){.adm-dock{max-width:36rem}.adm-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
+<style id="golosa-login-colors">
+.glogin{--halo:0 0 2px #fff,0 0 5px #fff,0 0 9px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.gl-sheet{text-shadow:var(--halo)}
+.gl-title{color:#0a2a9e;font-size:24px;font-weight:900;-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:0 2px 10px rgba(255,255,255,.9)}
+.gl-in{color:#0a2a9e;border-color:#0a2a9e;text-shadow:var(--halo)}
+.gl-in::placeholder{color:#1d4ed8;opacity:1;font-weight:800;text-shadow:var(--halo)}
+.gl-eye{color:#0a2a9e;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)}
+.gl-btn{color:#0a2a9e;border-color:#0a2a9e;font-size:17px;text-shadow:var(--halo)}
+.gl-link{font-size:13px;font-weight:800;color:#1d4ed8;text-shadow:var(--halo)}
+.gl-links .gl-link:first-child{color:#6d28d9}
+.gl-join p{color:#0a2a9e;font-size:13px;font-weight:800;text-shadow:var(--halo)}
+.gl-join-btn{text-shadow:none}
+.gl-pin button{color:#0a2a9e;text-shadow:var(--halo)}
+</style>
 </head>
 <body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()" x-effect="document.documentElement.dataset.role = role || 'home'; var _m=document.querySelector('meta[name=theme-color]'); if(_m) _m.content = ({customer:'#ff7633',seller:'#0f766e',rider:'#16a34a',admin:'#1e293b'})[role] || '#7c3aed'">
 
@@ -975,7 +989,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 .gl-eye svg{width:22px;height:22px}
 .gl-btn{display:block;width:100%;padding:13px;border-radius:14px;border:2px solid #0a1f63;background:transparent;color:#0a1f63;font-family:inherit;font-weight:900;font-size:16px;-webkit-tap-highlight-color:transparent}
 .gl-btn:active{background:rgba(10,31,99,.12)}
-.gl-err{min-height:16px;margin:8px 0 0;text-align:center;font-size:12px;font-weight:800;color:#be123c}
+.gl-err{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.96);border:1.5px solid #be123c;text-align:center;font-size:13px;font-weight:800;line-height:1.3;color:#b91c1c;text-shadow:none;box-shadow:0 6px 16px -8px rgba(190,18,60,.6)}
 .gl-links{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:6px}
 .gl-link{border:0;background:none;padding:2px 4px;font-family:inherit;font-size:11.5px;font-weight:600;color:#1e3a8a;text-decoration:underline}
 .gl-pin{display:flex;gap:8px;align-items:center;margin-bottom:10px}
@@ -1000,7 +1014,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <template x-if="riderDev && riderDev.pinHash"><div class="gl-pin"><input type="password" inputmode="numeric" maxlength="6" class="gl-in" x-model="riderPin" @keydown.enter="riderLoginPin()" placeholder="Tu código (PIN)"><button type="button" @click="riderLoginPin()">Entrar con PIN</button></div></template>
 <button type="button" class="gl-btn" @click="unifiedEnter()">Entrar</button>
 <button type="button" class="gl-cust" @click="custStart()" x-text="cust ? '🛒 Entrar como ' + String(cust.name || '').split(' ')[0] : '🛒 Soy cliente · Crear mi cuenta'"></button>
-<p class="gl-err" x-text="authError"></p>
+<p class="gl-err" x-show="authError" x-cloak x-text="authError"></p>
 <div class="gl-links">
 <button type="button" class="gl-link" @click="unifiedBio()">👆 Entrar con huella o patrón</button>
 <button type="button" class="gl-link" @click="recKind = (/^[0-9\s+()-]{8,}$/.test(String(authName||'').trim()) ? 'customer' : 'rider'); recKey = authName; recMsg = ''; goAuth('recover')">¿Olvidaste tu contraseña?</button>
@@ -1039,13 +1053,11 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 </div></template>
 <template x-if="authView === 'custGoogle'"><div class="space-y-3">
 <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3"><img :src="gUser && gUser.photo" class="w-12 h-12 rounded-full" alt=""><div class="text-sm min-w-0"><p class="font-bold truncate" x-text="gUser && gUser.name"></p><p class="text-xs text-brand-100 truncate" x-text="gUser && gUser.email"></p></div></div>
-<p class="text-xs text-center text-brand-100">Completa tus datos para recibir tus pedidos</p>
+<p class="text-xs text-center text-brand-100">Solo falta tu celular para recibir tus pedidos</p>
 <input type="tel" inputmode="numeric" x-model="gForm.phone" placeholder="Número de celular" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="text" x-model="gForm.address" placeholder="Dirección escrita (colonia, calle, referencia)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<button @click="custGetGps()" class="w-full bg-white/10 border border-white/30 text-white font-bold py-2.5 rounded-xl text-sm" x-text="custGps ? '✅ Ubicación GPS guardada' : '📍 Compartir mi ubicación GPS'"></button>
 <button @click="googleFinish()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Crear mi cuenta</button>
-<p class="text-xs text-amber-200 text-center" x-text="authError || custGpsMsg"></p>
-<button @click="goAuth('custLogin')" class="w-full text-xs text-brand-100 underline">Volver</button>
+<p class="text-xs text-amber-200 text-center" x-text="authError"></p>
+<button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
 </div></template>
 <template x-if="authView === 'recover'"><div class="space-y-3">
 <p class="text-sm text-center" x-text="recKind === 'rider' ? 'Recuperar acceso de repartidor' : 'Recuperar mi cuenta'"></p>
@@ -3244,6 +3256,7 @@ try {
   }
 } catch (e) {}
 safe(() => this.restoreCustDraft()); safe(() => this.bindCustDraft()); safe(() => this.loadCashClosures()); safe(() => this.bindInlineTrack()); safe(() => this.v2Init());
+safe(() => { let n = 0; const t = setInterval(() => { n++; if (window.FB && window.FB.googleRedirectResult) { clearInterval(t); window.FB.googleRedirectResult().then(g => { if (g) this.googleAfter(g); }).catch(e => { if (e && e.code) this.authError = this.googleErrMsg(e); }); } else if (n > 25) clearInterval(t); }, 400); });
 try {
   const coverSeen = localStorage.getItem('golosa_cover_seen') === '1';
   if (!coverSeen) { this.authView = 'home'; localStorage.setItem('golosa_cover_seen', '1'); }
@@ -3340,12 +3353,26 @@ custSyncProfile() {
 const c = this.cust; if (!c || !window.FB) return;
 window.FB.setCustomer(c.phone, { name: c.name, phone: c.phone, address: c.address || '', photo: c.photo || '', email: c.email || '', uid: c.uid || '', gps: this.custGps || null, updatedAt: Date.now() }).catch(() => {});
 },
+googleErrMsg(e) {
+  const c = String((e && e.code) || '');
+  if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' || c === 'auth/user-cancelled') return 'Cancelaste el inicio con Google. Puedes intentarlo otra vez.';
+  if (c === 'auth/unauthorized-domain') return 'Google no está autorizado en este sitio. Administrador: agrega este dominio en Firebase → Authentication → Configuración → Dominios autorizados.';
+  if (c === 'auth/operation-not-allowed') return 'El acceso con Google está apagado. Administrador: actívalo en Firebase → Authentication → Método de acceso → Google.';
+  if (c === 'auth/network-request-failed') return 'Sin conexión. Revisa tu Internet e intenta otra vez.';
+  if (c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') return 'Google no funciona abriendo el archivo directo. Abre Golosa desde su dirección web (https) en Chrome, o crea tu cuenta con nombre y celular.';
+  if (c === 'auth/popup-blocked') return 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes e intenta otra vez.';
+  return 'No se pudo entrar con Google' + (c ? ' (' + c.replace('auth/', '') + ')' : '') + '. Puedes crear tu cuenta con nombre, celular y foto.';
+},
 async googleEnter() {
-this.authError = '';
-let g; try { g = await window.FB.googleSignIn(); } catch (e) { this.authError = 'No se pudo abrir Google. Revisa Internet o entra con tu clave.'; return; }
-let prof = null; try { prof = await window.FB.findCustomerByUid(g.uid); } catch (e) {}
-if (prof) { this.cust = { name: prof.name, phone: prof.phone, pass: this.genCode() + this.genCode(), address: prof.address || '', photo: prof.photo || g.photo, email: g.email, uid: g.uid }; this.saveCustLocal(); this.startCustomer(); return; }
-this.gUser = g; this.gForm = { phone: '', address: '' }; this.authView = 'custGoogle';
+  this.authError = '';
+  let g; try { g = await window.FB.googleSignIn(); } catch (e) { console.error('google', e); this.authError = this.googleErrMsg(e); return; }
+  if (!g) return; // se abrió la redirección de Google; al volver se completa solo
+  return this.googleAfter(g);
+},
+async googleAfter(g) {
+  let prof = null; try { prof = await window.FB.findCustomerByUid(g.uid); } catch (e) {}
+  if (prof) { this.cust = { name: prof.name, phone: prof.phone, pass: '', address: prof.address || '', photo: prof.photo || g.photo, email: g.email, uid: g.uid }; this.saveCustLocal(); this.startCustomer(); return; }
+  this.gUser = g; this.gForm = { phone: '', address: '' }; this.authView = 'custGoogle';
 },
 async googleFinish() {
 const g = this.gUser, ph = String(this.gForm.phone).replace(/\D/g, '');
@@ -3353,7 +3380,7 @@ if (!g) { this.goAuth('custLogin'); return; }
 if (ph.length < 8) { this.authError = 'Escribe un celular válido'; return; }
 let ex = null; try { ex = await window.FB.getCustomer(ph); } catch (e) {}
 if (ex && ex.uid && ex.uid !== g.uid) { this.authError = 'Ese celular ya está registrado en otra cuenta'; return; }
-this.cust = { name: (ex && ex.name) || g.name, phone: ph, pass: this.genCode() + this.genCode(), address: this.gForm.address.trim() || (ex && ex.address) || '', photo: (ex && ex.photo) || g.photo || '', email: g.email, uid: g.uid };
+this.cust = { name: (ex && ex.name) || g.name, phone: ph, pass: '', address: (this.gForm.address || '').trim() || (ex && ex.address) || '', photo: (ex && ex.photo) || g.photo || '', email: g.email, uid: g.uid };
 this.saveCustLocal(); this.authError = ''; this.startCustomer();
 },
 async recoverRequest() {
@@ -6126,7 +6153,17 @@ window.FB = {
   watchRiders: cb => onSnapshot(collection(db, "riders"), s => cb(toList(s)), err),
   watchRider: (id, cb) => onSnapshot(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
   // --- Cuentas: Google, perfiles, recuperación ---
-  googleSignIn: async () => { const m = await import(AUTH_URL), r = await m.signInWithPopup(m.getAuth(app), new m.GoogleAuthProvider()), u = r.user; return { uid: u.uid, name: u.displayName || "", email: u.email || "", photo: u.photoURL || "" }; },
+  googleSignIn: async () => {
+    const m = await import(AUTH_URL), a = m.getAuth(app), prov = new m.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+    let r;
+    try { r = await m.signInWithPopup(a, prov); }
+    catch (e) {
+      if (e && ["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].indexOf(e.code) >= 0) { await m.signInWithRedirect(a, prov); return null; }
+      throw e;
+    }
+    const u = r.user; return { uid: u.uid, name: u.displayName || "", email: u.email || "", photo: u.photoURL || "" };
+  },
+  googleRedirectResult: async () => { const m = await import(AUTH_URL), r = await m.getRedirectResult(m.getAuth(app)); if (!r || !r.user) return null; const u = r.user; return { uid: u.uid, name: u.displayName || "", email: u.email || "", photo: u.photoURL || "" }; },
   googleSignOut: async () => { const m = await import(AUTH_URL); return m.signOut(m.getAuth(app)); },
   getCustomer: async ph => { const s = await getDoc(doc(db, "customers", ph)); return s.exists() ? { id: s.id, ...s.data() } : null; },
   setCustomer: (ph, f) => setDoc(doc(db, "customers", ph), f, { merge: true }),
