@@ -1044,7 +1044,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <h1 class="gl-title">Iniciar sesión</h1>
 <input type="text" class="gl-in" x-model="authName" autocapitalize="none" autocomplete="username" placeholder="Usuario, correo o celular" aria-label="Usuario, correo o celular">
 <div class="gl-pass"><input :type="showPass ? 'text' : 'password'" class="gl-in" x-model="authPass" @keydown.enter="unifiedEnter()" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña"><button type="button" class="gl-eye" @click="showPass = !showPass" :aria-label="showPass ? 'Ocultar contraseña' : 'Ver contraseña'"><svg x-show="!showPass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg x-show="showPass" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19C5.6 19 2 12 2 12a18 18 0 0 1 4.1-5M9.9 5.2A9.6 9.6 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg></button></div>
-<div class="gl-row"><button type="button" class="gl-btn" @click="unifiedEnter()">Entrar</button><button type="button" class="gl-fp" @click="unifiedBio()" aria-label="Entrar con mi huella">👆</button></div>
+<div class="gl-row"><button type="button" class="gl-btn" @click="unifiedEnter()">Entrar</button><button type="button" class="gl-fp" @click="unifiedBio()" aria-label="Entrar con huella, PIN o patrón" title="Huella, PIN o patrón">◉</button></div>
 <p class="gl-err" x-show="authError" x-cloak x-text="authError"></p>
 <div class="gl-links">
 <button type="button" class="gl-link" @click="recKind = (/^[0-9\s+()-]{8,}$/.test(String(authName||'').trim()) ? 'customer' : 'rider'); recKey = authName; recMsg = ''; goAuth('recover')">¿Olvidaste tu contraseña?</button>
@@ -1157,7 +1157,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <input type="text" x-model="apply.user" autocapitalize="none" autocomplete="username" placeholder="Usuario (sin espacios)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="email" x-model="apply.email" autocomplete="email" placeholder="Correo electrónico" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="tel" inputmode="tel" x-model="apply.phone" autocomplete="tel" placeholder="Número de celular" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
-<input type="password" x-model="apply.pass" autocomplete="new-password" placeholder="Contraseña (mín. 4)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="password" x-model="apply.pass" autocomplete="new-password" placeholder="Contraseña (mín. 6)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="password" x-model="apply.pass2" autocomplete="new-password" placeholder="Repite la contraseña" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <label class="flex items-start gap-2 bg-white/10 border border-white/25 rounded-xl p-3 text-xs"><input type="checkbox" x-model="apply.secOn" class="mt-0.5"><span><b>Entrar con huella, PIN o patrón del teléfono</b><br>Se activa al terminar. Después entras con el botón 👆 del inicio.</span></label>
 </div>
@@ -1559,7 +1559,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 <p class="text-[11px] text-slate-600">② Después entregarás a: <b x-text="o.customerName"></b> (datos abajo)</p>
 </div>
 
-<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p x-show="o.wholesale" class="inline-block text-[10px] font-extrabold bg-violet-100 text-violet-800 rounded-full px-2 py-0.5 mb-1">🏭 Compra de un comercio</p><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
+<div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p x-show="o.wholesale" class="inline-block text-[10px] font-extrabold bg-violet-100 text-violet-800 rounded-full px-2 py-0.5 mb-1">🏭 Compra de un comercio</p><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + (o.deliveryPhone || o.phone)"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 El cliente compartió su GPS (verás el punto exacto en el mapa)' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
@@ -1628,6 +1628,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 </div>
 <div class="flex justify-between items-start"><div><img x-show="o.custPhoto" :src="o.custPhoto" class="w-10 h-10 rounded-full object-cover mb-1" alt=""><p class="font-bold text-slate-800 text-sm" x-text="o.customerName"></p><p class="text-xs text-slate-500" x-text="'📞 ' + o.phone"></p></div><span class="font-extrabold text-emerald-700 text-sm" x-text="formatMoney(o.total)"></span></div>
 <p class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg p-2">📍 <span class="text-rose-700 font-extrabold" x-text="o.address || 'Sin dirección'"></span></p>
+<p x-show="o.refs" class="text-xs text-slate-700 bg-amber-50 border border-amber-200 rounded-lg p-2" x-text="'🧭 Referencias: ' + o.refs"></p>
 <p class="text-[11px] font-bold" :class="o.custLat ? 'text-emerald-700' : 'text-slate-400'" x-text="o.custLat ? '📡 GPS del cliente disponible' : 'Sin GPS del cliente: guíate por la dirección escrita'"></p>
 <p class="text-xs text-slate-700" x-text="itemsText(o)"></p>
 <p x-show="o.note" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 text-slate-700" x-text="'📝 ' + o.note"></p>
@@ -1665,7 +1666,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 </div>
 <p class="text-[11px] font-bold text-slate-600">Contactar al cliente</p>
 <div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
-<a :href="'tel:' + o.phone" class="bg-slate-100 text-slate-700 rounded-lg py-2">📞 Llamar</a>
+<a :href="'tel:' + (o.deliveryPhone || o.phone)" class="bg-slate-100 text-slate-700 rounded-lg py-2">📞 Llamar</a>
 <a :href="riderWaUrl(o)" target="_blank" rel="noopener" class="bg-emerald-100 text-emerald-700 rounded-lg py-2">💬 WhatsApp</a>
 </div>
 <button x-show="!o.arrivedAt" @click="riderArrive(o)" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition">📍 Paso 2 · Ya llegué con el cliente</button>
@@ -4188,15 +4189,45 @@ async clientSubmit() {
   if (!a.address.trim()) { a.msg = 'Escribe tu dirección de entrega'; return; }
   if (!a.refs.trim()) { a.msg = 'Agrega una referencia para que el repartidor te encuentre'; return; }
   const phone = String(a.phone).replace(/\D/g, ''), dph = String(a.dphone || a.phone).replace(/\D/g, '');
+  const username = String(a.user || '').trim().toLowerCase();
+  const email = String(a.email || '').trim().toLowerCase();
   if (dph.length < 8) { a.msg = 'Escribe un teléfono válido para el repartidor'; return; }
+  if (!window.FB || !window.FB.createAccess || !window.FB.setCustomerLogin) { a.msg = 'No está disponible el registro seguro. Recarga la aplicación.'; return; }
   a.busy = true;
-  const secure = !!(window.FB && window.FB.SECURE);
-  this.cust = { name: a.name.trim(), phone: phone, pass: secure ? '' : a.pass, username: a.user.trim().toLowerCase(), email: a.email.trim(), address: a.address.trim(), refs: a.refs.trim(), lat: a.lat || null, lng: a.lng || null, deliveryPhone: dph, photo: '' };
-  try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
-  if (secure) { let r = {}; try { r = await window.FB.api('cust', { phone: phone, pass: a.pass, name: this.cust.name }); } catch (e) {} if (!r.ok) { this.cust = null; try { localStorage.removeItem('sabor_customer'); } catch (e) {} a.msg = r.msg || 'No se pudo crear la cuenta'; a.busy = false; return; } }
-  try { await window.FB.setCustomer(phone, { username: this.cust.username, email: this.cust.email, address: this.cust.address, refs: this.cust.refs, lat: this.cust.lat, lng: this.cust.lng, deliveryPhone: dph }); } catch (e) {}
-  this.startCustomer();
-  if (a.secOn && this.webauthnOk) { try { await this.enableBio(); } catch (e) {} }
+  try {
+    await window.FB.ensureAnon();
+    const keys = [username, email, phone].map(v => this.sha('golosa-customer-login:' + v));
+    for (const key of keys) {
+      if (await window.FB.getCustomerLogin(key)) throw new Error('Ese usuario, correo o celular ya está registrado.');
+    }
+    const uid = await window.FB.createAccess(username, a.pass);
+    await window.FB.loginStaff(username, a.pass);
+    await window.FB.bindRole(uid, { role: 'customer', username: username });
+    this.cust = {
+      uid: uid, name: a.name.trim(), phone: phone, username: username, email: email,
+      address: a.address.trim(), refs: a.refs.trim(), lat: a.lat || null, lng: a.lng || null,
+      deliveryPhone: dph, photo: ''
+    };
+    await window.FB.setCustomer(phone, {
+      uid: uid, name: this.cust.name, phone: phone, username: username, email: email,
+      address: this.cust.address, refs: this.cust.refs, lat: this.cust.lat, lng: this.cust.lng,
+      deliveryPhone: dph, createdAt: Date.now()
+    });
+    for (const key of keys) await window.FB.setCustomerLogin(key, { uid: uid, username: username, createdAt: Date.now() });
+    try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
+    if (window.FB.setScope) window.FB.setScope({ role: 'customer' });
+    this.startCustomer();
+    if (a.secOn && this.webauthnOk) await this.enableBio();
+    a.msg = '';
+  } catch (e) {
+    console.error('clientSubmit', e);
+    const code = String(e && e.code || '');
+    a.msg = e && e.message && !code ? e.message :
+      code === 'auth/email-already-in-use' ? 'Ese usuario ya está registrado. Elige otro.' :
+      code === 'auth/weak-password' ? 'La contraseña debe tener al menos 6 caracteres.' :
+      code === 'permission-denied' ? 'Firebase bloqueó el registro. Publica las reglas actualizadas.' :
+      'No se pudo crear la cuenta. Revisa tu conexión e intenta nuevamente.';
+  }
   a.busy = false;
 },
 appType(id) { return this.applyTypes.find(t => t.id === id) || { icon: '📝', label: id || '—', desc: '' }; },
@@ -4208,7 +4239,7 @@ applyNext() {
     if (!/^[a-z0-9._-]{3,}$/i.test(a.user.trim())) { a.msg = 'Usuario: mínimo 3 letras o números, sin espacios'; return; }
     if (!/^\S+@\S+\.\S+$/.test(a.email.trim())) { a.msg = 'Escribe un correo válido'; return; }
     if (String(a.phone).replace(/\D/g, '').length < 8) { a.msg = 'Escribe un celular válido (8 números)'; return; }
-    if (String(a.pass).length < 4) { a.msg = 'La contraseña debe tener mínimo 4 caracteres'; return; }
+    if (String(a.pass).length < 6) { a.msg = 'La contraseña debe tener mínimo 6 caracteres'; return; }
     if (a.pass !== a.pass2) { a.msg = 'Las contraseñas no son iguales'; return; }
     a.step = 3; return;
   }
@@ -4244,25 +4275,45 @@ async applySubmit() {
 },
 async unifiedEnter() {
   const raw = String(this.authName || '').trim();
-  if (!raw) { this.authError = 'Escribe tu usuario o tu celular'; return; }
-  this.authError = '';
-  const ph = raw.replace(/[\s+\-()]/g, '');
-  const c = this.cust, isPhone = /^\d{8,}$/.test(ph);
-  const isMyPhone = !!c && isPhone && String(c.phone || '').replace(/\D/g, '').slice(-8) === ph.slice(-8);
-  const isMyName = !!c && raw.toLowerCase() === String(c.name || '').trim().toLowerCase();
-  if (isMyPhone || isMyName) {
-    if (!c.pass) { this.startCustomer(); return; }
-    if (!this.authPass) { this.authError = 'Escribe tu clave'; return; }
-    return this.custEnter();
-  }
-  if (isPhone) { this.custForm = { name: '', phone: ph, pass: '', ref: '', photo: '' }; this.authView = 'custProfile'; return; }
+  if (!raw) { this.authError = 'Escribe tu usuario, correo o celular'; return; }
   if (!this.authPass) { this.authError = 'Escribe tu contraseña'; return; }
+  this.authError = '';
+  const normalized = raw.toLowerCase();
+  try {
+    if (window.FB && window.FB.getCustomerLogin) {
+      await window.FB.ensureAnon();
+      const lookupValues = [normalized];
+      const digits = raw.replace(/\D/g, '');
+      if (/^\d{8,}$/.test(digits) && digits !== normalized) lookupValues.push(digits);
+      let lookup = null;
+      for (const value of lookupValues) {
+        const key = await this.sha('golosa-customer-login:' + value);
+        lookup = await window.FB.getCustomerLogin(key);
+        if (lookup) break;
+      }
+      if (lookup && lookup.username) {
+        await window.FB.loginStaff(lookup.username, this.authPass);
+        const r = await window.FB.myRole();
+        if (!r || r.role !== 'customer') throw new Error('Esta cuenta no tiene perfil de cliente.');
+        const profile = await window.FB.findCustomerByUid(r.uid);
+        if (!profile) throw new Error('No encontramos los datos de tu cuenta. Contacta a soporte.');
+        this.cust = profile;
+        try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
+        if (window.FB.setScope) window.FB.setScope({ role: 'customer' });
+        return this.startCustomer();
+      }
+    }
+  } catch (e) {
+    this.authError = e && e.code === 'auth/wrong-password' || e && e.code === 'auth/invalid-credential'
+      ? 'Usuario o contraseña incorrectos'
+      : (e && e.message && !e.code ? e.message : 'No se pudo iniciar sesión. Verifica tus datos.');
+    return;
+  }
   await this.staffEnter();
-  if (!this.role && this.authView === 'home' && c && c.pass && this.authPass === c.pass) { this.authError = ''; return this.custEnter(); }
 },
 async unifiedBio() {
   this.authError = '';
-  if (!this.webauthnOk) { this.authError = 'Este navegador no permite huella o patrón'; return; }
+  if (!this.webauthnOk) { this.authError = 'Este navegador no permite huella, PIN o patrón del teléfono'; return; }
   try { this.riderLoadDev(); } catch (e) {}
   if (this.cust && this.cust.credId) return this.bioEnter();
   if (this.riderDev && this.riderDev.credId) return this.riderLoginBio();
@@ -4508,8 +4559,13 @@ await navigator.credentials.get({ publicKey: {
 challenge: crypto.getRandomValues(new Uint8Array(32)),
 allowCredentials: [{ type: 'public-key', id: this.unb64(this.cust.credId) }],
 userVerification: 'required', timeout: 60000 } });
+if (window.FB && window.FB.myRole) {
+  const r = await window.FB.myRole();
+  if (!r || r.role !== 'customer' || r.uid !== this.cust.uid) { this.authError = 'Por seguridad, inicia sesión una vez con tu contraseña para reactivar la huella en este dispositivo.'; return; }
+}
+if (window.FB && window.FB.setScope) window.FB.setScope({ role: 'customer' });
 this.startCustomer();
-} catch (e) { this.authError = 'No se pudo verificar. Usa tu clave.'; }
+} catch (e) { this.authError = 'No se pudo verificar. Usa tu contraseña.'; }
 },
 resetPass() {
 const ph = String(this.resetPhone).replace(/\D/g, '');
@@ -4522,6 +4578,7 @@ this.custForm.pass = '';
 this.startCustomer();
 },
 startCustomer() {
+if (window.FB && window.FB.setScope) window.FB.setScope({ role: 'customer' });
 this.role = 'customer'; this.authError = '';
 this.restoreOrder();
 if (window.FB) this.unsubs.push(window.FB.watchMyOrders(this.cust.phone, l => { this.custNotifyRider(l); this.myOrders = l; this.syncOrderFromList(l); }));
@@ -4758,7 +4815,7 @@ async saveMerchantLocText() {
   catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar la ubicación')); }
 },
 riderPhoneDigits(p) { const d = String(p || '').replace(/\D/g, ''); return d.length === 8 ? '504' + d : d; },
-riderWaUrl(o) { return 'https://wa.me/' + this.riderPhoneDigits(o && o.phone) + '?text=' + encodeURIComponent('Hola ' + ((o && o.customerName) || '') + ', soy ' + (this.riderName || 'tu repartidor') + ' de Golosa. Voy en camino con tu pedido.'); },
+riderWaUrl(o) { return 'https://wa.me/' + this.riderPhoneDigits(o && (o.deliveryPhone || o.phone)) + '?text=' + encodeURIComponent('Hola ' + ((o && o.customerName) || '') + ', soy ' + (this.riderName || 'tu repartidor') + ' de Golosa. Voy en camino con tu pedido.'); },
 async riderArrive(o) {
   try { await window.FB.updateOrder(o.id, { arrivedAt: Date.now() }); this.showNotification('📍 Marcaste que llegaste. Ahora entrega el pedido'); }
   catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
@@ -6265,6 +6322,8 @@ window.FB = {
   getCustomer: async ph => { const s = await getDoc(doc(db, "customers", ph)); return s.exists() ? { id: s.id, ...s.data() } : null; },
   setCustomer: (ph, f) => setDoc(doc(db, "customers", ph), f, { merge: true }),
   findCustomerByUid: async uid => { const s = await getDocs(query(collection(db, "customers"), where("uid", "==", uid))); return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() }; },
+  getCustomerLogin: async key => { const s = await getDoc(doc(db, "customerLogins", key)); return s.exists() ? s.data() : null; },
+  setCustomerLogin: (key, data) => setDoc(doc(db, "customerLogins", key), data),
   addReset: (id, r) => setDoc(doc(db, "resets", id), r),
   getReset: async id => { const s = await getDoc(doc(db, "resets", id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
   updateReset: (id, f) => updateDoc(doc(db, "resets", id), f),
@@ -6361,6 +6420,7 @@ F.setFirstPassword = async newP => { const u = auth.currentUser; await updatePas
 // --- Lecturas limitadas por usuario ---
 F.watchOrders = cb => W(() => {
   const o = collection(db, "orders");
+  if (scope.role === "customer") return multiWatch([query(o, where("custUid", "==", F.uid()))], cb, true);
   if (scope.role === "seller") return multiWatch([query(o, where("merchantId", "==", scope.merchantId))], cb, true);
   if (scope.role === "rider") return multiWatch([query(o, where("riderId", "==", scope.riderId)), query(o, where("status", "==", "confirmed"))], cb, true);
   return multiWatch([o], cb, true);
