@@ -66,7 +66,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .fa-pen::before{content:"✏️"}.fa-trash::before{content:"🗑️"}.fa-clock::before{content:"🕒"}
 .fa-basket-shopping::before{content:"🧺"}.fa-cash-register::before{content:"💵"}
 .fa-file-excel::before{content:"📄"}.fa-cart-shopping::before{content:"🛒"}.fa-bag-shopping::before{content:"🛍️"}
-.fa-chart-pie::before{content:"📊"}.fa-burger::before{content:"🍔"}
+.fa-burger::before{content:"🍔"}
 .fa-receipt::before{content:"🧾"}.fa-magnifying-glass::before{content:"🔍"}.fa-xmark::before{content:"✕"}.fa-circle-check::before{content:"✅"}
 nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 
@@ -114,17 +114,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .home-font{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 .home-anim{background:linear-gradient(160deg,#6d28d9 0%,#5b21b6 35%,#4f46e5 70%,#7c3aed 100%);background-size:300% 300%;animation:gradShift 16s ease infinite;position:relative;overflow:hidden}
 @keyframes gradShift{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
-@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes floatSil{0%,100%{transform:translate(0,0) rotate(-1.5deg)}50%{transform:translate(8px,-18px) rotate(1.5deg)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes rise{0%{transform:translateY(0) scale(.8);opacity:0}15%{opacity:.35}85%{opacity:.25}100%{transform:translateY(-95vh) scale(1.1);opacity:0}}
-@keyframes orbMove{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-26px)}}
-.sil{position:absolute;color:#2e1065;opacity:.42;animation:floatSil 9s ease-in-out infinite;will-change:transform}
-.sil.lt{color:#ddd6fe;opacity:.13}
-.orb{position:absolute;border-radius:9999px;filter:blur(38px);animation:orbMove 11s ease-in-out infinite}
-.fl-btn{animation:fadeUp .7s var(--d,0s) both,floatY 4.2s calc(var(--d,0s) + .7s) ease-in-out infinite;box-shadow:0 16px 28px -10px rgba(15,10,40,.6),0 6px 10px -4px rgba(15,10,40,.35),inset 0 1px 0 rgba(255,255,255,.4);letter-spacing:.01em}
-.fl-btn:active{filter:brightness(.92)}
-@media (prefers-reduced-motion:reduce){.fl-btn,.sil,.orb,.rise,.home-anim,.home-chef,.home-title{animation:none!important}}
 
 
 </style>
@@ -143,14 +132,11 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 /* ===== INTRO ANIMADO ===== */
 .intro{position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#4f46e5 0%,#7c3aed 55%,#4c1d95 100%);overflow:hidden}
 .intro>svg{position:absolute;inset:0;width:100%;height:100%}
-.in-b{position:absolute;left:0;right:0;top:20%;text-align:center;color:#fff;opacity:0;animation:inPop .9s 7s cubic-bezier(.2,1.3,.4,1) forwards}
 @keyframes inPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 .in-flag{display:inline-block;transform-origin:0 50%;animation:inFlag 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @keyframes inFlag{from{transform:skewY(-4deg) scaleX(.96)}to{transform:skewY(4deg) scaleX(1.03)}}
 .in-title{font-size:56px;font-weight:900;letter-spacing:-1px;line-height:1;background:linear-gradient(90deg,#fde047,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 8px rgba(15,10,40,.45))}
 .in-bien{display:inline-block;margin-bottom:14px;padding:10px 22px;border-radius:9999px;background:#fff;color:#6d28d9;font-weight:900;font-size:24px;box-shadow:0 12px 26px rgba(15,10,40,.45);opacity:0;animation:inPop .7s 9.4s cubic-bezier(.2,1.3,.4,1) forwards}
-.admin-chef{width:46px;height:46px;border-radius:9999px;background:rgba(15,10,40,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:24px;animation:floatY 3.6s ease-in-out infinite;box-shadow:0 8px 16px rgba(15,10,40,.4)}
-.admin-chef .ck{position:absolute;right:-2px;bottom:-2px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}}
 
 /* ===== Cliente UI referencia (sin tocar lógica) ===== */
@@ -163,9 +149,6 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 .btn-add{width:36px;height:36px;border-radius:9999px;background:#6324ab;color:#fff;font-weight:800;box-shadow:0 6px 14px -4px rgba(99,36,171,.45)}
 .btn-orange{background:#ff7633;color:#fff;font-weight:800;border-radius:16px;box-shadow:0 10px 20px -8px rgba(255,118,51,.45)}
 .nav-cust{background:#fff;border-top:1px solid #ebe5ef;box-shadow:0 -8px 24px -8px rgba(28,21,40,.12)}
-.nav-cust .nav-item{min-width:52px;min-height:48px}
-.nav-cust .nav-item.active{color:#6324ab}
-.nav-cust .nav-center{width:52px;height:52px;border-radius:9999px;background:#ff7633;color:#fff;box-shadow:0 8px 18px -6px rgba(255,118,51,.55);margin-top:-18px;border:4px solid #fff}
 .chip-soft{background:#f5f0fa;color:#6324ab;font-weight:700;font-size:11px;border-radius:9999px;padding:4px 10px}
 .text-ink{color:#1c1528}
 </style>
@@ -402,82 +385,14 @@ body.rider-fullscreen .rider-bottom-nav {
 @keyframes golosaAurora{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
 .home-anim>template + div,.home-anim>div:not(.home-bg){position:relative;z-index:2}
 .home-anim .space-y-3{display:flex;flex-direction:column;gap:13px!important;position:relative;z-index:3}
-.home-anim .fl-btn{min-height:68px!important;border-radius:24px!important;font-size:clamp(1.05rem,4.5vw,1.3rem)!important;font-weight:900!important;letter-spacing:-.02em!important;animation:fadeUp .7s var(--d,0s) both,buttonFloat 4s calc(var(--d,0s) + .7s) ease-in-out infinite!important;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.55)!important}
-@keyframes buttonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.home-anim .fl-btn:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.42) 48%,transparent 68%);transform:translateX(-120%);animation:buttonShine 4.8s ease-in-out infinite;pointer-events:none}
-@keyframes buttonShine{0%,65%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
-.home-anim .fl-btn.bg-white{background:linear-gradient(110deg,#fff,#f3e8ff)!important;color:#3b0764!important;border-color:#e879f9!important;box-shadow:0 0 0 4px rgba(217,70,239,.16),0 10px 0 #8618bb,0 18px 28px rgba(0,0,0,.42)!important}
-.home-anim .fl-btn.bg-amber-400{background:linear-gradient(110deg,#fff02f,#ffad08)!important;color:#3b0764!important;border-color:#fff1a6!important;box-shadow:0 0 0 4px rgba(250,204,21,.15),0 10px 0 #b45309,0 18px 28px rgba(0,0,0,.42)!important}
-.home-anim .fl-btn.bg-emerald-400{background:linear-gradient(110deg,#4ade80,#00c98a)!important;color:#082f49!important;border-color:#a7f3d0!important;box-shadow:0 0 0 4px rgba(52,211,153,.15),0 10px 0 #047857,0 18px 28px rgba(0,0,0,.42)!important}
-.home-anim .fl-btn:active{transform:translateY(5px)!important;filter:brightness(.95)}
 .home-anim button[style*="box-shadow:none"]{min-height:40px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:1rem!important;color:#fff!important;text-shadow:0 2px 8px #2e1065}
-.home-anim .qr-wrap{background:rgba(30,0,70,.7)!important;border:1px solid rgba(255,255,255,.25)!important;padding:14px!important;border-radius:22px!important}
-.home-anim .admin-chef{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:50%!important;box-shadow:0 0 22px #d946ef!important}
-@media(max-height:760px){.home-anim{gap:8px!important;padding-top:10px!important}.home-anim .fl-btn{min-height:57px!important}}
-@media(prefers-reduced-motion:reduce){.home-anim,.home-chef,.home-chef:after,.home-anim .fl-btn,.home-anim .fl-btn:before{animation:none!important}}
+@media(max-height:760px){.home-anim{gap:8px!important;padding-top:10px!important}}
+@media(prefers-reduced-motion:reduce){.home-anim{animation:none!important}}
 </style>
 
 
-<style>
-/* Portada proporcionada: movimiento ambiental y efectos superpuestos sin alterar accesos */
-.golosa-cover-exact{position:absolute;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#26005f;isolation:isolate}
-.golosa-cover-art{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;object-fit:fill;transform-origin:center center;animation:golosaCoverBreath 9s ease-in-out infinite;will-change:transform}
-.golosa-cover-exact:before{content:"";position:absolute;inset:-15%;z-index:1;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 2px) 0 0/57px 71px,radial-gradient(circle,rgba(244,114,255,.85) 0 1.5px,transparent 3px) 22px 18px/91px 103px,linear-gradient(115deg,transparent 35%,rgba(255,255,255,.12) 48%,transparent 60%);opacity:.42;mix-blend-mode:screen;animation:golosaCoverSparkle 8s linear infinite}
-.golosa-cover-exact:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,transparent 42%,rgba(25,0,62,.12) 100%),linear-gradient(105deg,transparent 35%,rgba(255,255,255,.13) 49%,transparent 62%);background-size:100% 100%,240% 100%;background-position:center,-150% 0;animation:golosaCoverSweep 7s ease-in-out infinite}
-@keyframes golosaCoverBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
-@keyframes golosaCoverSparkle{0%{background-position:0 0,22px 18px,-150% 0}100%{background-position:57px -71px,113px -85px,150% 0}}
-@keyframes golosaCoverSweep{0%,55%{background-position:center,-150% 0}90%,100%{background-position:center,150% 0}}
-.cover-hotspot{position:absolute;left:7.5%;width:85%;border:0;background:transparent;padding:0;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
-.cover-customer{top:55.6%;height:6.8%}
-.cover-seller{top:63.3%;height:7%}
-.cover-rider{top:71%;height:7.2%}
-.cover-share{top:78.8%;height:5.8%}
-.cover-admin-hotspot{position:absolute;right:1%;bottom:1%;width:9%;height:7%;z-index:3;border:0;background:transparent}
-.cover-hotspot:focus-visible,.cover-admin-hotspot:focus-visible{outline:3px solid #fff;outline-offset:-5px;border-radius:24px}
-@media(prefers-reduced-motion:reduce){.golosa-cover-art,.golosa-cover-exact:before,.golosa-cover-exact:after{animation:none!important}}
-</style>
 <style id="golosa-first-login-refresh">
 /* Actualización limitada a la selección inicial y al acceso por perfil */
-.cover-brand-replace{
-  position:absolute;left:8%;top:49.05%;width:84%;height:6.35%;
-  z-index:2;display:flex;align-items:center;justify-content:center;
-  padding:0 8px;text-align:center;color:#fff;
-  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:clamp(10px,3.1vw,17px);font-weight:900;letter-spacing:.045em;
-  text-shadow:0 2px 8px #26005f,0 0 14px #a855f7;
-  background:linear-gradient(90deg,transparent,rgba(38,0,95,.94) 13%,rgba(38,0,95,.96) 87%,transparent);
-  pointer-events:none;
-}
-.cover-hotspot{overflow:visible;animation:coverHotspotFloat 3.8s ease-in-out infinite}
-.cover-hotspot:before{
-  content:"";position:absolute;inset:1px;border:1px solid rgba(255,255,255,.24);
-  border-radius:28px;box-shadow:0 0 13px rgba(216,180,254,.3),inset 0 0 12px rgba(255,255,255,.12);
-  pointer-events:none;animation:coverButtonGlow 2.8s ease-in-out infinite;
-}
-.cover-hotspot:after{
-  content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;
-  background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.34) 49%,transparent 67%);
-  background-size:220% 100%;background-position:160% 0;
-  animation:coverButtonShine 5.2s ease-in-out infinite;
-}
-.cover-seller:before{
-  border-color:rgba(255,238,120,.7);
-  box-shadow:0 0 12px #facc15,0 0 25px rgba(250,204,21,.65),inset 0 0 12px rgba(255,255,255,.2);
-  animation:coverYellowPulse 1.9s ease-in-out infinite;
-}
-.cover-seller:after{
-  background:
-    radial-gradient(circle,rgba(255,244,150,.95) 0 1.5px,transparent 2.5px) 12% 35%/34px 28px,
-    radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 2px) 78% 70%/27px 25px,
-    linear-gradient(112deg,transparent 30%,rgba(255,255,255,.38) 49%,transparent 67%);
-  background-size:34px 28px,27px 25px,220% 100%;
-  animation:coverYellowSpark 2.4s linear infinite,coverButtonShine 5.2s ease-in-out infinite;
-}
-@keyframes coverHotspotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@keyframes coverButtonGlow{0%,100%{opacity:.42}50%{opacity:.95}}
-@keyframes coverButtonShine{0%,58%{background-position:160% 0}88%,100%{background-position:-160% 0}}
-@keyframes coverYellowPulse{0%,100%{opacity:.55;filter:brightness(1)}50%{opacity:1;filter:brightness(1.5)}}
-@keyframes coverYellowSpark{0%{background-position:0 0,100% 100%,160% 0}100%{background-position:34px -28px,73% 0%,-160% 0}}
 .profile-switch-btn{
   position:absolute;z-index:8;top:calc(12px + env(safe-area-inset-top,0px));right:14px;
   padding:9px 13px;border:1px solid rgba(255,255,255,.55);border-radius:999px;
@@ -485,9 +400,6 @@ body.rider-fullscreen .rider-bottom-nav {
   box-shadow:0 5px 18px rgba(0,0,0,.3);backdrop-filter:blur(8px);
 }
 .profile-switch-btn:active{transform:scale(.96)}
-@media(prefers-reduced-motion:reduce){
-  .cover-hotspot,.cover-hotspot:before,.cover-hotspot:after,.cover-seller:before,.cover-seller:after{animation:none!important}
-}
 </style>
 
 
@@ -533,76 +445,6 @@ body.cover-fullscreen-mode > .home-anim {
   gap:0 !important;
   overflow:hidden !important;
   background:#21004f !important;
-}
-body.cover-fullscreen-mode .golosa-cover-exact {
-  position:absolute !important;
-  inset:0 !important;
-  width:100% !important;
-  height:100% !important;
-  min-height:100% !important;
-  margin:0 !important;
-  padding:0 !important;
-  overflow:hidden !important;
-  background:#21004f !important;
-  isolation:isolate;
-}
-body.cover-fullscreen-mode .golosa-cover-art {
-  position:absolute !important;
-  inset:0 !important;
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  max-width:none !important;
-  object-fit:fill !important;
-  object-position:center center !important;
-  transform-origin:center center !important;
-}
-/* La ilustración ya contiene el eslogan en su cinta: evita duplicarlo encima. */
-body.cover-fullscreen-mode .cover-brand-replace { display:none !important; }
-/* Partículas y barrido de luz centrados en toda la portada, sin desplazarse hacia un borde. */
-body.cover-fullscreen-mode .golosa-cover-exact::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  background:
-    radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 2px) 50% 50%/58px 64px,
-    radial-gradient(circle,rgba(244,114,255,.8) 0 1.5px,transparent 3px) 50% 50%/93px 87px;
-  opacity:.34;
-  mix-blend-mode:screen;
-  transform-origin:center center;
-  animation:golosaCenteredParticles 8s ease-in-out infinite;
-}
-body.cover-fullscreen-mode .golosa-cover-exact::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  background:linear-gradient(108deg,transparent 39%,rgba(255,255,255,.16) 49%,rgba(255,220,255,.22) 50%,transparent 61%);
-  background-size:220% 100%;
-  background-position:180% 0;
-  animation:golosaCenteredSweep 7.5s ease-in-out infinite;
-}
-@keyframes golosaCenteredParticles {
-  0%,100% { transform:translate3d(0,0,0) scale(1); opacity:.27; }
-  50% { transform:translate3d(0,-.6%,0) scale(1.015); opacity:.48; }
-}
-@keyframes golosaCenteredSweep {
-  0%,18% { background-position:180% 0; }
-  76%,100% { background-position:-80% 0; }
-}
-body.cover-fullscreen-mode .cover-hotspot { z-index:3; }
-body.cover-fullscreen-mode .cover-hotspot:before,
-body.cover-fullscreen-mode .cover-hotspot:after { pointer-events:none; }
-@media (prefers-reduced-motion:reduce) {
-  body.cover-fullscreen-mode .golosa-cover-art,
-  body.cover-fullscreen-mode .golosa-cover-exact::before,
-  body.cover-fullscreen-mode .golosa-cover-exact::after,
-  body.cover-fullscreen-mode .cover-hotspot,
-  body.cover-fullscreen-mode .cover-hotspot:before,
-  body.cover-fullscreen-mode .cover-hotspot:after { animation:none !important; }
 }
 </style>
 
@@ -656,8 +498,7 @@ body.seller-fullscreen > nav.bottom-nav{grid-template-columns:none!important;gri
 <style id="golosa-v2">
 /* ===== Menos animación: la app es una herramienta de trabajo ===== */
 .intro{display:none!important}
-.home-anim,.home-anim *,.fl-btn,.fl-btn:before,.sil,.orb,.rise,.admin-chef,.chef,.pan,.steam,.in-flag,.rider-pin::after{animation:none!important}
-.fl-btn{box-shadow:0 6px 14px -8px rgba(15,10,40,.5)!important}
+.home-anim,.home-anim *,.chef,.pan,.steam,.in-flag,.rider-pin::after{animation:none!important}
 html{scroll-behavior:auto}
 /* ===== Cada rol con su propia identidad ===== */
 :root{--role:#6324ab;--role-soft:#f5f3ff}
@@ -723,7 +564,7 @@ html[data-role="admin"] .bottom-nav,html[data-role="seller"] .bottom-nav{justify
   flex-shrink: 0;
   max-height: none;
 }
-[role="dialog"], .modal-scroll, .form-scroll {
+[role="dialog"] {
   min-height: 0;
   max-height: calc(100dvh - 24px);
   overflow-x: hidden;
@@ -737,7 +578,7 @@ input, select, textarea, button {
 }
 @supports not (height: 100dvh) {
   .fixed.inset-0 { max-height: 100vh; }
-  [role="dialog"], .modal-scroll, .form-scroll { max-height: calc(100vh - 24px); }
+  [role="dialog"] { max-height: calc(100vh - 24px); }
 }
 </style>
 
@@ -780,7 +621,6 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 .gl-links .gl-link:first-child{color:#6d28d9}
 .gl-join p{color:#0a2a9e;font-size:13px;font-weight:800;text-shadow:var(--halo)}
 .gl-join-btn{text-shadow:none}
-.gl-pin button{color:#0a2a9e;text-shadow:var(--halo)}
 </style>
 
 <style id="golosa-customer-nav-premium">
@@ -1121,7 +961,6 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 .gl-admin{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:15px;opacity:.45}
 .gl-sheet{position:relative;z-index:1;flex:1 0 auto;padding:6px 22px calc(22px + env(safe-area-inset-bottom,0px));background:transparent;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
 .gl-title{margin:0 0 12px;text-align:center;font-size:20px;font-weight:900;letter-spacing:-.2px}
-.gl-sub{margin:2px 0 14px;text-align:center;font-size:12px;font-weight:600;color:#3b4f8f}
 .gl-in{display:block;width:100%;box-sizing:border-box;margin-bottom:10px;padding:13px 14px;border-radius:14px;border:1.5px solid rgba(10,31,99,.55);background:rgba(255,255,255,.28);text-shadow:none;color:#0a1f63;font-size:16px;font-weight:800;line-height:1.2;font-family:inherit;outline:0}
 .gl-in::placeholder{color:rgba(10,31,99,.5);font-weight:700}
 .gl-in:focus{border-color:#1d4ed8;background:rgba(255,255,255,.55)}
@@ -1134,15 +973,10 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
 .gl-err{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.96);border:1.5px solid #be123c;text-align:center;font-size:13px;font-weight:800;line-height:1.3;color:#b91c1c;text-shadow:none;box-shadow:0 6px 16px -8px rgba(190,18,60,.6)}
 .gl-links{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:6px}
 .gl-link{border:0;background:none;padding:2px 4px;font-family:inherit;font-size:11.5px;font-weight:600;color:#1e3a8a;text-decoration:underline}
-.gl-pin{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-.gl-pin .gl-in{margin:0;flex:1;min-width:0}
-.gl-pin button{border:0;background:none;font-size:12px;font-weight:800;font-family:inherit;color:#0a1f63;text-decoration:underline;white-space:nowrap}
 .gl-join{margin-top:16px;padding-top:14px;border-top:1.5px dashed rgba(10,31,99,.3);text-align:center}
 .gl-join p{margin:0 0 9px;font-size:12px;font-weight:700;color:#3b4f8f}
 .gl-join-btn{display:block;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffd23a,#f5a800);color:#0a1f63;font-family:inherit;font-weight:900;font-size:16px;box-shadow:0 8px 16px -8px rgba(245,168,0,.9)}
 .gl-join-btn:active{transform:scale(.98)}
-.gl-cust{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:linear-gradient(180deg,#2f6bff,#1743c4);color:#fff;font-family:inherit;font-weight:900;font-size:16px;text-shadow:none;box-shadow:0 8px 16px -8px rgba(23,67,196,.9)}
-.gl-cust:active{transform:scale(.98)}
 .gl-row{display:flex;gap:10px;align-items:stretch;margin-top:10px}.gl-row .gl-btn{flex:1;width:auto;margin:0}.gl-fp{flex:0 0 58px;border:2px solid #0a1f63;border-radius:14px;background:#fff;font-size:26px;line-height:1}.gl-fp:active{transform:scale(.96)}
 </style>
 <!-- INICIO DE SESIÓN ÚNICO: un solo acceso para cliente, vendedor y repartidor -->
@@ -3760,11 +3594,6 @@ this.setF = this.role === 'customer' ? Object.assign(f, { name: c.name || '', ph
 this.showSettings = true;
 },
 async custPhotoPick(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.custForm.photo = await this.imgData(f, 160, .7); },
-custStart() {
-  if (!this.cust) { this.custForm = { name: '', phone: '', pass: '', ref: '', photo: '' }; this.authError = ''; this.authView = 'custProfile'; return; }
-  if (!this.cust.pass) { this.authError = ''; this.startCustomer(); return; }
-  this.authError = ''; this.authView = 'custLogin';
-},
 async setPhotoPick(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.setF.photo = await this.imgData(f, 160, .7); },
 async saveSettings() {
 const f = this.setF; f.msg = '';
@@ -3870,7 +3699,7 @@ catch (er) { this.showNotification('No se pudo guardar. Revisa Internet'); }
 },
 // ===== fin dinero =====
 VEHICLE_LIST: VEHICLE_LIST,
-intro: true, qrOpen: false,
+intro: true,
 riders: [], riderForm: { name: '', phone: '', id: '', pass: '', zone:'Comayagüela' }, riderCreated: null, riderMsg: '', assignSel: {},
 riderUser: '', riderDev: null, riderPin: '', riderPinTries: 0, riderPending: null, riderNew1: '', riderNew2: '', riderOld: '', riderPinNew: '', riderSecMsg: '', showRiderSec: false,
 riderId: '', riderName: '', riderPhone: '', riderVehicle: 'moto', riderTab: 'home', riderOnline: true, riderBusy: false, riderPos: null, riderGpsErr: '',
@@ -3887,24 +3716,6 @@ riderHash(id, pass) { return this.sha('rider:' + id + ':' + pass); },
 nextRiderId() { const n = this.riders.map(r => parseInt(r.id)).filter(x => !isNaN(x)); return String(Math.max(1000, ...n) + 1); },
 genPass() { return String(Math.floor(100000 + Math.random() * 900000)); },
 riderShareText(c) { return 'Hola ' + c.name + ', este es tu acceso de repartidor de Golosa. Usuario: ' + c.id + ' · Clave temporal: ' + c.pass + '. Al entrar por primera vez te pedirá crear tu propia contraseña.'; },
-async createRider() {
-const f = this.riderForm, name = f.name.trim(), id = this.riderNorm(f.id) || this.nextRiderId(), pass = String(f.pass || '').trim() || this.genPass();
-if (!window.FB) { this.riderMsg = 'Firebase no está listo. Recarga la página.'; return; }
-if (!name) { this.riderMsg = 'Escribe el nombre del repartidor'; return; }
-if (!/^[a-z0-9_-]{3,20}$/.test(id)) { this.riderMsg = 'El usuario debe tener 3 a 20 letras o números, sin espacios'; return; }
-if (pass.length < 4) { this.riderMsg = 'La clave temporal debe tener al menos 4 caracteres'; return; }
-try {
-const now = Date.now();
-await window.FB.addRider({ id: id, name: name, phone: f.phone.trim(), zone:f.zone||'Comayagüela', online:false, active: true, createdAt: now, createdBy: this.sellerName }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
-this.riderCreated = { id: id, name: name, pass: pass }; this.riderForm = { name: '', phone: '', id: '', pass: '', zone:'Comayagüela' }; this.riderMsg = '';
-this.showNotification('Repartidor creado');
-} catch (e) { console.error('createRider', e); this.riderMsg = this.fbErr(e, 'No se pudo guardar. Revisa Internet'); }
-},
-async resetRiderPass(r) {
-const pass = this.genPass();
-try { await window.FB.updateRiderAuth(r.id, { hash: await this.riderHash(r.id, pass), mustChange: true, resetAt: Date.now() }); this.riderCreated = { id: r.id, name: r.name, pass: pass }; this.showNotification('Clave temporal generada'); }
-catch (e) { this.showNotification('No se pudo generar. Revisa Internet'); }
-},
 async toggleRider(r) { try { await window.FB.updateRider(r.id, { active: r.active === false }); } catch (e) { this.showNotification('No se pudo cambiar. Revisa Internet'); } },
 async removeRider(r) {
 if (!window.confirm('¿Eliminar a ' + r.name + '? Ya no podrá entrar a la app.')) return;
@@ -3931,32 +3742,6 @@ try { this.riderDev = JSON.parse(localStorage.getItem(RIDER.devKey) || 'null'); 
 this.riderUser = this.riderDev ? this.riderDev.id : ''; this.riderPin = ''; this.riderPinTries = 0;
 },
 riderDevSave(f) { this.riderDev = Object.assign({}, this.riderDev || {}, f); try { localStorage.setItem(RIDER.devKey, JSON.stringify(this.riderDev)); } catch (e) {} },
-async riderEnter() {
-const id = this.riderNorm(this.riderUser), pass = this.authPass;
-if (!id || !pass) { this.authError = 'Escribe tu número de usuario y tu contraseña'; return; }
-this.authError = '';
-let prof, au;
-try { if (window.FB.SECURE) { const q = await window.FB.api('login', { kind: 'rider', id: id, pass: pass }); prof = q.ok ? await window.FB.getRider(id) : null; au = { hash: '*', mustChange: q.mustChange }; } else [prof, au] = await Promise.all([window.FB.getRider(id), window.FB.getRiderAuth(id)]); }
-catch (e) { this.authError = 'No se pudo conectar. Revisa Internet'; return; }
-if (!prof || !au || (!window.FB.SECURE && au.hash !== await this.riderHash(id, pass))) { this.authError = 'Usuario o contraseña incorrectos'; return; }
-if (prof.active === false) { this.authError = 'Tu usuario está desactivado. Habla con el administrador'; return; }
-if (au.mustChange) { this.riderPending = { id: id, prof: prof }; this.riderNew1 = ''; this.riderNew2 = ''; this.authView = 'riderChange'; this.authError = ''; return; }
-this.riderStartSession(prof);
-},
-async riderChangeFirst() {
-const p = this.riderPending; if (!p) { this.goAuth('riderLogin'); return; }
-if (this.riderNew1.length < 6) { this.authError = 'La contraseña debe tener al menos 6 caracteres'; return; }
-if (this.riderNew1 !== this.riderNew2) { this.authError = 'Las contraseñas no coinciden'; return; }
-try { await window.FB.updateRiderAuth(p.id, { hash: await this.riderHash(p.id, this.riderNew1), mustChange: false, changedAt: Date.now() }); }
-catch (e) { this.authError = 'No se pudo guardar. Revisa Internet'; return; }
-this.riderPending = null; this.riderNew1 = ''; this.riderNew2 = '';
-this.riderStartSession(p.prof);
-},
-async riderResume(id) {
-let prof; try { prof = await window.FB.getRider(id); } catch (e) { this.authError = 'No se pudo conectar. Revisa Internet'; return; }
-if (!prof || prof.active === false) { this.authError = 'Tu usuario ya no está activo. Habla con el administrador'; return; }
-this.riderStartSession(prof);
-},
 async riderLoginPin() {
 const d = this.riderDev; if (!d || !d.pinHash) return;
 if (this.riderPinTries >= 5) { this.authError = 'Demasiados intentos. Entra con tu contraseña.'; return; }
@@ -3993,15 +3778,6 @@ async riderSavePin() {
 if (!/^\d{4,6}$/.test(this.riderPinNew)) { this.riderSecMsg = 'El código debe tener de 4 a 6 números'; return; }
 this.riderDevSave({ pinHash: await this.sha('pin:' + this.riderId + ':' + this.riderPinNew) });
 this.riderPinNew = ''; this.riderSecMsg = '✅ Código guardado. Ya puedes entrar con él en este teléfono';
-},
-async riderChangePass() {
-let au; try { au = window.FB.SECURE ? { hash: '*' } : await window.FB.getRiderAuth(this.riderId); } catch (e) { this.riderSecMsg = 'No se pudo conectar. Revisa Internet'; return; }
-if (!au || (window.FB.SECURE ? !(await window.FB.api('login', { kind: 'rider', id: this.riderId, pass: this.riderOld })).ok : au.hash !== await this.riderHash(this.riderId, this.riderOld))) { this.riderSecMsg = 'La contraseña actual es incorrecta'; return; }
-if (this.riderNew1.length < 6) { this.riderSecMsg = 'La nueva contraseña debe tener al menos 6 caracteres'; return; }
-if (this.riderNew1 !== this.riderNew2) { this.riderSecMsg = 'Las contraseñas nuevas no coinciden'; return; }
-try { await window.FB.updateRiderAuth(this.riderId, { hash: await this.riderHash(this.riderId, this.riderNew1), mustChange: false, changedAt: Date.now() }); }
-catch (e) { this.riderSecMsg = 'No se pudo guardar. Revisa Internet'; return; }
-this.riderOld = ''; this.riderNew1 = ''; this.riderNew2 = ''; this.riderSecMsg = '✅ Contraseña cambiada';
 },
 riderForget() { try { localStorage.removeItem(RIDER.devKey); } catch (e) {} this.riderDev = { id: this.riderId, name: this.riderName, credId: '', pinHash: '' }; this.riderSecMsg = 'Se quitaron la huella y el código de este teléfono'; },
 
@@ -4047,14 +3823,6 @@ this.showNotification('⚪ Cambiaste a Fuera de línea');
 if (this.riderMine.length === 0) this.riderStopGps();
 }
 },
-riderOpenActiveRoute() {
-if (this.riderMine.length > 0) {
-this.openRiderMap(this.riderMine[0]);
-} else {
-this.showNotification('No tienes entregas activas. Elige un pedido primero');
-this.riderTab = 'avail';
-}
-},
 get riderTotalDone() {
 return this.orders.filter(o => o.status === 'delivered' && o.riderId && o.riderId === this.riderId).length;
 },
@@ -4087,30 +3855,6 @@ if (!navigator.geolocation) { reject({ code: 0 }); return; }
 navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
 });
 },
-async riderAccept(o) {
-if (this.riderBusy) return;
-this.riderBusy = true;
-try {
-let pos = null;
-try { pos = await this.riderGetPos(); }
-catch (e) {
-if (e && e.code === 0) { this.showNotification('Este dispositivo no tiene GPS disponible'); return; }
-if (e && e.code === 1) { this.showNotification('Activa el permiso de ubicación (GPS) para aceptar entregas'); return; }
-}
-const now = Date.now();
-const f = { status: 'on_the_way', riderId: this.riderId, riderName: this.riderName, riderPhone: this.riderPhone, vehicle: this.riderVehicle, acceptedAt: now, riderPay: this.riderPayOf(o), riderPhoto: (this.riderDoc && this.riderDoc.photo) || '' };
-if (pos) { f.riderLat = pos.coords.latitude; f.riderLng = pos.coords.longitude; f.riderAcc = pos.coords.accuracy || null; f.riderHeading = Number.isFinite(pos.coords.heading) ? pos.coords.heading : null; f.riderUpdatedAt = now; this.riderPos = { lat: f.riderLat, lng: f.riderLng, acc: f.riderAcc, ts: now }; }
-try { await window.FB.acceptOrder(o.id, f); }
-catch (e) {
-if (e && e.message === 'tomado') this.showNotification('Este pedido ya fue tomado o asignado a otro repartidor');
-else this.showNotification('No se pudo aceptar. Revisa Internet');
-return;
-}
-this.showNotification('Entrega aceptada. ¡Buen viaje! ' + this.vehicleByKey(this.riderVehicle).icon);
-this.riderTab = 'mine';
-this.riderStartGps();
-} finally { this.riderBusy = false; }
-},
 riderStartGps() {
 if (RIDER.watchId !== null) return;
 if (!navigator.geolocation) { this.riderGpsErr = 'Este dispositivo no tiene GPS'; return; }
@@ -4131,26 +3875,6 @@ RIDER.last = null; this.riderPos = null;
 },
 async riderWake() {
 try { if ('wakeLock' in navigator && !RIDER.wake) { RIDER.wake = await navigator.wakeLock.request('screen'); RIDER.wake.addEventListener('release', () => { RIDER.wake = null; }); } } catch (e) {}
-},
-riderOnPos(p) {
-const c = p.coords, now = Date.now();
-this.riderGpsErr = '';
-this.riderPos = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, ts: now };
-if (this.showTrack && this.trackMode === 'rider') this.riderMapPush();
-const last = RIDER.last;
-if (last) {
-const dt = now - last.ts, moved = this.distM(last.lat, last.lng, c.latitude, c.longitude);
-if (dt < 2000) return;
-if (dt < 10000 && moved < 8) return;
-}
-RIDER.last = { lat: c.latitude, lng: c.longitude, ts: now };
-try { if (this.riderId && window.FB.updateRider) window.FB.updateRider(this.riderId,{online:true,riderLat:c.latitude,riderLng:c.longitude,riderAcc:c.accuracy||null,riderUpdatedAt:now,zone:(this.riderDoc&&this.riderDoc.zone)||'Comayagüela'}).catch(()=>{}); } catch(e) {}
-const f = { riderLat: c.latitude, riderLng: c.longitude, riderAcc: c.accuracy || null, online: true, riderUpdatedAt: now, riderHeading: Number.isFinite(c.heading) ? c.heading : null, riderSpeed: Number.isFinite(c.speed) ? c.speed : null, riderUpdatedAt: now };
-this.riderMine.forEach(o => { window.FB.updateOrder(o.id, f).catch(() => {}); });
-},
-async riderDeliver(o) {
-try { const deliveredAt=Date.now(); await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt, deliveredBy: this.riderName, platformCommission:Number(o.total||0)*(Number(o.merchantCommissionPct)||0)/100, weeklyFeeStatus:'accrued' }); this.showNotification('Pedido entregado ✅'); }
-catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
 },
 async riderDeliverFromMap() { const o = this.trackOrder; if (!o) return; await this.riderDeliver(o); this.closeTrack(); },
 riderLogout() {
@@ -4211,7 +3935,6 @@ else if (o.status === 'confirmed' && o.riderId && !b.r) { this.showNotification(
 });
 RIDER.cprev = {}; list.forEach(o => { RIDER.cprev[o.id] = { s: o.status, r: o.riderId || '' }; });
 },
-get trackVehicle() { return this.vehicleOf(this.trackOrder); },
 get trackHasPos() { const o = this.trackOrder; return !!o && Number.isFinite(o.riderLat) && Number.isFinite(o.riderLng); },
 get trackWaitText() {
 if (this.trackMode === 'rider') return '📡 Esperando tu señal GPS...';
@@ -4306,29 +4029,6 @@ TRK.map.on('dragstart', () => { TRK.follow = false; this.trackFollow = false; })
 TRK.follow = true; TRK.fitted = false; TRK.routeAt = 0; TRK.routeFrom = null;
 setTimeout(() => { if (TRK.map) TRK.map.invalidateSize(); }, 150);
 },
-trackApply(o) {
-if (!o) return;
-const prevStatus = this.trackOrder ? this.trackOrder.status : null;
-this.trackOrder = o;
-if (this.trackMode === 'customer' && o.status === 'delivered' && prevStatus && prevStatus !== 'delivered') { this.showNotification('🎉 ¡Tu pedido fue entregado!'); }
-if (!TRK.map) return;
-this.trackSyncDest(o);
-if (!Number.isFinite(o.riderLat) || !Number.isFinite(o.riderLng)) { this.trackFitOnce(null); return; }
-const ll = [o.riderLat, o.riderLng], v = this.vehicleByKey(o.vehicle);
-if (!TRK.marker) {
-TRK.marker = L.marker(ll, { icon: this.riderIcon(o.vehicle), zIndexOffset: 1000, keyboard: false }).addTo(TRK.map);
-TRK.vehicle = o.vehicle; TRK.pts = [ll]; TRK.trail.setLatLngs(TRK.pts); TRK.trail.setStyle({ color: v.color });
-if (!this.trackFitOnce(ll)) TRK.map.setView(ll, 16);
-} else {
-if (TRK.vehicle !== o.vehicle) { TRK.marker.setIcon(this.riderIcon(o.vehicle)); TRK.vehicle = o.vehicle; TRK.trail.setStyle({ color: v.color }); }
-const last = TRK.pts[TRK.pts.length - 1];
-if (!last || last[0] !== ll[0] || last[1] !== ll[1]) {
-TRK.pts.push(ll); if (TRK.pts.length > 300) TRK.pts.shift(); TRK.trail.setLatLngs(TRK.pts);
-this.trackMove(ll);
-}
-}
-this.trackFetchRoute(o);
-},
 trackSyncDest(o) {
 const d = this.trackDestLL(o);
 if (!d || !TRK.map) return;
@@ -4363,19 +4063,6 @@ this.trackRoute = null;
 }
 TRK.routeBusy = false;
 },
-trackMove(to) {
-const m = TRK.marker; if (!m || !TRK.map) return;
-const from = m.getLatLng(), t0 = performance.now(), dur = 1200;
-if (TRK.anim) cancelAnimationFrame(TRK.anim);
-const step = t => {
-if (!TRK.marker || !TRK.map) return;
-const k = Math.min(1, (t - t0) / dur);
-TRK.marker.setLatLng([from.lat + (to[0] - from.lat) * k, from.lng + (to[1] - from.lng) * k]);
-if (TRK.follow) TRK.map.panTo(TRK.marker.getLatLng(), { animate: false });
-if (k < 1) TRK.anim = requestAnimationFrame(step);
-};
-TRK.anim = requestAnimationFrame(step);
-},
 trackRecenter() {
 TRK.follow = true; this.trackFollow = true;
 if (TRK.marker && TRK.map) TRK.map.setView(TRK.marker.getLatLng(), Math.max(TRK.map.getZoom(), 16), { animate: true });
@@ -4390,45 +4077,19 @@ if (o && o.id && window.FB && (o.status === 'confirmed' || o.status === 'on_the_
 if (o) this.trackApply(Object.assign({}, o));
 }, e => { if (e && e.code === 1) this.showNotification('Activa tu GPS para que el repartidor te ubique mejor'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
 },
-closeTrack() {
-try { if (TRK.unsub) TRK.unsub(); } catch (e) {} TRK.unsub = null;
-if (TRK.timer) { clearInterval(TRK.timer); TRK.timer = null; }
-if (TRK.anim) { cancelAnimationFrame(TRK.anim); TRK.anim = null; }
-try { if (TRK.map) TRK.map.remove(); } catch (e) {}
-TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.dest = null; TRK.routeLine = null; TRK.routeCase = null; TRK.routeBusy = false; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true;
-this.showTrack = false; this.trackInline = false; this.trackDestMode = 'customer'; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer';
-},
 // =================== FIN REPARTIDOR ===================
-build: { price: 60, options: [] }, menuBuild: { price: 60, options: [] }, newOpt: { name: '', cat: 'Proteína' },
-customCart: [], showItem: false, itemSel: null, itemComps: [], showBuild: false, buildSel: {}, buildMsg: '', showThanks: false, nowTs: Date.now(), timerId: null, orderLive: null, orderLiveUn: null,
+build: { price: 60, options: [] }, menuBuild: { price: 60, options: [] },
+customCart: [], showItem: false, itemSel: null, itemComps: [], showBuild: false, buildMsg: '', showThanks: false, nowTs: Date.now(), timerId: null, orderLive: null, orderLiveUn: null,
 loadBuild() { try { const b = localStorage.getItem('sabor_build'); if (b) this.build = JSON.parse(b); } catch (e) {} },
 saveBuild() { try { localStorage.setItem('sabor_build', JSON.stringify(this.build)); } catch (e) {} },
-addOpt() {
-const n = this.newOpt.name.trim();
-if (!n || this.build.options.some(o => o.name === n)) return;
-this.build.options.push({ name: n, cat: this.newOpt.cat });
-this.newOpt.name = ''; this.saveBuild();
-},
-removeOpt(i) { this.build.options.splice(i, 1); this.saveBuild(); },
 BUILD_EGGS: [{ name: 'Huevo picado', extra: 0 }, { name: 'Huevo en torta', extra: 0 }, { name: 'Huevo con tomate y cebolla', extra: 0 }, { name: 'Huevo cocido', extra: 0 }, { name: 'Huevo picado con chorizo', extra: 15 }],
 BUILD_COMPS: ['Frijoles fritos', 'Frijoles parados', 'Frijoles salteados', 'Plátano maduro', 'Mantequilla', 'Queso', 'Quesillo', 'Aguacate'],
 BUILD_SIDES: ['Tortillas de maíz (2 uds.)', 'Pan blanco'],
 buildEgg: '', buildComps: [], buildSide: '',
 openBuild() { this.buildEgg = ''; this.buildComps = []; this.buildSide = ''; this.buildMsg = ''; this.showBuild = true; },
-toggleComp(c) {
-const i = this.buildComps.indexOf(c);
-if (i >= 0) { this.buildComps.splice(i, 1); this.buildMsg = ''; }
-else if (this.buildComps.length >= 3) { this.buildMsg = 'Máximo 3 complementos'; }
-else { this.buildComps.push(c); this.buildMsg = ''; }
-},
 get buildBase() { return Number(this.menuBuild && this.menuBuild.price) || 60; },
 get buildPrice() { const e = this.BUILD_EGGS.find(x => x.name === this.buildEgg); return this.buildBase + (e ? e.extra : 0); },
 get buildValid() { return !!this.buildEgg && this.buildComps.length >= 1 && this.buildComps.length <= 3 && !!this.buildSide; },
-get buildGroups() {
-const order = [], map = {};
-(this.menuBuild.options || []).forEach(o => { if (!map[o.cat]) { map[o.cat] = []; order.push(o.cat); } map[o.cat].push(o); });
-return order.map(c => ({ cat: c, items: map[c] }));
-},
 addBuild() {
 if (!this.buildValid) { this.buildMsg = 'Elige 1 huevo, de 1 a 3 complementos y 1 acompañamiento'; return; }
 this.customCart.push({ name: 'Desayuno a tu gusto: ' + this.buildEgg + ' · ' + this.buildComps.join(', ') + ' · ' + this.buildSide, price: this.buildPrice, qty: 1 });
@@ -4882,15 +4543,6 @@ this.offers = l;
 if (added.length) { this.showNotification('🎁 ¡Tienes una oferta nueva!'); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
 }));
 },
-async sellerEnter() {
-if (!this.authName.trim()) { this.authError = 'Escribe tu nombre'; return; }
-if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'seller', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== await this.sellerHashNow()) { this.authError = 'Clave incorrecta'; return; }
-this.sellerName = this.authName.trim(); this.role = 'seller'; this.activeTab = 'orders'; this.authError = ''; this.startStaff(); const sm=this.merchants.find(x=>String(x.sellerName||'').trim().toLowerCase()===this.sellerName.toLowerCase())||null; if(!sm){ this.showNotification('Tu usuario no está vinculado a ningún comercio. Pídele al administrador que lo asigne.'); this.logout(); return; } if(sm){this.selectedMerchantId=sm.id;this.merchantSellerEdit={name:sm.name||'',description:sm.description||'',address:sm.address||'',hours:sm.hours||''};}
-},
-async adminEnter() {
-if (window.FB.SECURE) { let r = {}; try { r = await window.FB.api('login', { kind: 'admin', pass: this.authPass }); } catch (e) {} if (!r.ok) { this.authError = r.msg || 'Clave incorrecta'; return; } } else if (await this.sha(this.authPass) !== this.ADMIN_HASH) { this.authError = 'Clave incorrecta'; return; }
-this.sellerName = 'Admin'; this.role = 'admin'; this.activeTab = 'home'; this.authError = ''; this.startStaff(); setTimeout(() => this.ensureLegacyMerchant(), 900);
-},
 startStaff() {
 try { if (window.FB) this.fbInit(); } catch (e) {}
 try { if (this.role === 'admin' && window.FB && window.FB.ensureAudience) window.FB.ensureAudience().then(r => { if (r && !r.skipped && (r.merchants || r.products)) this.showNotification('✅ Visibilidad preparada: ' + r.merchants + ' comercios, ' + r.products + ' productos'); }).catch(e => console.warn('ensureAudience', e)); } catch (e) {}
@@ -5048,7 +4700,6 @@ async shareCashClose() {
 },
 // ---------- Repartidor: pasos de entrega y contacto ----------
 // ---------- Mapa en vivo dentro de la pestaña Pedido (cliente) ----------
-get inlineTrackKey() { return (this.role === 'customer' && this.custTab === 'status' && !(this.showTrack && !this.trackInline) && this.trackableOrder) ? this.trackableOrder.id : ''; },
 bindInlineTrack() {
   this.$watch('inlineTrackKey', k => {
     if (k) { const o = this.trackableOrder; this.$nextTick(() => setTimeout(() => { if (this.inlineTrackKey === k && o) this.openTrackInline(o); }, 60)); }
@@ -5387,7 +5038,6 @@ async assignRiderManual(o, riderId) { if(this.role!=='admin' && this.role!=='sel
 async autoDispatchOrder(o) { const zone=this.merchantZoneForOrder(o); const candidates=(this.riders||[]).filter(r=>r.active!==false && r.online===true && (!r.zone || r.zone===zone) && Number.isFinite(r.riderLat) && Number.isFinite(r.riderLng)); if(!candidates.length){this.showNotification('No hay repartidores En línea con GPS en '+zone);return;} const lat=Number(o.merchantLat),lng=Number(o.merchantLng); const dist=(r)=>lat&&lng?this.distM(lat,lng,r.riderLat,r.riderLng):(Date.now()-Number(r.riderUpdatedAt||0))/1000; candidates.sort((a,b)=>dist(a)-dist(b)); const chosen=candidates[0]; await this.assignRiderManual(o,chosen.id); try{await window.FB.updateOrder(o.id,{dispatchMode:'auto',dispatchAttempt:1,dispatchNextAt:Date.now()+45000});}catch(e){} this.scheduleDispatchRetry(o.id,chosen.id,1); },
 scheduleDispatchRetry(orderId, previousId, attempt) { setTimeout(async()=>{const o=this.orders.find(x=>x.id===orderId); if(!o||o.status!=='confirmed'||o.riderId!==previousId||o.dispatchMode!=='auto')return; const zone=this.merchantZoneForOrder(o); const candidates=(this.riders||[]).filter(r=>r.active!==false&&r.online===true&&(!r.zone||r.zone===zone)&&r.id!==previousId&&Number.isFinite(r.riderLat)&&Number.isFinite(r.riderLng)); if(!candidates.length){this.showNotification('Sin respuesta: no hay otro repartidor disponible en '+zone);return;} const lat=Number(o.merchantLat),lng=Number(o.merchantLng); candidates.sort((a,b)=>{const da=lat&&lng?this.distM(lat,lng,a.riderLat,a.riderLng):0;const db=lat&&lng?this.distM(lat,lng,b.riderLat,b.riderLng):0;return da-db;}); const next=candidates[0]; try{await window.FB.updateOrder(orderId,{riderId:next.id,riderName:next.name,riderPhone:next.phone||'',assignedAt:Date.now(),dispatchAttempt:attempt+1,dispatchNextAt:Date.now()+45000});this.showNotification('Pedido ofrecido al siguiente repartidor: '+next.name);this.scheduleDispatchRetry(orderId,next.id,attempt+1);}catch(e){console.warn(e);} },45000); },
 async markReadyToDispatch(o) { if(this.role!=='seller'&&this.role!=='admin')return; try{await window.FB.updateOrder(o.id,{status:'confirmed',readyToDispatch:true,readyAt:Date.now(),merchantId:o.merchantId||this.selectedMerchantId,merchantZone:this.merchantZoneForOrder(o)}); this.showNotification('Pedido listo para despachar'); if(this.dispatchChoice==='manual'){this.activeTab='orders';} else await this.autoDispatchOrder({...o,status:'confirmed'});}catch(e){this.showNotification(this.fbErr(e,'No se pudo iniciar el despacho'));} },
-async adminForceAssign(o,riderId) { if(this.role!=='admin')return; await this.assignRiderManual(o,riderId); try{await window.FB.updateOrder(o.id,{dispatchMode:'super-admin',adminAssignedAt:Date.now()});}catch(e){} },
 
 showNotification(msg) {
 this.toast.message = msg;
@@ -5716,39 +5366,6 @@ v2TickRider(alerts) {
     this.v2NotifyOnce('hd:' + h[0].id, '📦 Pedido listo', 'Confírmalo en la app: ' + h[0].customerName);
   } else v2Stop('handoff');
 },
-v2TickCust(alerts) {
-  const list = this.myOrders || [], prev = V2.prevCust, cur = {};
-  list.forEach(o => {
-    cur[o.id] = { s: o.status, a: !!o.atMerchantAt, h: !!o.handedAt, p: !!o.pickedAt, r: !!o.arrivedAt };
-    const b = prev && prev[o.id];
-    if (b) {
-      if (o.atMerchantAt && !b.a) { v2Play('msg'); this.showNotification('🏪 Tu repartidor llegó al comercio'); v2Notify('🏪 Tu repartidor llegó al comercio', 'Ya está por recoger tu pedido', 'a' + o.id); }
-      if (o.pickedAt && !b.p) { v2Play('msg'); this.showNotification('🛵 ¡Tu pedido va en camino! Ya puedes ver al repartidor'); v2Notify('🛵 Tu pedido va en camino', 'Ya puedes ver al repartidor en el mapa', 'p' + o.id); }
-      if (o.status === 'delivered' && b.s !== 'delivered') { v2Play('msg'); v2Notify('🎉 Pedido entregado', '¡Buen provecho!', 'd' + o.id); }
-    }
-    if ((o.status === 'confirmed' || o.status === 'on_the_way') && !o.delCodeH && !V2.codeBusy[o.id]) this.v2NewCode(o, true);
-    if (o.status === 'on_the_way') {
-      const me = Number.isFinite(o.custLat) ? [o.custLat, o.custLng] : (this.custGps ? [this.custGps.lat, this.custGps.lng] : null);
-      if (me && Number.isFinite(o.riderLat) && this.v2Picked(o) && !o.arrivedAt && !V2.seen['near' + o.id] && this.distM(o.riderLat, o.riderLng, me[0], me[1]) < 300) {
-        V2.seen['near' + o.id] = 1; v2Play('pit'); this.showNotification('🛵 ¡Tu repartidor está cerca!'); v2Notify('🛵 Tu repartidor está cerca', 'Ten listo tu código de seguridad', 'n' + o.id);
-      }
-    }
-  });
-  V2.prevCust = cur;
-  const arr = list.filter(o => o.status === 'on_the_way' && o.arrivedAt && !V2.muted['pit' + o.id]);
-  if (arr.length) {
-    v2Loop('pit', 'pit');
-    const code = this.v2CodeOf(arr[0]);
-    alerts.push({ key: 'pit', icon: '🛵', text: '¡Tu repartidor llegó!', sub: code ? 'Dale tu código de seguridad: ' + code : 'Sal a recibir tu pedido', mutable: true, ids: arr.map(o => 'pit' + o.id), color: 'bg-emerald-600', go: 'status' });
-    this.v2NotifyOnce('arr:' + arr[0].id, '🛵 ¡Tu repartidor llegó!', code ? 'Tu código: ' + code : 'Sal a recibir tu pedido');
-  } else v2Stop('pit');
-},
-v2Go(a) {
-  if (!a) return;
-  if (a.go === 'orders') this.activeTab = 'orders';
-  else if (a.go === 'avail' || a.go === 'mine') { this.riderTab = a.go; try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
-  else if (a.go === 'status') this.custTab = 'status';
-},
 v2Mute(a) { if (!a) return; (a.ids || []).forEach(k => { V2.muted[k] = true; }); v2Stop(a.key); this.v2Alerts = this.v2Alerts.filter(x => x.key !== a.key); V2.alertSig = JSON.stringify(this.v2Alerts); },
 
 // ---------- Datos del comercio / flujo ----------
@@ -6044,7 +5661,6 @@ wsLevels(p) { return (p.levels && p.levels.length) ? p.levels : [{ name: 'Unidad
 wsKey(p, i) { return i ? p.id + '|' + i : p.id; },
 wsGet(p, i) { return (this.wsCartSup === p.merchantId && this.wsCart[this.wsKey(p, i)]) || 0; },
 wsQtyL(p, i, d) { if (this.wsCartSup && this.wsCartSup !== p.merchantId) this.wsCart = {}; this.wsCartSup = p.merchantId; const l = this.wsLevels(p)[i], min = Math.max(1, Number(l.min) || 1), cur = this.wsCart[this.wsKey(p, i)] || 0; let q = cur + d; if (d > 0 && cur === 0) q = min; if (q < min) q = 0; q = Math.min(999, q); this.wsCart = Object.assign({}, this.wsCart, { [this.wsKey(p, i)]: q }); },
-wsQty(p, d) { this.wsQtyL(p, 0, d); },
 wsAvailText(p) { return { now: '✅ Disponible ahora', season: '🌱 Por temporada', order: '📅 Bajo pedido' }[p.avail || 'now'] || ''; },
 wsDeliveryText(p) { return { seller: '🚚 Entrega a domicilio', pickup: '🏬 Retiras en bodega', both: '🚚 Entrega o retiro' }[p.delivery || 'both'] || ''; },
 get wsCartItems() { const sup = this.wsSel; if (!sup || this.wsCartSup !== sup) return []; const out = []; (this.wholesaleProducts || []).filter(p => p.merchantId === sup).forEach(p => { const multi = !!(p.levels && p.levels.length); this.wsLevels(p).forEach((l, i) => { const q = this.wsCart[this.wsKey(p, i)] || 0; if (q > 0) out.push({ name: multi ? p.name + ' · ' + l.name + (Number(l.qty) > 1 ? ' (' + l.qty + ' ' + (p.unit || 'u') + ')' : '') : p.name, price: Number(l.price) || 0, qty: q, note: '' }); }); }); return out; },
@@ -6092,37 +5708,11 @@ async v2Act(a) {
 
 // ---------- Tarifas y ganancias de la plataforma ----------
 v2OrdersOf(kind, e) { return (this.orders || []).filter(o => o.status === 'delivered' && (kind === 'rider' ? o.riderId === e.id : (o.merchantId === e.id || (!o.merchantId && e.id === 'golosa-default')))); },
-v2FeeRow(kind, e) {
-  const fee = Number(e.feePerOrder) || 0, reset = Number(e.feeResetAt) || 0, td = new Date().toDateString();
-  const since = this.v2OrdersOf(kind, e).filter(o => (o.deliveredAt || o.createdAt) > reset);
-  const today = since.filter(o => new Date(o.deliveredAt || o.createdAt).toDateString() === td);
-  const by = {}; since.forEach(o => { const d = new Date(o.deliveredAt || o.createdAt); const k = d.toDateString(); (by[k] = by[k] || { t: d.getTime(), n: 0 }).n++; });
-  const days = Object.keys(by).map(k => ({ label: new Date(by[k].t).toLocaleDateString('es-HN', { weekday: 'short', day: 'numeric', month: 'short' }), n: by[k].n, amt: by[k].n * fee, t: by[k].t })).sort((a, b) => b.t - a.t).slice(0, 14);
-  const last = (e.feeHistory || []).slice(-1)[0] || null;
-  return { id: e.id, name: e.name || e.id, kind: kind, fee: fee, nToday: today.length, today: today.length * fee, nOwed: since.length, owed: since.length * fee, days: days, last: last, premium: (Number(e.premiumUntil) || 0) > Date.now(), premiumUntil: Number(e.premiumUntil) || 0, ent: e };
-},
 get v2FeeMerchants() { return (this.merchants || []).map(m => this.v2FeeRow('merchant', m)); },
 get v2FeeRiders() { return (this.riders || []).map(r => this.v2FeeRow('rider', r)); },
 get v2FeeTotals() { const a = this.v2FeeMerchants.concat(this.v2FeeRiders); return { today: a.reduce((s, r) => s + r.today, 0), owed: a.reduce((s, r) => s + r.owed, 0) }; },
 get v2Counts() { const r = this.riders || [], m = this.merchants || []; return { rAct: r.filter(x => x.active !== false).length, rOn: r.filter(x => x.active !== false && x.online === true).length, rAll: r.length, mAll: m.length, mPub: m.filter(x => x.status === 'published').length }; },
 get v2MyFee() { if (this.role === 'rider' && this.riderDoc) return this.v2FeeRow('rider', Object.assign({ id: this.riderId, name: this.riderName }, this.riderDoc, { id: this.riderId })); if (this.role === 'seller' && this.sellerMerchantRec) return this.v2FeeRow('merchant', this.sellerMerchantRec); return null; },
-async v2SaveFee(kind, e, v) {
-  if (this.role !== 'admin') return; const n = Math.max(0, Number(String(v).replace(',', '.')) || 0);
-  try { if (kind === 'rider') await window.FB.updateRider(e.id, { feePerOrder: n }); else await window.FB.saveMerchant(e.id, { feePerOrder: n }); this.showNotification('Tarifa de ' + (e.name || e.id) + ': ' + this.formatMoney(n) + ' por pedido'); }
-  catch (er) { this.showNotification(this.fbErr(er, 'No se pudo guardar la tarifa')); }
-},
-async v2ResetFee(row) {
-  if (this.role !== 'admin') return;
-  if (!window.confirm('¿Ya cobraste ' + this.formatMoney(row.owed) + ' a ' + row.name + '?\nSe reiniciará su cuenta a L. 0.00.')) return;
-  const now = Date.now(), h = (row.ent.feeHistory || []).slice(-19).concat([{ at: now, amount: row.owed, orders: row.nOwed }]);
-  try { const f = { feeResetAt: now, feeHistory: h }; if (row.kind === 'rider') await window.FB.updateRider(row.id, f); else await window.FB.saveMerchant(row.id, f); this.showNotification('✅ Cuenta de ' + row.name + ' reiniciada'); }
-  catch (er) { this.showNotification(this.fbErr(er, 'No se pudo reiniciar')); }
-},
-async v2TogglePremium(row) {
-  if (this.role !== 'admin') return; const f = { premiumUntil: row.premium ? 0 : Date.now() + 30 * 86400000 };
-  try { if (row.kind === 'rider') await window.FB.updateRider(row.id, f); else await window.FB.saveMerchant(row.id, f); this.showNotification(row.premium ? 'Premium quitado' : '⭐ Premium activado por 30 días'); }
-  catch (er) { this.showNotification(this.fbErr(er, 'No se pudo cambiar')); }
-},
 v2AdminForm: { bank: '', holder: '', number: '', price: '', text: '', loaded: false },
 v2LoadAdminForm() { const a = this.cfg.adminAcct || {}, p = this.cfg.premium || {}; this.v2AdminForm = { bank: a.bank || '', holder: a.holder || '', number: a.number || '', price: p.price || '', text: p.text || '', payHolder: (this.cfg.payInfo || {}).holder || '', payId: (this.cfg.payInfo || {}).idn || '', payLines: ((this.cfg.payInfo || {}).accounts || []).join('\n'), loaded: true }; },
 async v2SaveAdminCfg() {
@@ -6452,29 +6042,6 @@ async v2ThemeSet(sec, id) {
   catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar el tema')); }
 },
 v2ThemePreview(id) { V2.themePrev = { id: id, until: Date.now() + 10000 }; V2.themeKey = ''; this.v2ThemeApply(); this.showNotification('👁 Vista previa por 10 segundos'); setTimeout(() => { V2.themeKey = ''; this.v2ThemeApply(); }, 10200); },
-async v2ThemePhoto(id, ev) {
-  const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f || this.role !== 'admin') return;
-  this.themeBusy = true;
-  try {
-    const src = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
-    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-    const W = 900, H = 340, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'), k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-    let url = '', q = 0.62; do { url = c.toDataURL('image/jpeg', q); q -= 0.07; } while (url.length > 130000 && q > 0.3);
-    const others = Object.keys(this.themePhotos || {}).filter(k2 => k2 !== id && typeof this.themePhotos[k2] === 'string' && this.themePhotos[k2].indexOf('data:') === 0).reduce((s, k2) => s + this.themePhotos[k2].length, 0);
-    if (url.length + others > 900000) { this.showNotification('Demasiadas fotos guardadas. Quita alguna primero'); this.themeBusy = false; return; }
-    await window.FB.saveThemePhotos({ [id]: url, updatedAt: Date.now() });
-    this.themePhotos = Object.assign({}, this.themePhotos, { [id]: url }); this.v2ThemeApply(); this.showNotification('📷 Foto guardada para «' + G_THEMES[id].name + '»');
-  } catch (e) { this.showNotification(this.fbErr(e, 'No se pudo guardar la foto')); }
-  this.themeBusy = false;
-},
-async v2ThemePhotoRemove(id) {
-  if (this.role !== 'admin') return;
-  try { await window.FB.saveThemePhotos({ [id]: '', updatedAt: Date.now() }); this.themePhotos = Object.assign({}, this.themePhotos, { [id]: '' }); this.v2ThemeApply(); this.showNotification('Foto quitada'); }
-  catch (e) { this.showNotification(this.fbErr(e, 'No se pudo quitar la foto')); }
-}
-
-,
 introOld: false,
 async v2ThemePhoto(id, ev) {
   const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f || this.role !== 'admin') return;
