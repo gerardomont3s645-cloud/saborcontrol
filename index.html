@@ -1237,6 +1237,17 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
     <span class="text-mutedink">🔍</span>
     <input type="search" :placeholder="customerView === 'categories' ? 'Buscar categoría o negocio...' : (customerView === 'stores' ? 'Buscar negocio...' : 'Buscar productos o servicios...')" class="flex-1 bg-transparent text-sm text-ink placeholder:text-mutedink focus:outline-none" x-model="menuQuery">
   </div>
+  <!-- GOLOSA IA: resultados del buscador inteligente -->
+  <div x-data="golosaSmartSearch()" x-show="open" x-cloak class="gss-panel" @click.outside="dismiss()">
+    <div class="gss-head"><span>✨ Búsqueda inteligente</span><template x-for="c in (res&&res.chips)||[]" :key="c"><b class="gss-chip" x-text="c"></b></template><span x-show="loading" class="gss-dots">pensando…</span></div>
+    <template x-if="res && res.merchants.length"><div class="gss-sec"><p class="gss-t">Negocios</p>
+      <template x-for="m in res.merchants" :key="m.id"><button type="button" class="gss-row" @click="pickMerchant(m)"><span class="gss-ph">🏪</span><span class="gss-tx"><b x-text="m.name"></b><small x-text="m.category||m.description||''"></small></span></button></template></div></template>
+    <template x-if="res && (res.results.length||res.similar.length)"><div class="gss-sec"><p class="gss-t" x-text="res.results.length?'Productos':'Quizás buscabas'"></p>
+      <template x-for="x in (res.results.length?res.results:res.similar)" :key="x.p.id"><button type="button" class="gss-row" :class="x.avail?'':'gss-off'" @click="pick(x)"><span class="gss-ph"><template x-if="img(x.p)"><img :src="img(x.p)" loading="lazy" alt=""></template><template x-if="!img(x.p)"><i>🛍️</i></template></span><span class="gss-tx"><b x-text="x.p.name"></b><small x-text="x.mn"></small></span><span class="gss-pr"><b x-text="formatMoney(x.p.price)"></b><em x-text="x.avail?'Disponible':'Agotado'" :class="x.avail?'gss-ok':'gss-no'"></em></span></button></template></div></template>
+    <template x-if="res && res.related.length"><div class="gss-sec"><p class="gss-t">También te puede gustar</p>
+      <template x-for="x in res.related" :key="x.p.id"><button type="button" class="gss-row" @click="pick(x)"><span class="gss-ph"><template x-if="img(x.p)"><img :src="img(x.p)" loading="lazy" alt=""></template><template x-if="!img(x.p)"><i>🛍️</i></template></span><span class="gss-tx"><b x-text="x.p.name"></b><small x-text="x.mn"></small></span><span class="gss-pr"><b x-text="formatMoney(x.p.price)"></b></span></button></template></div></template>
+    <p x-show="res && !loading && !res.results.length && !res.similar.length && !res.merchants.length" class="gss-empty">No encontramos eso en Golosa todavía. Prueba con otra palabra.</p>
+  </div>
 </div>
 
 <!-- TAB 1: DIRECTORIO DE NEGOCIOS Y CATÁLOGOS (CLIENTE) -->
@@ -6681,6 +6692,93 @@ function gExportDoc(n,d){
  var save=function(){var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove()};
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:title}).catch(function(e){if(e.name!='AbortError')save()});else save();
 }
+</script>
+<style id="golosa-ai-search">
+.gss-panel{position:absolute;left:12px;right:12px;top:calc(100% - 4px);max-height:68vh;overflow-y:auto;background:#fff;border:1px solid #ebe5ef;border-radius:18px;box-shadow:0 18px 40px rgba(64,20,114,.22);z-index:60;padding:8px}
+.gss-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;font-weight:800;color:#6324ab;padding:4px 6px 8px}
+.gss-chip{background:#ede9fe;border-radius:99px;padding:2px 8px;font-size:10px;text-transform:capitalize}.gss-dots{color:#685e73;font-weight:600}
+.gss-t{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#685e73;padding:6px 6px 2px}
+.gss-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 6px;border-radius:12px}.gss-row:active{background:#f5f3ff}
+.gss-ph{width:46px;height:46px;border-radius:12px;background:#f4f0f7;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}.gss-ph img{width:100%;height:100%;object-fit:cover}
+.gss-tx{flex:1;min-width:0;display:flex;flex-direction:column}.gss-tx b{font-size:13px;color:#1c1528;line-height:1.2}.gss-tx small{font-size:11px;color:#685e73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gss-pr{display:flex;flex-direction:column;align-items:flex-end}.gss-pr b{font-size:13px;color:#401472}.gss-pr em{font-style:normal;font-size:10px;font-weight:700}.gss-ok{color:#059669}.gss-no{color:#be123c}.gss-off{opacity:.55}
+.gss-empty{text-align:center;font-size:12px;color:#685e73;padding:16px}
+</style>
+<script id="golosa-ai-search-js">
+(function(root){
+var N=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();};
+var st=function(w){return w.length>4?w.replace(/(es|s)$/,''):w.replace(/s$/,'');};
+var words=function(s){var o=[],a=N(s).split(' ');for(var i=0;i<a.length;i++)if(a[i])o.push(st(a[i]));return o;};
+var STOP={};'quiero algo para de del el la los las un una con que me tengo busco necesito hay y en a por favor mas muy es lo al o se mi'.split(' ').forEach(function(w){STOP[w]=1;});
+var CHEAP={barato:1,economico:1,baratito:1,ahorrar:1,economica:1,baratos:1};
+var GR=['calzado chancleta chancla sandalia zapato zapatilla tenis bota',
+'comida comer almuerzo cena plato platillo menu hambre baleada pupusa pollo hamburguesa taco',
+'desayuno huevo tortilla frijol cafe pan tipico baleada',
+'bebida tomar beber refresco gaseosa jugo licuado agua cerveza soda fresco',
+'postre dulce pastel helado torta pay galleta',
+'ropa camisa camiseta pantalon vestido blusa short',
+'celular telefono movil cargador audifono funda',
+'medicina farmacia pastilla acetaminofen vitamina',
+'limpieza jabon detergente cloro escoba',
+'abarrote super pulperia mercado tienda'].map(function(g){return g.split(' ').map(st);});
+var GM={};GR.forEach(function(g,i){g.forEach(function(w){(GM[w]=GM[w]||[]).push(i);});});
+var lev=function(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i],mn=i;for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j];}if(mn>m)return m+1;p=c;}return p[b.length];};
+var maxd=function(t){return t.length<=3?0:t.length<=6?1:2;};
+// coincidencia de un token contra una lista de palabras: 1 exacta, .8 prefijo, .6 difusa, 0 nada
+var mt=function(t,ws){var b=0;for(var i=0;i<ws.length;i++){var w=ws[i];if(w===t)return 1;if(t.length>=3&&(w.indexOf(t)===0||(w.length>=4&&t.indexOf(w)===0)))b=Math.max(b,.8);else if(b<.6&&lev(t,w,maxd(t))<=maxd(t)&&maxd(t)>0)b=.6;}return b;};
+var syn=function(t,ws){var g=GM[t];if(!g)return 0;for(var i=0;i<g.length;i++)for(var j=0;j<GR[g[i]].length;j++)if(ws.indexOf(GR[g[i]][j])>=0)return .5;return 0;};
+var W={n:5,c:3,m:2,d:1.5};
+function scoreDoc(f,toks,extra){var tot=0,hit=0;
+ toks.forEach(function(t){var best=0;for(var k in W){var v=Math.max(mt(t,f[k]),syn(t,f[k]));if(v*W[k]>best)best=v*W[k];}if(best>0)hit++;tot+=best;});
+ if(!toks.length)return 0;
+ (extra||[]).forEach(function(t){var best=0;for(var k in W){var v=Math.max(mt(t,f[k]),syn(t,f[k]));if(v*W[k]>best)best=v*W[k];}tot+=best*.7;});
+ return hit/toks.length>=.5?tot*(hit/toks.length):0;}
+function run(q,products,merchants,extraTerms){
+ var raw=N(q).split(' ').filter(Boolean),cheap=false,toks=[],chips=[];
+ raw.forEach(function(w){if(CHEAP[w]){cheap=true;return;}if(STOP[w])return;toks.push(st(w));});
+ if(cheap)chips.push('Más barato primero');
+ toks.forEach(function(t){var g=GM[t];if(g&&chips.length<3)chips.push(GR[g[0]][0]);});
+ var extra=(extraTerms||[]).map(function(x){return st(N(x));}).filter(Boolean);
+ var mById={};(merchants||[]).forEach(function(m){mById[m.id]=m;});
+ var rows=[];(products||[]).forEach(function(p){var mn=p.merchantName||(mById[p.merchantId]||{}).name||'';
+  var f={n:words(p.name),c:words(p.category),d:words(p.desc),m:words(mn)};
+  rows.push({p:p,f:f,mn:mn,avail:p.available!==false});});
+ var res=[];rows.forEach(function(r){var s=scoreDoc(r.f,toks,extra);if(s>0)res.push({p:r.p,mn:r.mn,avail:r.avail,score:s});});
+ res.sort(function(a,b){return (b.avail-a.avail)||(b.score-a.score);});
+ if(cheap&&res.length){var top=res[0].score;res=res.filter(function(x){return x.score>=top*.4;}).sort(function(a,b){return (b.avail-a.avail)||((+a.p.price||0)-(+b.p.price||0));});}
+ var sim=[];
+ if(!res.length&&toks.length){rows.forEach(function(r){var all=r.f.n.concat(r.f.c);for(var i=0;i<toks.length;i++){var t=toks[i];if(t.length>=3&&all.some(function(w){return w.indexOf(t.slice(0,3))===0||lev(t,w,2)<=2;})){sim.push({p:r.p,mn:r.mn,avail:r.avail,score:.1});return;}}});}
+ var base=res.length?res:sim,rel=[];
+ if(base.length){var cat=N(base[0].p.category),ids={};base.forEach(function(x){ids[x.p.id]=1;});
+  rows.forEach(function(r){if(rel.length<4&&!ids[r.p.id]&&r.avail&&cat&&N(r.p.category)===cat)rel.push({p:r.p,mn:r.mn,avail:true});});}
+ var ms=[];(merchants||[]).forEach(function(m){var s=scoreDoc({n:words(m.name),c:words(m.category),d:words(m.description),m:[]},toks,extra);if(s>0)ms.push({m:m,score:s});});
+ ms.sort(function(a,b){return b.score-a.score;});
+ return {results:res.slice(0,30),similar:sim.slice(0,8),related:rel,merchants:ms.slice(0,4).map(function(x){return x.m;}),chips:chips,cheap:cheap};}
+root.GolosaSearch={run:run,norm:N};
+if(typeof module!=='undefined')module.exports=root.GolosaSearch;
+})(typeof window!=='undefined'?window:globalThis);
+
+// URL de la Cloud Function (opcional). Vacío = solo búsqueda local por sinónimos y tolerancia a errores.
+window.GOLOSA_AI_URL=window.GOLOSA_AI_URL||'';
+window.golosaSmartSearch=function(){return{
+ res:null,loading:false,open:false,_t:null,_c:{},
+ init(){var me=this;this.$watch('menuQuery',function(v){clearTimeout(me._t);var q=String(v||'').trim();
+  if(q.length<2||me.customerView==='catalog'){me.open=false;me.res=null;return;}
+  me._t=setTimeout(function(){me.go(q);},160);});},
+ data(){var ms=(this.publishedMerchants||this.merchants||[]);var ok={};ms.forEach(function(m){ok[m.id]=1;});
+  var ps=(this.merchantProducts||[]).filter(function(p){return (p.approval||'approved')==='approved'&&!p.wholesale&&(!ok||ok[p.merchantId]||!ms.length);});return {ms:ms,ps:ps};},
+ go(q,extra){var d=this.data();this.res=window.GolosaSearch.run(q,d.ps,d.ms,extra);this.open=true;
+  if(!extra&&window.GOLOSA_AI_URL&&(this.res.results.length<3||q.split(' ').length>=3))this.ask(q);},
+ async ask(q){var me=this,k=window.GolosaSearch.norm(q);if(me._c[k]){me.go(q,me._c[k]);return;}
+  me.loading=true;try{var ac=new AbortController();setTimeout(function(){ac.abort();},6000);
+   var r=await fetch(window.GOLOSA_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q.slice(0,120)}),signal:ac.signal});
+   var j=await r.json();var t=(j&&j.terms||[]).slice(0,8);me._c[k]=t;if(String(me.menuQuery||'').trim()===q)me.go(q,t);}catch(e){}finally{me.loading=false;}},
+ img(p){return (p.images&&p.images[0])||p.image||'';},
+ dismiss(){this.open=false;},
+ pickMerchant(m){this.open=false;this.selectCustomerMerchant(m);},
+ pick(x){var me=this,m=(this.merchants||[]).find(function(y){return y.id===x.p.merchantId;});if(!m)return;me.open=false;me.selectCustomerMerchant(m);
+  me.$nextTick(function(){var it=(me.visibleMenu||[]).find(function(y){return y.id===x.p.id;});if(it&&x.avail)me.openItem(it);});}
+};};
 </script>
 </body>
 </html>
