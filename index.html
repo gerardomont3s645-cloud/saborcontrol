@@ -1239,7 +1239,7 @@ body.admin-fullscreen > main{padding-bottom:calc(88px + env(safe-area-inset-bott
   </div>
   <!-- GOLOSA IA: resultados del buscador inteligente -->
   <div x-data="golosaSmartSearch()" x-show="open" x-cloak class="gss-panel" @click.outside="dismiss()">
-    <div class="gss-head"><span>✨ Búsqueda inteligente</span><template x-for="c in (res&&res.chips)||[]" :key="c"><b class="gss-chip" x-text="c"></b></template><span x-show="loading" class="gss-dots">pensando…</span></div>
+    <div class="gss-head"><span>✨ Asistente de búsqueda Golosa</span><template x-for="c in (res&&res.chips)||[]" :key="c"><b class="gss-chip" x-text="c"></b></template><span x-show="loading" class="gss-dots">analizando…</span></div>
     <template x-if="res && res.merchants.length"><div class="gss-sec"><p class="gss-t">Negocios</p>
       <template x-for="m in res.merchants" :key="m.id"><button type="button" class="gss-row" @click="pickMerchant(m)"><span class="gss-ph">🏪</span><span class="gss-tx"><b x-text="m.name"></b><small x-text="m.category||m.description||''"></small></span></button></template></div></template>
     <template x-if="res && (res.results.length||res.similar.length)"><div class="gss-sec"><p class="gss-t" x-text="res.results.length?'Productos':'Quizás buscabas'"></p>
@@ -6705,79 +6705,66 @@ function gExportDoc(n,d){
 .gss-empty{text-align:center;font-size:12px;color:#685e73;padding:16px}
 </style>
 <script id="golosa-ai-search-js">
+/* GOLOSA SMART ENGINE — motor local e independiente, sin llamadas obligatorias a IA externa.
+   Los resultados siempre salen del catálogo real cargado desde Firebase. */
 (function(root){
-var N=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();};
-var st=function(w){return w.length>4?w.replace(/(es|s)$/,''):w.replace(/s$/,'');};
-var words=function(s){var o=[],a=N(s).split(' ');for(var i=0;i<a.length;i++)if(a[i])o.push(st(a[i]));return o;};
-var STOP={};'quiero algo para de del el la los las un una con que me tengo busco necesito hay y en a por favor mas muy es lo al o se mi'.split(' ').forEach(function(w){STOP[w]=1;});
-var CHEAP={barato:1,economico:1,baratito:1,ahorrar:1,economica:1,baratos:1};
-var GR=['calzado chancleta chancla sandalia zapato zapatilla tenis bota',
-'comida comer almuerzo cena plato platillo menu hambre baleada pupusa pollo hamburguesa taco',
-'desayuno huevo tortilla frijol cafe pan tipico baleada',
-'bebida tomar beber refresco gaseosa jugo licuado agua cerveza soda fresco',
-'postre dulce pastel helado torta pay galleta',
-'ropa camisa camiseta pantalon vestido blusa short',
-'celular telefono movil cargador audifono funda',
-'medicina farmacia pastilla acetaminofen vitamina',
-'limpieza jabon detergente cloro escoba',
-'abarrote super pulperia mercado tienda'].map(function(g){return g.split(' ').map(st);});
-var GM={};GR.forEach(function(g,i){g.forEach(function(w){(GM[w]=GM[w]||[]).push(i);});});
-var lev=function(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i],mn=i;for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j];}if(mn>m)return m+1;p=c;}return p[b.length];};
+'use strict';
+var N=function(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9. ]+/g,' ').replace(/\s+/g,' ').trim();};
+var stem=function(w){return w.length>5?w.replace(/(ciones|cion|mente|idades|idad|es)$/,''):w.length>3?w.replace(/(es|s)$/,''):w;};
+var words=function(s){return N(s).split(' ').filter(Boolean).map(stem);};
+var STOP={};
+'quiero quisiera algo algun alguna para de del el la los las un una con que me tengo busco necesito hay y en a por favor mas muy es lo al o se mi dame vender comprar comprarme necesito estoy ando buscando estoy buscando tengo rico rica ricos ricas bueno buena buenos buenas'.split(' ').forEach(function(w){STOP[w]=1;});
+var GROUPS=[
+'comida comer almuerzo cena plato platillo menu hambre restaurante restaurante tipico baleada baleadas pupusa pupusas pollo hamburguesa hamburguesas taco tacos pizza carne pescado sopa tajada tajadas enchilada enchiladas pastelito pastelitos comida rapida cocina comedor',
+'desayuno desayunar desayuno huevo huevos tortilla tortillas frijol frijoles cafe café pan rosquilla rosquillas baleada baleadas cereal avena desayuno tipico',
+'bebida bebidas tomar beber refresco gaseosa jugo licuado agua soda fresco horchata cafe café te té malteada',
+'postre dulce dulces pastel helado torta pay galleta galletas reposteria repostería chocolate flan',
+'calzado chancleta chancletas chancla chanclas sandalia sandalias zapato zapatos zapatilla zapatillas tenis bota botas crocs',
+'ropa camisa camisetas camiseta pantalon pantalones vestido vestidos blusa blusas short shorts falda falda uniforme',
+'celular telefono telefono movil móvil smartphone cargador cargadores audifono audifonos audífonos funda fundas protector',
+'farmacia medicina medicamento medicamentos pastilla pastillas acetaminofen paracetamol vitamina vitaminas',
+'limpieza jabon jabón detergente cloro escoba trapeador desinfectante suavizante',
+'abarrote abarrotes super supermercado pulperia pulpería mercado tienda arroz frijol aceite azucar azúcar leche huevos harina',
+'belleza cosmetico cosmético maquillaje shampoo champu champú acondicionador crema perfume uñas manicure peluqueria peluquería barberia barbería',
+'hogar casa cocina mueble muebles cama colchón colchon almohada decoracion decoración electrodomestico electrodoméstico',
+'electronica electrónica computadora laptop tablet impresora cable memoria usb bocina parlante',
+'ferreteria ferretería herramienta herramientas tornillo clavo pintura cemento tubo electricidad',
+'mascota mascotas perro perros gato gatos alimento concentrado veterinaria',
+'papeleria papelería cuaderno cuadernos lapiz lápiz lapices lápices papel útiles escolares mochila',
+'servicio servicios reparacion reparación tecnico técnico instalación instalacion mantenimiento mensajeria mensajería delivery transporte'
+].map(function(g){return g.split(' ').map(stem);});
+var GM={};GROUPS.forEach(function(g,i){g.forEach(function(w){if(w)(GM[w]=GM[w]||[]).push(i);});});
+var lev=function(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;var prev=[],i,j;for(j=0;j<=b.length;j++)prev[j]=j;for(i=1;i<=a.length;i++){var cur=[i],mn=i;for(j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(cur[j]<mn)mn=cur[j];}if(mn>m)return m+1;prev=cur;}return prev[b.length];};
 var maxd=function(t){return t.length<=3?0:t.length<=6?1:2;};
-// coincidencia de un token contra una lista de palabras: 1 exacta, .8 prefijo, .6 difusa, 0 nada
-var mt=function(t,ws){var b=0;for(var i=0;i<ws.length;i++){var w=ws[i];if(w===t)return 1;if(t.length>=3&&(w.indexOf(t)===0||(w.length>=4&&t.indexOf(w)===0)))b=Math.max(b,.8);else if(b<.6&&lev(t,w,maxd(t))<=maxd(t)&&maxd(t)>0)b=.6;}return b;};
-var syn=function(t,ws){var g=GM[t];if(!g)return 0;for(var i=0;i<g.length;i++)for(var j=0;j<GR[g[i]].length;j++)if(ws.indexOf(GR[g[i]][j])>=0)return .5;return 0;};
-var W={n:5,c:3,m:2,d:1.5};
-function scoreDoc(f,toks,extra){var tot=0,hit=0;
- toks.forEach(function(t){var best=0;for(var k in W){var v=Math.max(mt(t,f[k]),syn(t,f[k]));if(v*W[k]>best)best=v*W[k];}if(best>0)hit++;tot+=best;});
- if(!toks.length)return 0;
- (extra||[]).forEach(function(t){var best=0;for(var k in W){var v=Math.max(mt(t,f[k]),syn(t,f[k]));if(v*W[k]>best)best=v*W[k];}tot+=best*.7;});
- return hit/toks.length>=.5?tot*(hit/toks.length):0;}
-function run(q,products,merchants,extraTerms){
- var raw=N(q).split(' ').filter(Boolean),cheap=false,toks=[],chips=[];
- raw.forEach(function(w){if(CHEAP[w]){cheap=true;return;}if(STOP[w])return;toks.push(st(w));});
- if(cheap)chips.push('Más barato primero');
- toks.forEach(function(t){var g=GM[t];if(g&&chips.length<3)chips.push(GR[g[0]][0]);});
- var extra=(extraTerms||[]).map(function(x){return st(N(x));}).filter(Boolean);
- var mById={};(merchants||[]).forEach(function(m){mById[m.id]=m;});
- var rows=[];(products||[]).forEach(function(p){var mn=p.merchantName||(mById[p.merchantId]||{}).name||'';
-  var f={n:words(p.name),c:words(p.category),d:words(p.desc),m:words(mn)};
-  rows.push({p:p,f:f,mn:mn,avail:p.available!==false});});
- var res=[];rows.forEach(function(r){var s=scoreDoc(r.f,toks,extra);if(s>0)res.push({p:r.p,mn:r.mn,avail:r.avail,score:s});});
- res.sort(function(a,b){return (b.avail-a.avail)||(b.score-a.score);});
- if(cheap&&res.length){var top=res[0].score;res=res.filter(function(x){return x.score>=top*.4;}).sort(function(a,b){return (b.avail-a.avail)||((+a.p.price||0)-(+b.p.price||0));});}
- var sim=[];
- if(!res.length&&toks.length){rows.forEach(function(r){var all=r.f.n.concat(r.f.c);for(var i=0;i<toks.length;i++){var t=toks[i];if(t.length>=3&&all.some(function(w){return w.indexOf(t.slice(0,3))===0||lev(t,w,2)<=2;})){sim.push({p:r.p,mn:r.mn,avail:r.avail,score:.1});return;}}});}
- var base=res.length?res:sim,rel=[];
- if(base.length){var cat=N(base[0].p.category),ids={};base.forEach(function(x){ids[x.p.id]=1;});
-  rows.forEach(function(r){if(rel.length<4&&!ids[r.p.id]&&r.avail&&cat&&N(r.p.category)===cat)rel.push({p:r.p,mn:r.mn,avail:true});});}
- var ms=[];(merchants||[]).forEach(function(m){var s=scoreDoc({n:words(m.name),c:words(m.category),d:words(m.description),m:[]},toks,extra);if(s>0)ms.push({m:m,score:s});});
- ms.sort(function(a,b){return b.score-a.score;});
- return {results:res.slice(0,30),similar:sim.slice(0,8),related:rel,merchants:ms.slice(0,4).map(function(x){return x.m;}),chips:chips,cheap:cheap};}
-root.GolosaSearch={run:run,norm:N};
+var tokenMatch=function(t,ws){var best=0;for(var i=0;i<ws.length;i++){var w=ws[i];if(w===t)return 1;if(t.length>=3&&(w.indexOf(t)===0||(w.length>=4&&t.indexOf(w)===0)))best=Math.max(best,.82);else if(maxd(t)>0&&lev(t,w,maxd(t))<=maxd(t))best=Math.max(best,.62);}return best;};
+var synonymMatch=function(t,ws){var groups=GM[t]||[];for(var i=0;i<groups.length;i++){var g=GROUPS[groups[i]];for(var j=0;j<g.length;j++)if(ws.indexOf(g[j])>=0)return .72;}return 0;};
+var FIELD_WEIGHT={n:6,c:4,m:2,d:1.4};
+function scoreDoc(fields,tokens,extra){var total=0,hit=0;tokens.forEach(function(t){var best=0;Object.keys(FIELD_WEIGHT).forEach(function(k){var v=Math.max(tokenMatch(t,fields[k]||[]),synonymMatch(t,fields[k]||[]));best=Math.max(best,v*FIELD_WEIGHT[k]);});if(best>0)hit++;total+=best;});if(!tokens.length)return 0;var coverage=hit/tokens.length;if(coverage<.45)return 0;(extra||[]).forEach(function(t){var best=0;Object.keys(FIELD_WEIGHT).forEach(function(k){best=Math.max(best,Math.max(tokenMatch(t,fields[k]||[]),synonymMatch(t,fields[k]||[]))*FIELD_WEIGHT[k]);});total+=best*.55;});return total*coverage;}
+function parseQuery(q){var raw=N(q),budget=null,cheap=/\b(barato|barata|baratos|baratas|economico|economica|economicos|economicas|baratito|ahorrar|menor precio|mas barato)\b/.test(raw);var bm=raw.match(/\b(?:menos de|menor a|hasta|maximo|maxima|por menos de|no mas de)\s*(?:l\.?\s*)?(\d+(?:\.\d{1,2})?)\b/);if(bm)budget=Number(bm[1]);raw=raw.replace(/\b(?:menos de|menor a|hasta|maximo|maxima|por menos de|no mas de)\s*(?:l\.?\s*)?\d+(?:\.\d{1,2})?\b/g,' ').replace(/\b(?:barato|barata|baratos|baratas|economico|economica|economicos|economicas|baratito|ahorrar|menor precio|mas barato)\b/g,' ');var tokens=raw.split(' ').filter(function(w){return w&&!STOP[w]&&!/^\d/.test(w);}).map(stem);return {tokens:tokens,cheap:cheap,budget:budget};}
+function run(q,products,merchants,extraTerms){var parsed=parseQuery(q),tokens=parsed.tokens,extra=(extraTerms||[]).map(function(x){return stem(N(x));}).filter(Boolean),chips=[];if(parsed.cheap)chips.push('Precio más bajo');if(parsed.budget!==null)chips.push('Hasta L '+parsed.budget);tokens.forEach(function(t){var groups=GM[t]||[];if(groups.length&&chips.length<4){var label=GROUPS[groups[0]][0];if(chips.indexOf(label)<0)chips.push(label);}});
+var mById={};(merchants||[]).forEach(function(m){mById[m.id]=m;});var rows=[];(products||[]).forEach(function(p){var mn=p.merchantName||(mById[p.merchantId]||{}).name||'';var fields={n:words(p.name),c:words(p.category),d:words(p.desc||p.description),m:words(mn)};rows.push({p:p,fields:fields,mn:mn,avail:p.available!==false,price:Number(p.price)});});
+var results=[];rows.forEach(function(r){var sc=tokens.length?scoreDoc(r.fields,tokens,extra):((parsed.cheap||parsed.budget!==null)?1:0);if(sc>0&&Number.isFinite(r.price)&&(parsed.budget===null||r.price<=parsed.budget))results.push({p:r.p,mn:r.mn,avail:r.avail,score:sc,price:r.price});});
+results.sort(function(a,b){if(a.avail!==b.avail)return a.avail?-1:1;if(parsed.cheap||parsed.budget!==null)return a.price-b.price||b.score-a.score;return b.score-a.score||a.price-b.price;});
+var similar=[];if(!results.length&&tokens.length&&parsed.budget===null){rows.forEach(function(r){var all=r.fields.n.concat(r.fields.c);for(var i=0;i<tokens.length;i++){var t=tokens[i];if(t.length>=3&&all.some(function(w){return w.indexOf(t.slice(0,3))===0||lev(t,w,2)<=2;})){similar.push({p:r.p,mn:r.mn,avail:r.avail,score:.1});break;}}});}
+var base=results.length?results:similar,related=[],seen={};base.forEach(function(x){seen[x.p.id]=1;});if(base.length){var cat=N(base[0].p.category);rows.forEach(function(r){if(related.length<4&&!seen[r.p.id]&&r.avail&&cat&&N(r.p.category)===cat){related.push({p:r.p,mn:r.mn,avail:true});seen[r.p.id]=1;}});}
+var matchedMerchants=[];(merchants||[]).forEach(function(m){var sc=scoreDoc({n:words(m.name),c:words(m.category),d:words(m.description),m:[]},tokens,extra);if(sc>0)matchedMerchants.push({m:m,score:sc});});matchedMerchants.sort(function(a,b){return b.score-a.score;});
+return {results:results.slice(0,30),similar:similar.slice(0,8),related:related,merchants:matchedMerchants.slice(0,5).map(function(x){return x.m;}),chips:chips,cheap:parsed.cheap,budget:parsed.budget};}
+root.GolosaSearch={run:run,norm:N,parse:parseQuery};
 if(typeof module!=='undefined')module.exports=root.GolosaSearch;
 })(typeof window!=='undefined'?window:globalThis);
 
-// URL de la Cloud Function (opcional). Vacío = solo búsqueda local por sinónimos y tolerancia a errores.
+/* Integración remota opcional. Vacía por defecto: Golosa funciona sin proveedor ni clave en el navegador. */
 window.GOLOSA_AI_URL=window.GOLOSA_AI_URL||'';
 window.golosaSmartSearch=function(){return{
- res:null,loading:false,open:false,_t:null,_c:{},
- init(){var me=this;this.$watch('menuQuery',function(v){clearTimeout(me._t);var q=String(v||'').trim();
-  if(q.length<2||me.customerView==='catalog'){me.open=false;me.res=null;return;}
-  me._t=setTimeout(function(){me.go(q);},160);});},
- data(){var ms=(this.publishedMerchants||this.merchants||[]);var ok={};ms.forEach(function(m){ok[m.id]=1;});
-  var ps=(this.merchantProducts||[]).filter(function(p){return (p.approval||'approved')==='approved'&&!p.wholesale&&(!ok||ok[p.merchantId]||!ms.length);});return {ms:ms,ps:ps};},
- go(q,extra){var d=this.data();this.res=window.GolosaSearch.run(q,d.ps,d.ms,extra);this.open=true;
-  if(!extra&&window.GOLOSA_AI_URL&&(this.res.results.length<3||q.split(' ').length>=3))this.ask(q);},
- async ask(q){var me=this,k=window.GolosaSearch.norm(q);if(me._c[k]){me.go(q,me._c[k]);return;}
-  me.loading=true;try{var ac=new AbortController();setTimeout(function(){ac.abort();},6000);
-   var r=await fetch(window.GOLOSA_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q.slice(0,120)}),signal:ac.signal});
-   var j=await r.json();var t=(j&&j.terms||[]).slice(0,8);me._c[k]=t;if(String(me.menuQuery||'').trim()===q)me.go(q,t);}catch(e){}finally{me.loading=false;}},
+ res:null,loading:false,open:false,_t:null,_c:{},_request:0,
+ init(){var me=this;this.$watch('menuQuery',function(v){clearTimeout(me._t);var q=String(v||'').trim();if(q.length<2){me.open=false;me.res=null;return;}me._t=setTimeout(function(){me.go(q);},180);});},
+ data(){var ms=(this.publishedMerchants||this.merchants||[]),ok={};ms.forEach(function(m){ok[m.id]=1;});var ps=(this.merchantProducts||[]).filter(function(p){return (p.approval||'approved')==='approved'&&!p.wholesale&&(!ms.length||!!ok[p.merchantId]);});if(this.customerView==='catalog'&&this.selectedMerchantId)ps=ps.filter(function(p){return p.merchantId===this.selectedMerchantId;},this);return {ms:ms,ps:ps};},
+ go(q,extra){var d=this.data();this.res=window.GolosaSearch.run(q,d.ps,d.ms,extra);this.open=true;if(!extra&&window.GOLOSA_AI_URL&&(this.res.results.length<3||q.split(' ').length>=3))this.ask(q);},
+ async ask(q){var me=this,k=window.GolosaSearch.norm(q);if(me._c[k]){me.go(q,me._c[k]);return;}var request=++me._request;me.loading=true;var ac=new AbortController(),timer=setTimeout(function(){ac.abort();},5500);try{var r=await fetch(window.GOLOSA_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q.slice(0,120)}),signal:ac.signal});if(!r.ok)throw new Error('AI service unavailable');var j=await r.json(),t=Array.isArray(j&&j.terms)?j.terms.filter(function(x){return typeof x==='string'&&x.length<=40;}).slice(0,8):[];me._c[k]=t;if(request===me._request&&String(me.menuQuery||'').trim()===q)me.go(q,t);}catch(e){}finally{clearTimeout(timer);if(request===me._request)me.loading=false;}},
  img(p){return (p.images&&p.images[0])||p.image||'';},
  dismiss(){this.open=false;},
  pickMerchant(m){this.open=false;this.selectCustomerMerchant(m);},
- pick(x){var me=this,m=(this.merchants||[]).find(function(y){return y.id===x.p.merchantId;});if(!m)return;me.open=false;me.selectCustomerMerchant(m);
-  me.$nextTick(function(){var it=(me.visibleMenu||[]).find(function(y){return y.id===x.p.id;});if(it&&x.avail)me.openItem(it);});}
+ pick(x){var me=this,m=(this.merchants||[]).find(function(y){return y.id===x.p.merchantId;});if(!m)return;me.open=false;if(me.customerView==='catalog'&&me.selectedMerchantId===m.id){me.$nextTick(function(){var it=(me.visibleMenu||[]).find(function(y){return y.id===x.p.id;});if(it&&x.avail)me.openItem(it);});return;}me.selectCustomerMerchant(m);me.$nextTick(function(){var it=(me.visibleMenu||[]).find(function(y){return y.id===x.p.id;});if(it&&x.avail)me.openItem(it);});}
 };};
 </script>
 </body>
