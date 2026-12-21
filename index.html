@@ -714,71 +714,34 @@ body.admin-fullscreen > main{background:radial-gradient(ellipse at 8% 0%,rgba(99
 </style>
 
 
-<style id="golosa-admin-safe-theme">
-.golosa-admin-header-safe{background:linear-gradient(115deg,#03164f 0%,#082b91 55%,#3210a3 100%)!important;border-bottom:4px solid #ffbf16;box-shadow:0 8px 24px #082b9140!important}
-.golosa-admin-header-safe .bg-white\/20{background:rgba(255,255,255,.14)!important;border:1px solid #ffffff30}
-/* Tema visual seguro: no altera el DOM funcional ni la lógica Alpine/Firebase. */
-header[x-show*="role === 'seller'"] { }
-header[x-show*="role === 'seller'"]:has(+ *) { }
-.admin-access-safe{
-  --ga-ink:#071b62; --ga-blue:#0755e8; --ga-violet:#6414e8;
-  color:var(--ga-ink)!important;
-  margin:-1rem -1rem 0!important; padding:16px 12px 24px!important;
-  min-height:calc(100vh - 165px);
-  background:linear-gradient(145deg,#eaf0ff 0%,#dce5ff 55%,#f4efff 100%)!important;
-}
-.admin-access-safe > div:first-child{padding:12px 8px 5px!important}
-.admin-access-safe > div:first-child h2{font-size:22px!important;font-weight:900!important;color:#071b62!important;letter-spacing:-.4px}
-.admin-access-safe > div:first-child p{font-size:12px!important;color:#53648d!important;line-height:1.5}
-.admin-access-safe > div.bg-white{
-  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(225,233,255,.96))!important;
-  border:1px solid #fff!important;border-radius:23px!important;
-  box-shadow:0 10px 25px rgba(22,55,150,.14),inset 0 1px 0 #fff!important;
-  padding:15px!important;
-}
-.admin-access-safe input,.admin-access-safe select{
-  width:100%;min-width:0;background:rgba(255,255,255,.9)!important;
-  border:1px solid #c7d2fe!important;border-radius:15px!important;
-  padding:13px 14px!important;color:#101f69!important;font-size:15px!important;
-  box-shadow:0 2px 6px rgba(38,63,155,.08)!important;
-}
-.admin-access-safe input:focus,.admin-access-safe select:focus{outline:none!important;border-color:#168bff!important;box-shadow:0 0 0 3px #168bff24!important}
-.admin-access-safe button{font-weight:800;transition:filter .15s,transform .15s}
-.admin-access-safe button:active{transform:scale(.98)}
-.admin-access-safe > div.bg-white:nth-of-type(2) button.w-full{
-  background:linear-gradient(105deg,#00bdf5,#0755e8 52%,#8700ec)!important;
-  border:1px solid rgba(255,255,255,.8)!important;border-radius:16px!important;
-  box-shadow:0 7px 17px rgba(49,89,237,.32)!important;padding:14px!important;font-size:14px!important;
-}
-.admin-access-safe > div.bg-white:nth-of-type(3) button{
-  background:linear-gradient(110deg,#ffd51b,#ff8500)!important;border-radius:14px!important;
-  box-shadow:0 5px 13px rgba(245,158,11,.3)!important;padding:12px!important;
-}
-.admin-access-safe > div.bg-white:nth-of-type(4) > div{
-  background:rgba(255,255,255,.88)!important;border:1px solid #d6dfff!important;
-  border-radius:16px!important;padding:10px!important;margin-top:8px!important;
-}
-.admin-access-safe > div.bg-white:nth-of-type(4) > div button{
-  background:linear-gradient(110deg,#6b00ec,#2700ad)!important;color:#fff!important;
-  border-radius:12px!important;padding:10px!important;
-}
-.admin-access-safe > div.bg-white:nth-of-type(4) > div p:first-child{color:#071b62!important;font-weight:900!important}
-.admin-access-safe > div.bg-white:nth-of-type(4) > div p:nth-child(2){color:#38518e!important}
-.admin-access-safe > div.bg-white:nth-of-type(5){
-  background:linear-gradient(145deg,#fff,#edf1ff)!important;border:1px solid #fff!important;
-  border-radius:22px!important;box-shadow:0 8px 22px rgba(22,55,150,.12)!important;
-}
-.admin-access-safe > div.bg-white:nth-of-type(5) .grid button:first-child{background:#ede9fe!important;color:#4c1d95!important}
-.admin-access-safe > div.bg-white:nth-of-type(5) .grid button:nth-child(2){background:#e0f2fe!important;color:#075985!important}
-.admin-access-safe > div.bg-white:nth-of-type(5) .grid button:nth-child(3){background:#ffe4e6!important;color:#9f1239!important}
-.admin-access-safe template + div.bg-white,
-.admin-access-safe > div.bg-white:nth-of-type(5) > div{
-  border-color:#dbe3ff!important;border-radius:17px!important;
-}
-@media(max-width:390px){
- .admin-access-safe{padding-left:10px!important;padding-right:10px!important}
- .admin-access-safe input,.admin-access-safe select{font-size:14px!important;padding:12px!important}
-}
+<style id="golosa-admin-v3">
+body header.golosa-admin-header-safe.golosa-admin-header-safe{background:linear-gradient(115deg,#03114a,#0831a8 55%,#2a0d96)!important;border-bottom:4px solid #ffbf16!important;border-radius:0 0 45% 8px/0 0 22px 8px;box-shadow:0 8px 24px #082b9155!important}
+body header.golosa-admin-header-safe::before,body header.golosa-admin-header-safe::after{display:none!important}
+.gx{margin:-1rem -1rem 0;padding:14px 12px 24px;min-height:100%;background:linear-gradient(160deg,#c9d4ff,#e8ecff 45%,#d9d6ff);color:#0b1a6b;display:flex;flex-direction:column;gap:12px}
+.gx-tabs{display:grid;grid-template-columns:1fr 1fr;background:#eef1ff;border-radius:99px;box-shadow:0 4px 14px #2b3a9a33}
+.gx-tabs button{padding:13px 6px;border-radius:99px;font-weight:800;font-size:14px}
+.gx-tabs .on{background:linear-gradient(100deg,#0a63ff,#3a08c4);color:#fff;box-shadow:0 4px 0 #35c8ff}
+.gx-card{background:linear-gradient(150deg,#fff,#e3e8ff);border:1px solid #fff;border-radius:22px;padding:14px;box-shadow:0 8px 22px #2b3a9a26;display:flex;flex-direction:column;gap:9px}
+.gx h2{font-size:20px;font-weight:900;line-height:1.2}.gx small{display:block;font-size:12px;color:#3d4c8f}
+.gx-head{display:flex;gap:12px;align-items:center}.gx-head>span{font-size:54px}
+.gx-row{display:flex;gap:8px}
+.gx-f{flex:1;min-width:0;display:flex;align-items:center;background:#f7f8ff;border:1px solid #c5ccf5;border-radius:15px;padding-left:14px}
+.gx-f i{width:22px;text-align:center;font-size:18px;color:#10218a}
+.gx-f input,.gx-f select{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:12px;font-size:15px}
+.gx-f:focus-within{border-color:#0a63ff;box-shadow:0 0 0 3px #0a63ff2b}
+.gx-alt{background:#dfe5ff;border-radius:14px;padding:0 12px;font-weight:800;font-size:13px;min-width:96px}
+.gx-main{background:linear-gradient(100deg,#00b4ff,#0a3df0 50%,#8a00ea);color:#fff;border-radius:18px;padding:15px;font-weight:900;font-size:16px;box-shadow:0 7px 18px #3a3df066}
+.gx-gold{background:linear-gradient(120deg,#ffd21f,#ff8500);color:#fff;border-radius:14px;padding:10px;font-weight:800;font-size:12px;max-width:42%}
+.gx-key{background:linear-gradient(120deg,#5b12e6,#2600a8);color:#fff;border-radius:11px;padding:9px 10px;font-weight:800;font-size:11px;white-space:nowrap}
+.gx-item{background:#f8f9ff;border:1px solid #d6dcff;border-radius:15px;padding:8px}
+.gx-line{display:flex;align-items:center;gap:8px}.gx-line>div{flex:1;min-width:0}.gx-line b{display:block;font-size:14px;overflow-wrap:anywhere}
+.gx-av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:20px;background:linear-gradient(145deg,#2f80ff,#08206e)}
+.gx-badge{font-size:11px;font-weight:800;border-radius:99px;padding:5px 8px;background:#d5f5e3;color:#08733b}
+.gx-badge.off{background:#ffe0e4;color:#a50f2d}
+.gx button:active{transform:scale(.97)}.gx button:focus-visible{outline:3px solid #ffbf16}
+nav.bottom-nav.gx-nav{background:linear-gradient(180deg,#0b2585,#04104a)!important;border:0!important;border-radius:24px 24px 0 0}
+nav.gx-nav button,nav.gx-nav button span{color:#fff!important}
+nav.gx-nav button.font-bold{box-shadow:0 3px 0 #35c8ff}
 </style>
 
 </head>
@@ -2091,7 +2054,7 @@ header[x-show*="role === 'seller'"]:has(+ *) { }
 <div class="bg-white/20 p-2 rounded-xl text-xl">👩‍🍳</div>
 <div>
 <h1 class="font-extrabold text-lg leading-tight tracking-wide">Golosa</h1>
-<p class="text-xs text-brand-100 flex items-center gap-1">Desayunos &amp; Comidas Rápidas <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
+<p class="text-xs text-brand-100 flex items-center gap-1"><span x-text="role === 'admin' ? 'Administración General' : 'Desayunos &amp; Comidas Rápidas'"></span> <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Guardado local activo"></span></p>
 </div>
 </div>
 <div class="flex items-center space-x-2"><button x-show="role === 'seller'" @click="openSettings()" aria-label="Ajustes" class="bg-white/20 hover:bg-white/30 text-white px-2 h-9 rounded-lg text-sm">⚙️</button><button @click="logout()" class="g-keep bg-white/20 text-white px-2 h-9 rounded-lg text-xs font-bold">Salir</button><button x-show="role === 'admin'" @click="activeTab = 'merchants'" aria-label="Comercios" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏪</span></button><button x-show="role === 'admin'" @click="merchantKind = 'wholesale'; resetMerchantForm(); activeTab = 'merchants'" aria-label="Proveedores mayoristas" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md"><span class="text-base">🏭</span></button><button x-show="role === 'admin'" @click="activeTab = 'publications'" aria-label="Publicaciones por aprobar" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">📋</span><span x-show="pendingPublications > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button><button x-show="role === 'admin'" @click="activeTab = 'riders'" aria-label="Repartidores" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🛵</span></button><button x-show="role === 'admin'" @click="activeTab = 'referrals'" aria-label="Referidos" class="relative bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"><span class="text-base">🎁</span><span x-show="refPending > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="refPending"></span></button>
@@ -2889,15 +2852,12 @@ header[x-show*="role === 'seller'"]:has(+ *) { }
 </div>
 <div x-show="payView" x-cloak @click="payView = null" class="fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-4"><img :src="payView" class="max-h-full max-w-full rounded-xl" alt="Recibo"></div>
 <!-- REPARTIDORES (ADMIN) -->
-<div x-show="activeTab === 'riders' && role === 'admin'" x-cloak class="space-y-4 admin-access-safe">
-<div><h2 class="font-bold text-slate-800 text-base">🛵 Repartidores</h2><p class="text-xs text-slate-500">Crea el usuario y una clave temporal. El repartidor la cambia al entrar y luego puede usar huella, patrón o un código.</p></div>
-<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
-<p class="text-xs font-bold text-slate-700">Nuevo repartidor</p>
-<input type="text" x-model="riderForm.name" placeholder="Nombre completo" class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
-<input type="tel" inputmode="numeric" x-model="riderForm.phone" placeholder="Celular (opcional, el cliente podrá llamarlo)" class="w-full text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"><select x-model="riderForm.zone" class="w-full text-base p-2.5 border border-slate-300 rounded-xl"><option>Comayagüela</option><option>Centro</option><option>Miraflores</option><option>Kennedy</option><option>Bulevar Morazán</option></select>
-<div class="flex gap-2"><input type="text" x-model="riderForm.id" autocapitalize="off" placeholder="Número de usuario (ej. 1001)" class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"><button type="button" @click="riderForm.id = nextRiderId()" class="bg-slate-100 text-slate-700 font-bold px-3 rounded-xl text-xs">Auto</button></div>
-<div class="flex gap-2"><input type="text" x-model="riderForm.pass" placeholder="Clave temporal (mín. 4)" class="flex-1 min-w-0 text-base p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"><button type="button" @click="riderForm.pass = genPass()" class="bg-slate-100 text-slate-700 font-bold px-3 rounded-xl text-xs">🎲 Generar</button></div>
-<button @click="createRider()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md active:scale-95 transition">➕ Crear repartidor</button>
+<div x-show="activeTab === 'riders' && role === 'admin'" x-cloak x-data="{ gxTab:'r', gxQ:'', gxOpen:null }" class="gx">
+<div class="gx-tabs"><button type="button" :class="gxTab==='r' && 'on'" @click="gxTab='r'">🛵 Repartidores</button><button type="button" :class="gxTab==='c' && 'on'" @click="gxTab='c'">🏪 Comercios</button></div>
+<div x-show="gxTab==='r'" class="gx-card">
+<div class="gx-head"><span aria-hidden="true">🛵</span><div><h2>Crear Repartidor</h2><small>Completa los datos para registrar un repartidor de moto.</small></div></div>
+<label class="gx-f"><i class="fa-solid fa-user"></i><input x-model="riderForm.name" placeholder="Nombre completo"></label><label class="gx-f"><i class="fa-solid fa-phone"></i><input type="tel" inputmode="numeric" x-model="riderForm.phone" placeholder="Teléfono (opcional)"></label><label class="gx-f"><i class="fa-solid fa-location-dot"></i><select x-model="riderForm.zone" aria-label="Zona"><option>Comayagüela</option><option>Centro</option><option>Miraflores</option><option>Kennedy</option><option>Bulevar Morazán</option></select></label><div class="gx-row"><label class="gx-f"><i class="fa-solid fa-hashtag"></i><input x-model="riderForm.id" autocapitalize="off" placeholder="Usuario (ej: 1001)"></label><button type="button" class="gx-alt" @click="riderForm.id = nextRiderId()">🔀 Auto</button></div><div class="gx-row"><label class="gx-f"><i class="fa-solid fa-lock"></i><input x-model="riderForm.pass" placeholder="Clave temporal (mín. 4)"></label><button type="button" class="gx-alt" @click="riderForm.pass = genPass()">🎲 Generar</button></div>
+<button type="button" class="gx-main" @click="createRider()"><i class="fa-solid fa-user-plus"></i> Crear repartidor</button>
 <p x-show="riderMsg" class="text-xs text-rose-600 text-center" x-text="riderMsg"></p>
 </div>
 <template x-if="riderCreated"><div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 space-y-2">
@@ -2906,22 +2866,19 @@ header[x-show*="role === 'seller'"]:has(+ *) { }
 <p class="text-[11px] text-slate-500">Esta clave solo se muestra ahora. Al entrar por primera vez, el repartidor deberá crear la suya.</p>
 <div class="flex gap-2"><a :href="'https://wa.me/?text=' + encodeURIComponent(riderShareText(riderCreated))" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button @click="riderCreated = null" class="px-3 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-xs">Cerrar</button></div>
 </div></template>
-<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">🔑 Clave de la vendedora</p><button @click="sellerResetTemp()" class="w-full bg-amber-500 text-white font-bold py-2 rounded-lg text-xs">Generar clave temporal</button><p x-show="sellerTemp" class="text-center text-xl font-black tracking-widest" x-text="sellerTemp"></p><p x-show="sellerTemp" class="text-[11px] text-slate-500 text-center">Entrégasela; ella la cambia en ⚙️ Ajustes.</p></div>
-<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm"><p class="text-xs font-bold text-slate-700">🏪 Comercios: usuario y clave temporal</p><p class="text-[11px] text-slate-500">Si un comercio perdió su usuario o su clave, toca el botón: se crea un usuario y una clave temporal nuevos para entregárselos (el anterior deja de funcionar). Cada comercio la cambia en ⚙️ Ajustes.</p>
+<div x-show="gxTab==='r'" class="gx-card"><div class="gx-line"><span class="gx-av">🔑</span><div><b>Clave de la vendedora</b><small>Genera una clave temporal para ella.</small></div><button type="button" class="gx-gold" @click="sellerResetTemp()">Generar clave temporal</button></div><p x-show="sellerTemp" class="text-center text-xl font-black tracking-widest" x-text="sellerTemp"></p><small x-show="sellerTemp">Entrégasela; ella la cambia en ⚙️ Ajustes.</small></div>
+<div x-show="gxTab==='r'" class="gx-card">
+<label class="gx-f"><i class="fa-solid fa-magnifying-glass"></i><input x-model="gxQ" placeholder="Buscar repartidor…"></label>
+<template x-if="riders.length === 0"><small>Aún no hay repartidores registrados.</small></template>
+<template x-for="r in riders" :key="r.id"><div class="gx-item" x-show="String(r.name+' '+r.id).toLowerCase().includes(gxQ.toLowerCase())">
+<div class="gx-line"><span class="gx-av"><i class="fa-solid fa-helmet-safety"></i></span><div @click="gxOpen = gxOpen===r.id ? null : r.id"><b x-text="r.name"></b><small x-text="'Usuario: ' + (v2RoleOf('rider', r.id) ? String(v2RoleOf('rider', r.id).username).replace(/^rider\./, '') : r.id)"></small></div><span class="gx-badge" :class="r.active === false && 'off'" x-text="r.active === false ? 'Inactivo' : 'Activo'"></span><button type="button" class="gx-key" @click="resetRiderPass(r)">🔑 Clave</button><button type="button" aria-label="Más opciones" class="px-1 font-black" @click="gxOpen = gxOpen===r.id ? null : r.id">⋮</button></div>
+<div x-show="gxOpen===r.id" class="gx-row mt-2"><small class="flex-1" x-text="(r.phone ? '📞 ' + r.phone + ' · ' : '') + riderBusyCount(r.id) + ' pedido(s) en curso'"></small><button type="button" class="gx-alt py-2" @click="toggleRider(r)" x-text="r.active === false ? 'Activar' : 'Desactivar'"></button><button type="button" class="gx-alt py-2 text-rose-700" @click="removeRider(r)">Eliminar</button></div>
+</div></template>
+</div>
+<div x-show="gxTab==='c'" class="gx-card"><h2>Comercios</h2><small>Al generar una clave temporal se crean usuario y clave nuevos; los anteriores dejan de funcionar.</small>
 <template x-if="v2Cred"><div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3 space-y-1.5"><p class="text-sm font-extrabold text-emerald-800" x-text="'✅ Entrégale estos datos a ' + v2Cred.name"></p><div class="bg-white rounded-xl border border-emerald-200 p-3 text-sm space-y-1"><p>Usuario: <b x-text="v2Cred.user"></b></p><p>Clave temporal: <b x-text="v2Cred.pass"></b></p></div><p class="text-[11px] text-slate-500">Esta clave solo se muestra ahora.</p><div class="flex gap-2"><a :href="'https://wa.me/?text=' + encodeURIComponent(v2CredText())" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500 text-white font-bold py-2 rounded-xl text-xs">📲 Enviar por WhatsApp</a><button type="button" @click="v2Cred = null" class="px-3 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-xs">Cerrar</button></div></div></template>
-<template x-for="m in merchants" :key="m.id"><div class="flex items-center gap-2 border border-slate-200 rounded-xl p-2"><div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800 truncate" x-text="m.name"></p><p class="text-[11px]" :class="v2RoleOf('merchant', m.id) ? 'text-emerald-700' : 'text-rose-600'" x-text="v2RoleOf('merchant', m.id) ? ('🔑 Usuario: ' + v2RoleOf('merchant', m.id).username) : '❌ Sin acceso seguro'"></p></div><button type="button" @click="adminMerchantTemp(m)" :disabled="v2Busy" class="bg-amber-500 disabled:opacity-50 text-white font-bold px-3 py-2 rounded-lg text-xs active:scale-95" x-text="v2RoleOf('merchant', m.id) ? '🔑 Clave temporal' : '🔑 Crear acceso'"></button></div></template></div>
-<template x-if="riders.length === 0"><p class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Aún no hay repartidores registrados.</p></template>
-<template x-for="r in riders" :key="r.id">
-<div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
-<div class="flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-bold text-slate-800 text-sm truncate" x-text="r.name"></p><p class="text-[11px] text-slate-500" x-text="'Usuario: ' + (v2RoleOf('rider', r.id) ? String(v2RoleOf('rider', r.id).username).replace(/^rider\./, '') : r.id) + (r.phone ? ' · 📞 ' + r.phone : '')"></p></div><span :class="r.active === false ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" x-text="r.active === false ? 'Desactivado' : 'Activo'"></span></div>
-<p class="text-[11px] text-slate-400" x-text="riderBusyCount(r.id) + ' pedido(s) en curso'"></p>
-<div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
-<button @click="resetRiderPass(r)" class="bg-amber-100 text-amber-800 rounded-lg py-2">🔑 Clave temporal</button>
-<button @click="toggleRider(r)" class="bg-slate-100 text-slate-700 rounded-lg py-2" x-text="r.active === false ? 'Activar' : 'Desactivar'"></button>
-<button @click="removeRider(r)" class="bg-rose-100 text-rose-700 rounded-lg py-2">🗑️ Eliminar</button>
+<template x-for="m in merchants" :key="m.id"><div class="gx-item gx-line"><span class="gx-av">🏪</span><div><b x-text="m.name"></b><small x-text="v2RoleOf('merchant', m.id) ? 'Usuario: ' + v2RoleOf('merchant', m.id).username : 'Sin acceso seguro'"></small></div><button type="button" class="gx-key" @click="adminMerchantTemp(m)" :disabled="v2Busy" x-text="v2RoleOf('merchant', m.id) ? '🔑 Clave temporal' : '🔑 Crear acceso'"></button></div></template>
 </div>
-</div>
-</template>
 </div>
 
 <!-- HISTORIAL -->
@@ -3052,7 +3009,7 @@ header[x-show*="role === 'seller'"]:has(+ *) { }
 
 </main>
 
-<nav x-show="role === 'seller' || role === 'admin'" x-cloak class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
+<nav :class="role === 'admin' && 'gx-nav'" x-show="role === 'seller' || role === 'admin'" x-cloak class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white border-t border-slate-200 z-30 flex justify-around p-2 shadow-lg">
 <button @click="activeTab = 'orders'" :class="activeTab === 'orders' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">🔔</span><span>Pedidos</span><span x-show="pendingOrders.length > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingOrders.length"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">💰</span><span>Ganancias</span></button>
 <button x-show="role === 'admin'" @click="merchantKind = 'retail'; resetMerchantForm(); activeTab = 'merchants'" :class="activeTab === 'merchants' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Comercios</span></button>
