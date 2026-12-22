@@ -105,6 +105,22 @@ nav.bottom-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 
 </style>
 <link rel="manifest" href="manifest.json">
+<style id="golosa-mobile-full">@media (pointer:coarse) and (max-width:900px){body{max-width:none!important;width:100%;min-height:100dvh}}</style>
+<script id="golosa-fullscreen">
+(function(){
+  var d=document, el=d.documentElement;
+  if(!matchMedia('(pointer:coarse)').matches || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) return;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req) return;
+  d.addEventListener('click',function(){
+    if(d.fullscreenElement||d.webkitFullscreenElement) return;
+    try{var p=req.call(el,{navigationUI:'hide'}); if(p&&p.catch)p.catch(function(){});}catch(e){}
+  },{once:true,capture:true});
+})();
+</script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
 <meta name="theme-color" content="#7c3aed">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -787,6 +803,54 @@ body.admin-fullscreen > header {
   box-sizing:border-box !important;
   padding-top:calc(8px + env(safe-area-inset-top, 0px)) !important;
 }
+</style>
+
+
+<style id="golosodrive-premium-redesign">
+.rider-app{background:radial-gradient(ellipse at 50% -8%,#35105c 0%,#11051f 48%,#07030f 100%)!important;color:#f8f5ff}
+.rider-app:before{display:none}
+.rider-header{background:linear-gradient(120deg,#10051d 0%,#260743 58%,#4b1381 100%)!important;border-bottom:1px solid #8b3fd366}
+.rider-brand-mark{background:linear-gradient(145deg,#7c3aed,#32075c)!important;border:1px solid #a855f7;width:48px;height:48px;border-radius:15px;font-size:0;position:relative}
+.rider-brand-mark:after{content:"G";font-size:29px;font-weight:950;font-style:italic;color:#fff;text-shadow:0 2px 8px #0008}
+.rider-header .text-xl{letter-spacing:-.04em}
+.rider-header .text-orange-400{color:#d8a4ff!important}
+.rider-logout{background:#ffffff12!important;border:1px solid #b78ad766!important;border-radius:999px!important;padding:9px 15px!important;font-size:12px!important}
+.rider-hero{min-height:225px!important;margin-top:12px!important}
+.rider-hero:before{background:radial-gradient(ellipse at 76% 56%,#8437c9 0%,#4d1879 34%,transparent 72%)!important}
+.rider-hero-copy{width:58%!important;padding:22px 0 27px!important}
+.rider-hero-copy .text-orange-400{color:#d79aff!important}
+.rider-hero-copy>p:first-child{font-size:clamp(32px,8vw,46px)!important;line-height:1.02!important}
+.rider-hero-copy>p:nth-child(2){font-size:14px!important;line-height:1.45!important}
+.rider-hero-art{width:55%!important;right:-10px!important;background:linear-gradient(90deg,transparent,#4b167466)!important}
+.rider-content{padding:0 14px 24px!important}
+.rider-online-bar{padding:13px 14px!important;border-radius:24px!important;background:linear-gradient(105deg,#1c0b30,#10051e)!important;border:1px solid #a855f7!important;box-shadow:0 0 0 4px #9333ea25,0 12px 25px #0008!important;margin-bottom:8px!important}
+.rider-online-leading{display:flex;align-items:center;gap:10px;min-width:0}
+.rider-location-symbol{width:34px;height:34px;display:grid;place-items:center;color:#22e65a;font-size:34px;font-weight:900;line-height:1}
+.rider-online-label{font-size:14px;font-weight:850;white-space:nowrap}
+.rider-state-pill{font-size:13px!important;padding:8px 13px!important;white-space:nowrap}
+.rider-state-pill.is-online{background:linear-gradient(120deg,#16a34a,#00d64b)!important;box-shadow:0 0 16px #16c34a55}
+.rider-state-pill.is-offline{background:#475569!important}
+.rider-switch{width:48px!important;height:27px!important}
+.rider-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rider-action-card{min-height:174px!important;padding:12px 9px 10px!important;border-radius:24px!important;border:1px solid #a855f7!important;background:linear-gradient(145deg,#4b1a70 0%,#24103d 75%,#170a29 100%)!important;box-shadow:inset 0 1px 0 #ffffff2a,0 9px 20px #0007!important;gap:5px!important;position:relative;overflow:hidden}
+.rider-action-card:before{content:"";position:absolute;inset:0 0 43% 0;background:radial-gradient(ellipse at 50% 35%,#ffffff20,transparent 72%);pointer-events:none}
+.rider-action-icon{width:100%;height:90px;display:flex;align-items:center;justify-content:center;font-size:0!important;filter:drop-shadow(0 7px 7px #0009)!important;position:relative}
+.rider-action-icon svg{width:82px;height:82px;max-width:100%;overflow:visible}
+.rider-action-card b{font-size:13px!important;line-height:1.25!important;position:relative}
+.rider-action-card small{font-size:10px!important;color:#e9d5ff!important;line-height:1.35!important;position:relative}
+.rider-action-card em{display:flex;align-items:center;gap:7px;font-size:10px!important;color:#d8a4ff!important;font-style:normal;font-weight:850!important;margin-top:4px;position:relative}
+.rider-action-card em span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:linear-gradient(145deg,#8b2be2,#4c0c86);color:white;font-size:20px;line-height:1}
+.rider-action-card em i{font-style:normal}
+.rider-action-card:active{transform:scale(.975);filter:brightness(1.18)}
+.rider-summary{border:1px solid #9846d4!important;border-radius:23px!important;background:linear-gradient(145deg,#32104f,#160825)!important;box-shadow:0 10px 24px #0008!important}
+.rider-summary h2{color:#fff}
+.rider-info-strip{background:#ffffff0a!important;border-color:#9b59c766!important}
+.rider-bottom-nav{background:linear-gradient(145deg,#32104f,#12051f)!important;border:1px solid #a855f7!important;border-bottom:0!important;border-radius:28px 28px 0 0!important;box-shadow:0 -8px 30px #0008}
+.rider-bottom-nav button{color:#e9d5ff!important}
+.rider-bottom-nav button.active{color:#fff!important;background:linear-gradient(145deg,#7c22c9,#4c0c86)!important;border-radius:24px!important;box-shadow:inset 0 1px #ffffff35,0 0 18px #9333ea55}
+.rider-bottom-nav button.active span{filter:none!important}
+@media(min-width:560px){.rider-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rider-action-card{min-height:190px!important}.rider-action-icon{height:104px}.rider-action-icon svg{width:94px;height:94px}}
+@media(max-width:360px){.rider-content{padding-left:10px!important;padding-right:10px!important}.rider-home-grid{gap:8px}.rider-action-card{min-height:158px!important;padding:9px 5px!important}.rider-action-icon{height:76px}.rider-action-icon svg{width:70px;height:70px}.rider-online-label{font-size:12px}.rider-state-pill{font-size:11px!important;padding:7px 9px!important}}
 </style>
 
 </head>
@@ -1625,7 +1689,7 @@ body.admin-fullscreen > header {
       <p x-text="cust ? 'Nombre: ' + cust.name : ''"></p>
       <p x-text="cust ? 'Celular: ' + cust.phone : ''"></p>
       <p x-show="cust && webauthnOk"><button @click="cust && cust.credId ? null : enableBio()" class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-lg" x-text="cust && cust.credId ? '👆 Huella / patrón activado' : '👆 Activar huella / patrón'"></button></p>
-      <p><button @click="showCustPass = !showCustPass" class="text-brand-600 underline" x-text="showCustPass ? 'Ocultar clave' : 'Ver mi clave'"></button> <strong x-show="showCustPass" x-text="cust ? cust.pass : ''"></strong></p>
+      
     </div>
   </section>
 </div>
@@ -1788,22 +1852,41 @@ body.admin-fullscreen > header {
       <span class="rider-switch" :class="riderOnline ? 'on' : ''"><i></i></span>
     </button>
 
-    <!-- Inicio: accesos principales -->
-    <section x-show="riderTab === 'home'" class="space-y-4">
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
-        <button @click="riderTab='avail'" class="rider-action-card"><span class="rider-action-icon">📍</span><b>Ver Pedidos</b><small>Encuentra pedidos cercanos</small><em x-text="riderQueue.length + ' disponibles'"></em></button>
-        <button @click="riderOpenActiveRoute()" class="rider-action-card"><span class="rider-action-icon">🧭</span><b>Mi Ruta</b><small>Navega a tu destino</small><em x-text="riderMine.length + ' en camino'"></em></button>
-        <button @click="riderTab='mine'" class="rider-action-card"><span class="rider-action-icon">✅</span><b>Confirmar Entrega</b><small>Registra tus entregas</small><em>Ver entregas activas</em></button>
-        <button @click="riderTab='stats'" class="rider-action-card"><span class="rider-action-icon">📊</span><b>Mis Estadísticas</b><small>Consulta tu desempeño</small></button>
-        <button @click="riderTab='earn'" class="rider-action-card"><span class="rider-action-icon"><svg class="lps-wallet" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-12 28 20)"><rect x="12" y="5" width="34" height="22" rx="2.5" fill="#2f9e5b"/><rect x="14.5" y="7.5" width="29" height="17" rx="1.5" fill="none" stroke="#bff0cf" stroke-width="1"/><circle cx="29" cy="16" r="5.2" fill="#bff0cf"/><text x="29" y="19" font-size="8" font-weight="900" text-anchor="middle" fill="#1d6b3d" font-family="Arial,sans-serif">L</text></g><g transform="rotate(9 36 20)"><rect x="20" y="3" width="34" height="22" rx="2.5" fill="#f08a24"/><rect x="22.5" y="5.5" width="29" height="17" rx="1.5" fill="none" stroke="#ffe0b8" stroke-width="1"/><circle cx="37" cy="14" r="5.2" fill="#ffe0b8"/><text x="37" y="17" font-size="8" font-weight="900" text-anchor="middle" fill="#a8520a" font-family="Arial,sans-serif">L</text></g><rect x="5" y="22" width="54" height="36" rx="7" fill="#6e4120"/><rect x="5" y="22" width="54" height="11" rx="7" fill="#8a5a2f"/><rect x="9" y="26" width="46" height="28" rx="4" fill="none" stroke="#d9a066" stroke-width="1" stroke-dasharray="2.5 2"/><rect x="40" y="34" width="22" height="14" rx="4" fill="#4f2a11"/><circle cx="47" cy="41" r="3.2" fill="#f2c14e"/><circle cx="47" cy="41" r="1.3" fill="#b8860b"/></svg></span><b>Mis Ganancias</b><small>Revisa tus ingresos</small></button>
-        <button @click="riderTab='support'" class="rider-action-card"><span class="rider-action-icon">🎧</span><b>Soporte</b><small>¿Necesitas ayuda?</small></button>
+    <!-- Inicio: panel GolosoDrive rediseñado -->
+    <section x-show="riderTab === 'home'" class="rider-home space-y-4">
+      <div class="rider-home-grid">
+        <button @click="riderTab='avail'" class="rider-action-card rider-card-orders">
+          <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 55 38 26l31 16-27 25z" fill="#dce8f7" stroke="#94a3b8" stroke-width="2"/><path d="m12 55 30 12 27-25" fill="none" stroke="#64748b" stroke-width="2"/><path d="M40 12c-9 0-16 7-16 16 0 12 16 30 16 30s16-18 16-30c0-9-7-16-16-16z" fill="#f43f5e" stroke="#be123c" stroke-width="2"/><circle cx="40" cy="28" r="6" fill="#fff"/></svg></span>
+          <b>Ver pedidos</b><small>Encuentra pedidos cercanos</small><em><span>›</span><i x-text="riderQueue.length + ' disponibles'"></i></em>
+        </button>
+        <button @click="riderOpenActiveRoute()" class="rider-action-card rider-card-route">
+          <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="21" y="5" width="38" height="67" rx="8" fill="#111827" stroke="#94a3b8" stroke-width="3"/><rect x="25" y="12" width="30" height="51" rx="3" fill="#dbeafe"/><path d="M28 52 36 43l7 4 10-19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="47" r="4" fill="#ef4444" stroke="#fff" stroke-width="2"/><path d="M40 8h7" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <b>Mi ruta</b><small>Navega a tu destino</small><em><span>➤</span><i x-text="riderMine.length + ' en camino'"></i></em>
+        </button>
+        <button @click="riderTab='mine'" class="rider-action-card rider-card-delivery">
+          <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="#16a34a" stroke="#86efac" stroke-width="4"/><path d="m24 41 11 11 23-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b>Confirmar entrega</b><small>Registra tus entregas</small><em><span>›</span><i>Ver entregas activas</i></em>
+        </button>
+        <button @click="riderTab='stats'" class="rider-action-card">
+          <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 65h57" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><rect x="17" y="43" width="11" height="22" rx="2" fill="#38bdf8"/><rect x="35" y="30" width="11" height="35" rx="2" fill="#0ea5e9"/><rect x="53" y="17" width="11" height="48" rx="2" fill="#0284c7"/><path d="m15 35 19-13 12 5 20-18" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/><path d="m56 9 10 0-1 10" fill="none" stroke="#7dd3fc" stroke-width="3"/></svg></span>
+          <b>Mis estadísticas</b><small>Consulta tu desempeño</small><em><span>›</span><i>Ver rendimiento</i></em>
+        </button>
+        <button @click="riderTab='earn'" class="rider-action-card">
+          <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="12" y="27" width="56" height="42" rx="8" fill="#8b5a2b" stroke="#d6a56e" stroke-width="3"/><path d="M17 29 23 11h39l5 18" fill="#d1d5b5" stroke="#64745c" stroke-width="2"/><path d="M25 16h34M22 22h39" stroke="#64745c" stroke-width="2"/><rect x="39" y="42" width="29" height="14" rx="5" fill="#6b3f20"/><circle cx="48" cy="49" r="3" fill="#facc15"/></svg></span>
+          <b>Mis ganancias</b><small>Revisa tus ingresos</small><em><span>›</span><i>Consultar ingresos</i></em>
+        </button>
+        <button @click="riderTab='support'" class="rider-action-card">
+          <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 42v-7a25 25 0 0 1 50 0v7" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/><rect x="10" y="37" width="14" height="25" rx="7" fill="#64748b"/><rect x="56" y="37" width="14" height="25" rx="7" fill="#64748b"/><path d="M62 60q-2 9-15 9h-6" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><rect x="35" y="65" width="10" height="7" rx="3" fill="#0ea5e9"/></svg></span>
+          <b>Soporte</b><small>¿Necesitas ayuda?</small><em><span>›</span><i>Contactar soporte</i></em>
+        </button>
       </div>
+
       <div class="rider-summary">
-        <div class="flex items-center justify-between border-b border-purple-300/20 px-4 py-3"><h2 class="font-extrabold text-base">🏆 Tu Resumen de Hoy</h2><button @click="riderTab='stats'" class="text-orange-400 text-xs font-bold underline">Ver Detalles →</button></div>
-        <div class="grid grid-cols-3 divide-x divide-purple-300/30 p-3">
-          <div class="px-2"><div class="text-2xl">📦</div><p class="text-[11px] text-purple-100">Pedidos<br>Entregados</p><strong class="text-2xl font-black" x-text="riderDoneToday"></strong></div>
-          <div class="px-2"><div class="text-2xl">⭐</div><p class="text-[11px] text-purple-100">Calificación<br>Promedio</p><strong class="text-2xl font-black" x-text="riderRating + ' ⭐'"></strong></div>
-          <div class="px-2"><div class="text-2xl">💰</div><p class="text-[11px] text-purple-100">Ganancias</p><strong class="text-lg sm:text-2xl font-black" x-text="formatMoney(riderStats.today)"></strong></div>
+        <div class="flex items-center justify-between border-b border-purple-300/20 px-4 py-3"><h2 class="font-extrabold text-base">Tu resumen de hoy</h2><button @click="riderTab='stats'" class="text-fuchsia-300 text-xs font-bold">Ver detalles →</button></div>
+        <div class="grid grid-cols-3 divide-x divide-purple-300/30 p-3 text-center">
+          <div class="px-1"><div class="text-2xl">📦</div><p class="text-[11px] text-purple-100">Entregados</p><strong class="text-2xl font-black" x-text="riderDoneToday"></strong></div>
+          <div class="px-1"><div class="text-2xl">★</div><p class="text-[11px] text-purple-100">Calificación</p><strong class="text-xl font-black" x-text="riderRating + ' / 5'"></strong></div>
+          <div class="px-1"><div class="text-2xl">L</div><p class="text-[11px] text-purple-100">Ganancias</p><strong class="text-lg font-black" x-text="formatMoney(riderStats.today)"></strong></div>
         </div>
       </div>
       <div class="rider-info-strip"><span>🛵</span><div><b>Tu jornada, a tu ritmo</b><p>Activa tu estado para recibir pedidos. Acepta una entrega para iniciar el seguimiento GPS.</p></div></div>
@@ -2740,7 +2823,7 @@ body.admin-fullscreen > header {
   <div class="grid grid-cols-2 gap-2"><button type="submit" class="bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs">💾 Guardar producto</button><button type="button" @click="resetProductForm()" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Limpiar</button></div>
  </form>
  <div class="bg-white border rounded-2xl p-3 space-y-2"><div class="flex justify-between"><h3 class="font-bold text-sm">Mis productos</h3><span class="text-xs text-slate-500" x-text="sellerProducts.length + ' productos'"></span></div>
-  <template x-for="p in sellerProducts" :key="p.id"><div class="flex gap-3 border-b last:border-0 py-2"><img x-show="p.images && p.images.length" :src="p.images[0]" class="w-16 h-16 rounded-lg object-cover"><div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="p.category + ' · ' + formatMoney(p.price)"></p><p class="text-[10px]" :class="p.available ? 'text-emerald-700':'text-rose-600'" x-text="p.available ? 'Disponible':'Pausado'"></p><p class="text-[10px] font-bold" :class="(p.approval||'approved')==='approved' ? 'text-emerald-700' : ((p.approval==='rejected') ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700">El administrador ajustó el precio.</p><p x-show="p.approval === 'rejected' && p.rejectNote" class="text-[10px] text-rose-600" x-text="'Motivo: ' + p.rejectNote"></p><div class="flex gap-3 mt-1"><button @click="editMerchantProduct(p)" class="text-[11px] text-sky-700 underline font-bold">Editar</button><button @click="toggleMerchantProduct(p)" class="text-[11px] text-amber-700 underline font-bold" x-text="p.available ? 'Pausar':'Activar'"></button><button @click="deleteMerchantProduct(p)" class="text-[11px] text-rose-700 underline font-bold">Eliminar</button></div></div></div></template>
+  <template x-for="p in sellerProducts" :key="p.id"><div class="flex gap-3 border-b last:border-0 py-2"><img x-show="p.images && p.images.length" :src="p.images[0]" class="w-16 h-16 rounded-lg object-cover"><div class="min-w-0 flex-1"><b class="text-xs" x-text="p.name"></b><p class="text-[11px] text-slate-500" x-text="p.category + ' · ' + formatMoney(p.price)"></p><p class="text-[10px]" :class="p.available ? 'text-emerald-700':'text-rose-600'" x-text="p.available ? 'Disponible':'Pausado'"></p><p class="text-[10px] font-bold" :class="(p.approval||'approved')==='approved' ? 'text-emerald-700' : ((p.approval==='rejected') ? 'text-rose-600' : 'text-amber-700')" x-text="approvalLabel(p)"></p><p x-show="p.priceBy === 'admin' && p.sellerPrice != null" class="text-[10px] text-sky-700">El administrador ajustó el precio.</p><p x-show="p.approval === 'rejected' && p.rejectNote" class="text-[10px] text-rose-600" x-text="'Motivo: ' + p.rejectNote"></p><div class="flex gap-3 mt-1"><button @click="editMerchantProduct(p)" class="text-[11px] text-sky-700 underline font-bold">Editar</button><button type="button" x-show="(p.approval||'approved')==='approved'" @click="toggleMerchantProduct(p)" class="text-xs font-bold rounded-lg px-3 py-2" :class="p.available!==false ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'" x-text="p.available!==false ? '👁 Visible para el cliente' : '🚫 Oculto · tocar para mostrar'" :aria-pressed="p.available!==false"></button><button @click="deleteMerchantProduct(p)" class="text-[11px] text-rose-700 underline font-bold">Eliminar</button></div></div></div></template>
   <p x-show="sellerProducts.length===0" class="text-xs text-slate-400 text-center py-4">Todavía no has agregado productos.</p>
  </div>
 </div>
@@ -3287,7 +3370,7 @@ const VEHICLE_LIST = [
 const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, visBound: false, devKey: 'golosa_rider_dev' };
 const TRK = { map: null, marker: null, trail: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
 // ================= GOLOSA V2: alarmas, flujo comercio→repartidor→cliente, soporte =================
-const LEGACY_LOGIN = true; // ← pon false cuando todos los comercios y repartidores ya tengan su cuenta segura
+const LEGACY_LOGIN = false; // ← pon false cuando todos los comercios y repartidores ya tengan su cuenta segura
 // =====================================================================
 // TEMAS DE LA APP (el administrador elige uno por sesión)
 // =====================================================================
@@ -3613,7 +3696,7 @@ cust: null, custForm: { name: '', phone: '', pass: '', ref: '', photo: '' }, sho
 menuItems: [], menuInfo: { address: '' }, merchantZones: ['Comayagüela','Centro','Miraflores','Kennedy','Bulevar Morazán'], merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true, unit:'libra', levels:[{ name:'Unidad', qty:1, price:0, min:1 }], avail:'now', leadDays:1, delivery:'both', origin:'', season:'', cold:false }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [], baseUnsubs: [], wholesalers: [], wholesaleProducts: [], myWholesale: [], wsView: 'catalog', wsSel: '', wsCart: {}, wsCartSup: '', wsNote: '', wsBusy: false, merchantKind: 'retail',
 WA: '50494149886',
-SELLER_HASH: '495524c206230edb763905976e5aa95547e2e188141964663e397d9acdccbe34', ADMIN_HASH: 'f0f7e7adad0ca73a4a6b93620cb1767fdc062e946cf538beab9e4a2d15e189e7',
+SELLER_HASH: '', ADMIN_HASH: '',
 async sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); },
 fbErr(e, fallback) {
   const code = (e && (e.code || e.message)) ? String(e.code || e.message) : '';
@@ -3645,10 +3728,11 @@ goAuth(v) {
 async custEnter() {
 if (this.cust && window.FB.SECURE) { let r = {}; try { r = await window.FB.api('cust', { phone: this.cust.phone, pass: this.authPass }); } catch (e) {} if (r.ok) this.startCustomer(); else this.authError = r.msg || 'Clave incorrecta'; return; }
 if (this.cust) {
-if (this.authPass === this.cust.pass) { this.startCustomer(); } else { this.authError = 'Clave incorrecta'; }
+const h = await this.custHash(this.cust.phone, this.authPass); if (this.cust.pass === h || this.cust.pass === this.authPass) { this.cust.pass = h; this.saveCustLocal(); this.startCustomer(); } else { this.authError = 'Clave incorrecta'; }
 } else if (this.authPass === '1234') { this.authView = 'custProfile'; this.authError = ''; }
 else { this.authError = 'Clave incorrecta'; }
 },
+custHash(ph, p) { return this.sha('cust:' + ph + ':' + p).then(x => 'h:' + x); },
 async custCreate() {
 this.authError = '';
 const f = this.custForm;
@@ -3744,10 +3828,10 @@ const key = String(this.recKey).replace(/\D/g, ''), code = this.recCode.trim().t
 if (!key || !code) { this.recMsg = 'Escribe tu celular y la clave temporal'; return; }
 if (this.recNew1.length < 4 || this.recNew1 === '1234') { this.recMsg = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
 if (this.recNew1 !== this.recNew2) { this.recMsg = 'Las claves nuevas no coinciden'; return; }
-if (window.FB.SECURE) { let q = {}; try { q = await window.FB.api('useReset', { key: key, code: code, pass: this.recNew1 }); } catch (e) {} if (!q.ok) { this.recMsg = 'Clave temporal incorrecta o vencida'; return; } const pf = q.profile; this.cust = { name: pf.name, phone: key, pass: this.recNew1, address: pf.address || '', photo: pf.photo || '', email: pf.email || '', uid: pf.uid || '' }; this.saveCustLocal(); this.recCode = ''; this.recNew1 = ''; this.recNew2 = ''; this.recMsg = ''; this.startCustomer(); return; }
+if (window.FB.SECURE) { let q = {}; try { q = await window.FB.api('useReset', { key: key, code: code, pass: this.recNew1 }); } catch (e) {} if (!q.ok) { this.recMsg = 'Clave temporal incorrecta o vencida'; return; } const pf = q.profile; this.cust = { name: pf.name, phone: key, pass: await this.custHash(key, this.recNew1), address: pf.address || '', photo: pf.photo || '', email: pf.email || '', uid: pf.uid || '' }; this.saveCustLocal(); this.recCode = ''; this.recNew1 = ''; this.recNew2 = ''; this.recMsg = ''; this.startCustomer(); return; }
 let r, prof; try { r = await window.FB.getReset('customer_' + key); prof = await window.FB.getCustomer(key); } catch (e) { this.recMsg = 'No se pudo conectar. Revisa Internet'; return; }
 if (!r || r.status !== 'ready' || !r.tempHash || r.tempHash !== await this.sha('rec:' + key + ':' + code) || Date.now() - (r.readyAt || 0) > 48 * 3600000 || !prof) { this.recMsg = 'Clave temporal incorrecta o vencida'; return; }
-this.cust = { name: prof.name, phone: key, pass: this.recNew1, address: prof.address || '', photo: prof.photo || '', email: prof.email || '', uid: prof.uid || '' };
+this.cust = { name: prof.name, phone: key, pass: await this.custHash(key, this.recNew1), address: prof.address || '', photo: prof.photo || '', email: prof.email || '', uid: prof.uid || '' };
 this.saveCustLocal(); window.FB.updateReset('customer_' + key, { status: 'used', usedAt: Date.now(), tempHash: '' }).catch(() => {});
 this.recCode = ''; this.recNew1 = ''; this.recNew2 = ''; this.recMsg = ''; this.startCustomer();
 },
@@ -3778,10 +3862,10 @@ const old = this.cust.phone, ph = String(f.phone).replace(/\D/g, '');
 if (ph.length < 8) { f.msg = 'Escribe un celular válido'; return; }
 if (ph !== old) { let ex = null; try { ex = await window.FB.getCustomer(ph); } catch (e) {} if (ex && ex.uid !== this.cust.uid) { f.msg = 'Ese número ya está registrado'; return; } }
 if (wantsPass) {
-if (String(this.cust.pass) !== f.cur) { f.msg = 'La clave actual no coincide'; return; }
+if (this.cust.pass !== f.cur && this.cust.pass !== await this.custHash(this.cust.phone, f.cur)) { f.msg = 'La clave actual no coincide'; return; }
 if (f.new1.length < 4 || f.new1 === '1234') { f.msg = 'La clave nueva debe tener 4 o más caracteres (distinta de 1234)'; return; }
 if (f.new1 !== f.new2) { f.msg = 'Las claves nuevas no coinciden'; return; }
-this.cust.pass = f.new1;
+this.cust.pass = await this.custHash(ph, f.new1);
 }
 Object.assign(this.cust, { name: f.name.trim(), phone: ph, address: f.address.trim(), photo: f.photo || '' });
 this.saveCustLocal(); this.custSyncProfile(); this.showSettings = false;
@@ -3888,7 +3972,7 @@ vehVerb(o) { return o && o.vehicle ? this.vehicleByKey(o.vehicle).verb : 'va en 
 riderNorm(x) { return String(x || '').trim().toLowerCase(); },
 riderHash(id, pass) { return this.sha('rider:' + id + ':' + pass); },
 nextRiderId() { const n = this.riders.map(r => parseInt(r.id)).filter(x => !isNaN(x)); return String(Math.max(1000, ...n) + 1); },
-genPass() { return String(Math.floor(100000 + Math.random() * 900000)); },
+genPass() { return String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000); },
 riderShareText(c) { return 'Hola ' + c.name + ', este es tu acceso de repartidor de Golosa. Usuario: ' + c.id + ' · Clave temporal: ' + c.pass + '. Al entrar por primera vez te pedirá crear tu propia contraseña.'; },
 async toggleRider(r) { try { await window.FB.updateRider(r.id, { active: r.active === false }); } catch (e) { this.showNotification('No se pudo cambiar. Revisa Internet'); } },
 async removeRider(r) {
@@ -4582,7 +4666,7 @@ async escrowPay() {
   const F = this.escrowForm, o = F.o; if (!o) return;
   if (!F.data) { F.msg = 'Sube el comprobante de la transferencia'; return; }
   F.busy = true;
-  try { const proofId = await window.FB.addProof(F.data, F.name); await window.FB.updateOrder(o.id, { escrow: { status: 'awaiting', proofId: proofId, amount: Number(o.total) || 0, paidAt: Date.now() } }); F.open = false; this.showNotification('🛡️ Comprobante enviado. Golosa verificará tu pago'); }
+  try { const proofId = await window.FB.addProof(F.data, F.name, o.merchantId); await window.FB.updateOrder(o.id, { escrow: { status: 'awaiting', proofId: proofId, amount: Number(o.total) || 0, paidAt: Date.now() } }); F.open = false; this.showNotification('🛡️ Comprobante enviado. Golosa verificará tu pago'); }
   catch (e) { console.error('escrowPay', e); F.msg = this.fbErr(e, 'No se pudo enviar. Revisa Internet'); }
   F.busy = false;
 },
@@ -4695,12 +4779,12 @@ if (window.FB && window.FB.setScope) window.FB.setScope({ role: 'customer' });
 this.startCustomer();
 } catch (e) { this.authError = 'No se pudo verificar. Usa tu contraseña.'; }
 },
-resetPass() {
+async resetPass() {
 const ph = String(this.resetPhone).replace(/\D/g, '');
 if (!this.cust || ph !== this.cust.phone) { this.authError = 'Ese celular no coincide con el de tu cuenta'; return; }
 const p = String(this.custForm.pass);
 if (p.length < 4 || p === '1234') { this.authError = 'Crea una clave de 4 o más caracteres (distinta de 1234)'; return; }
-this.cust.pass = p;
+this.cust.pass = await this.custHash(this.cust.phone, p);
 try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
 this.custForm.pass = '';
 this.startCustomer();
@@ -4999,10 +5083,10 @@ resetProductForm() { this.productForm=Object.assign({id:'',name:'',price:0,desc:
 editMerchantProduct(p) { this.productForm={id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false,unit:p.unit||'libra',levels:JSON.parse(JSON.stringify((p.levels&&p.levels.length)?p.levels:[{name:'Unidad',qty:1,price:Number(p.price)||0,min:1}])),avail:p.avail||'now',leadDays:(p.leadDays==null?1:p.leadDays),delivery:p.delivery||'both',origin:p.origin||'',season:p.season||'',cold:!!p.cold}; this.productEditing=true; this.activeTab='catalog'; },
 async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);let q=.78,out=c.toDataURL('image/jpeg',q);while(out.length>135000&&q>.35){q-=.08;out=c.toDataURL('image/jpeg',q);}resolve(out);};img.onerror=reject;img.src=String(r.result||'');};r.onerror=reject;r.readAsDataURL(f);});if(data.length>145000){this.showNotification('No se pudo comprimir una foto lo suficiente');continue;}this.productForm.images.push(data);}catch(e){this.showNotification('No se pudo procesar una de las fotos');}}ev.target.value=''; },
 async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}if(m.kind==='wholesale'){const lv=this.wsCleanLevels(f.levels);if(!lv.length){this.showNotification('Pon al menos un precio (por unidad, caja, camión…)');return;}f.price=lv[0].price;}const id=f.id||('prod-'+Date.now());const data={...(m.kind==='wholesale'?this.wsProductExtras(f):{}),id,merchantId:m.id,merchantName:m.name,wholesale:m.kind==='wholesale',audience:(m.kind==='wholesale'?(m.audience||'merchants'):'public'),name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:f.category||'Platos',images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
-async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{...p,available:p.available===false,updatedAt:Date.now()});}catch(e){this.showNotification(this.fbErr(e));} },
+async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{available:p.available===false});}catch(e){this.showNotification(this.fbErr(e));} },
 async deleteMerchantProduct(p) { if(!confirm('¿Eliminar '+p.name+' del catálogo?'))return;try{await window.FB.deleteMerchantProduct(p.id);this.showNotification('Producto eliminado');}catch(e){this.showNotification(this.fbErr(e));} },
 menuQuery: '',
-get visibleMenu() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); const own=(this.merchantProducts||[]).filter(p=>p.merchantId===this.selectedMerchantId && p.available!==false && (p.approval||'approved')==='approved').map(p=>({...p,image:(p.images&&p.images[0])||p.image||'',comps:p.comps||[]})); if(own.length)return own; if(m && m.legacyMenu)return (this.menuItems&&this.menuItems.length?this.menuItems:this.dishes); return m ? [] : ((this.menuItems&&this.menuItems.length)?this.menuItems:this.dishes); },
+get visibleMenu() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId); const own=(this.merchantProducts||[]).filter(p=>p.merchantId===this.selectedMerchantId && p.available!==false && (p.approval||'approved')==='approved').map(p=>({...p,image:(p.images&&p.images[0])||p.image||'',comps:p.comps||[]})); if(own.length || (this.merchantProducts||[]).some(p=>p.merchantId===this.selectedMerchantId))return own; if(m && m.legacyMenu)return (this.menuItems&&this.menuItems.length?this.menuItems:this.dishes); return m ? [] : ((this.menuItems&&this.menuItems.length)?this.menuItems:this.dishes); },
 get filteredMenu() {
   const q = String(this.menuQuery || '').trim().toLowerCase();
   const list = this.visibleMenu || [];
@@ -5064,7 +5148,7 @@ try { const _dc = String(Math.floor(1000 + Math.random() * 9000)); order.delCode
 if (this.custGps && this.custOutOfZone) order.outOfZone = true;
 if (this.custGps) { order.custLat = this.custGps.lat; order.custLng = this.custGps.lng; order.custAcc = this.custGps.acc || null; order.custGpsAt = Date.now(); }
 try {
-if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName); }
+if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName, order.merchantId); }
 const _ref = await window.FB.addOrder(order); if (_ref && _ref.id) order.id = _ref.id;
 this.orderSent = order; this.rememberOrder(order); this.watchLiveOrder(order.id); this.cart = {}; this.tip = 0; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.startThanks();
 } catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
@@ -6460,7 +6544,7 @@ window.FB = {
     if (d.status !== "confirmed" || (d.riderId && d.riderId !== f.riderId)) throw new Error("tomado");
     tx.update(ref, f);
   }),
-  addProof: async (data, name) => (await addDoc(collection(db, "proofs"), { data, name, createdAt: Date.now() })).id,
+  addProof: async (data, name, merchantId) => (await addDoc(collection(db, "proofs"), { data, name, merchantId: merchantId || "", uid: getAuth(app).currentUser?.uid || "", createdAt: Date.now() })).id,
   getProof: async id => { const s = await getDoc(doc(db, "proofs", id)); return s.exists() ? s.data() : null; },
   setOrderStatus: (id, status, by) => updateDoc(doc(db, "orders", id), { status, by, confirmedAt: Date.now() }),
   // --- Comercios afiliados / Super-Admin ---
@@ -6543,15 +6627,17 @@ F.watchOrders = cb => W(() => {
   return multiWatch([o], cb, true);
 });
 F.watchMyOrders = (phone, cb) => W(() => {
-  const o = collection(db, "orders"), refs = [], uid = F.uid();
-  if (uid) refs.push(query(o, where("custUid", "==", uid)));
-  const qp = query(o, where("phone", "==", phone)); SILENT.add(qp); refs.push(qp); // pedidos antiguos (solo funciona mientras las reglas no estén cerradas)
-  return multiWatch(refs, l => cb(l.sort((a, b) => b.createdAt - a.createdAt)), false);
+  // Consultar pedidos únicamente por el UID autenticado. No usar el teléfono como autorización.
+  const o = collection(db, "orders"), uid = F.uid();
+  if (!uid) { cb([]); return NOOP; }
+  return snap(query(o, where("custUid", "==", uid)), s =>
+    cb(toList(s).sort((a, b) => b.createdAt - a.createdAt))
+  );
 });
 F.watchOrder = (id, cb) => W(() => snap(doc(db, "orders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null)));
 F.watchRiders = cb => W(() => {
   if (openScope()) return snap(collection(db, "riders"), s => cb(toList(s)));
-  if (scope.role === "seller") return snap(collection(db, "ridersPublic"), s => { const l = toList(s); if (l.length) cb(l); else getDocs(collection(db, "riders")).then(x => cb(toList(x))).catch(() => cb([])); });
+  if (scope.role === "seller") return snap(collection(db, "ridersPublic"), s => cb(toList(s)));
   cb([]); return NOOP;
 });
 F.watchRider = (id, cb) => W(() => snap(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null)));
@@ -6565,8 +6651,10 @@ F.watchReferrals = cb => W(() => {
   let first = true; return snap(collection(db, "referrals"), s => { const ch = first ? [] : s.docChanges().map(c => ({ type: c.type, ...c.doc.data() })); first = false; cb(toList(s), ch); });
 });
 const pubWatch = (name, pred, cb) => {
-  const q = query(collection(db, name), where("audience", "==", "public")); let fb = false;
-  return snap(q, s => { const l = toList(s); if (l.length || fb) { cb(l); return; } fb = true; getDocs(collection(db, name)).then(x => cb(toList(x).filter(pred))).catch(() => cb([])); });
+  // No descargar colecciones completas para filtrar datos privados en el navegador.
+  // Las reglas de Firestore deben autorizar únicamente documentos con audience == "public".
+  const q = query(collection(db, name), where("audience", "==", "public"));
+  return snap(q, s => cb(toList(s).filter(pred)));
 };
 F.watchMerchants = cb => W(() => {
   if (scope.role === "seller" && scope.merchantId) return snap(doc(db, "merchants", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []));
