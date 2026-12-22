@@ -770,8 +770,27 @@ body.admin-fullscreen>nav.bottom-nav button{color:#26305e!important;font-weight:
 body.admin-fullscreen>nav.bottom-nav button.active,body.admin-fullscreen>nav.bottom-nav button[aria-current=page]{color:#5422c7!important;background:linear-gradient(140deg,#eee8ff,#e7f3ff)!important;border-radius:17px!important}
 @media(min-width:640px){.adm-photo{aspect-ratio:1.35/1}}@media(max-width:360px){.adm-photo-grid{gap:8px!important}.adm-photo{border-radius:13px!important}.adm-photo-label{font-size:10px;padding-left:29px}}
 </style>
-\n</head>
-<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()" x-effect="document.documentElement.dataset.role = role || 'home'; var _m=document.querySelector('meta[name=theme-color]'); if(_m) _m.content = ({customer:'#ff7633',seller:'#0f766e',rider:'#16a34a',admin:'#1e293b'})[role] || '#7c3aed'">
+\n
+<!-- Corrección de franja superior / barra del navegador en administración -->
+<meta name="theme-color" content="#07163f">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="golosa-admin-topbar-fix">
+/* En PWA instalada, el área del sistema se funde con el encabezado.
+   El safe-area superior se aplica dentro del header, no como franja en :root. */
+html:has(body.admin-fullscreen), html:has(body.admin-fullscreen) body {
+  background:#07163f !important;
+}
+html:has(body.admin-fullscreen) { padding-top:0 !important; margin-top:0 !important; }
+html:has(body.admin-fullscreen) :root { padding-top:0 !important; }
+body.admin-fullscreen { background:#07163f !important; padding-top:0 !important; margin-top:0 !important; }
+body.admin-fullscreen > header {
+  box-sizing:border-box !important;
+  padding-top:calc(8px + env(safe-area-inset-top, 0px)) !important;
+}
+</style>
+
+</head>
+<body class="h-full text-slate-800 flex flex-col max-w-md mx-auto sm:max-w-xl md:max-w-4xl bg-white min-h-screen shadow-xl" :class="{ 'seller-fullscreen': role === 'seller', 'admin-fullscreen': role === 'admin', 'rider-fullscreen': role === 'rider', 'cover-fullscreen-mode': !role && authView === 'home' }" x-data="appData()" x-init="initApp()" x-effect="document.documentElement.dataset.role = role || 'home'; var _m=document.querySelector('meta[name=theme-color]'); if(_m) _m.content = ({customer:'#ff7633',seller:'#0f766e',rider:'#16a34a',admin:'#07163f'})[role] || '#7c3aed'">
 
 <!-- PANTALLA DE CARGA -->
 <div id="gSplash" role="status" aria-label="Cargando Golosa"><div class="gs-box"><div>Cargando...</div><div class="gs-track"><div class="gs-fill" id="gSplashBar"></div></div></div></div>
