@@ -44,6 +44,21 @@ farm:B('🌾','finca','producto',"Productos",'Saco de maíz','Calidad y presenta
 wholesale:B('🏭','empresa mayorista','producto',"Productos",'Caja de aceite','Presentación y marca'),
 export:B('🚢','empresa exportadora','producto',"Productos",'Café oro','Calidad y destino')
 };
+/* Secciones propias de cada oficio: icono, nombre, qué agrega, secciones, ejemplo, detalle, campos, complementos */
+(function(){var X=window.GOLOSA_BIZ,P=[['presentacion','Peso o presentación']];
+function a(id,ic,nom,item,cats,ej,desc,attrs,comps){X[id]=B(ic,nom,item,cats,ej,desc,attrs,comps);}
+a('carniceria','🥩','carnicería','corte o producto','Res|Cerdo|Pollo|Embutidos|Otros cortes','Costilla de res (libra)','Tipo de corte y calidad',P);
+a('pescaderia-y-mariscos','🐟','pescadería','producto','Pescados|Mariscos|Preparados','Tilapia (libra)','Fresco o congelado',P);
+a('verduleria-y-frutas','🍎','verdulería','producto','Verduras|Frutas|Canastas','Tomate (libra)','Calidad y origen',P);
+a('panaderia','🥖','panadería','producto','Pan dulce|Pan salado|Por encargo','Semita','Ingredientes y unidades',P);
+a('pasteleria-y-reposteria','🎂','pastelería','producto','Pasteles|Postres|Por encargo','Pastel de chocolate','Sabor, tamaño y días de anticipación',[['porciones','Porciones']],true);
+a('cafeteria','☕','cafetería','producto','Cafés|Bebidas frías|Repostería|Desayunos','Capuchino','Tamaño e ingredientes',[],true);
+a('jugos-y-licuados','🥤','negocio de jugos','bebida','Jugos|Licuados|Otras bebidas','Licuado de fresa','Tamaño e ingredientes',[],true);
+a('heladeria-y-paletas','🍦','heladería','producto','Helados|Paletas|Copas','Cono doble','Sabores y tamaño',[],true);
+a('venta-de-celulares','📱','tienda de celulares','celular o accesorio','Celulares nuevos|Celulares usados|Accesorios','Samsung A15 128 GB','Color y qué incluye',[['modelo','Marca y modelo'],['estado','Nuevo o usado'],['garantia','Garantía']]);
+a('reparacion-de-celulares','🔧','taller de celulares','reparación','Pantallas|Baterías|Software|Otras reparaciones','Cambio de pantalla Samsung A15','Qué incluye y cuánto tarda',[['modelo','Modelos que atiende'],['garantia','Garantía']]);
+X.generic=B('🏷️','negocio','producto o servicio','Productos|Servicios','Nombre de lo que ofreces','Descripción',[]);
+})();
 window.GOLOSA_KF={
 property:[{k:'op',l:'¿Alquilas o vendes?',t:'sel',o:['Alquiler','Venta','Ambas']},{k:'tipo',l:'Tipo de propiedad',t:'sel',o:['Casa','Apartamento','Cuarto','Local comercial','Terreno','Bodega']},{k:'precio',l:'Precio (L.) al mes o total',t:'num'},{k:'cuartos',l:'Cuartos',t:'num'},{k:'banos',l:'Baños',t:'num'},{k:'parqueos',l:'Parqueos',t:'num'},{k:'area',l:'Área en m²',t:'num'},{k:'dir',l:'Colonia y dirección exacta de la propiedad',t:'text'},{k:'serv',l:'Servicios incluidos (agua, luz, internet...)',t:'area'},{k:'amue',l:'¿Amueblada?',t:'sel',o:['Sí','No','Parcial']},P('Fotos de la propiedad (hasta 6)')],
 vehicle:[{k:'tipo',l:'Qué ofreces',t:'sel',o:['Carro','Moto','Pickup','Camión','Repuestos','Llantas']},{k:'modelo',l:'Marca y modelo',t:'text'},{k:'anio',l:'Año',t:'num'},{k:'precio',l:'Precio (L.)',t:'num'},{k:'estado',l:'Estado',t:'sel',o:['Nuevo','Usado']},{k:'km',l:'Kilometraje',t:'num'},P('Fotos (hasta 6)')],
@@ -803,7 +818,6 @@ body.admin-fullscreen>nav.bottom-nav button{color:#26305e!important;font-weight:
 body.admin-fullscreen>nav.bottom-nav button.active,body.admin-fullscreen>nav.bottom-nav button[aria-current=page]{color:#5422c7!important;background:linear-gradient(140deg,#eee8ff,#e7f3ff)!important;border-radius:17px!important}
 @media(min-width:640px){.adm-photo{aspect-ratio:1.35/1}}@media(max-width:360px){.adm-photo-grid{gap:8px!important}.adm-photo{border-radius:13px!important}.adm-photo-label{font-size:10px;padding-left:29px}}
 </style>
-\n
 <!-- Corrección de franja superior / barra del navegador en administración -->
 <meta name="theme-color" content="#07163f">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2559,7 +2573,7 @@ body.admin-fullscreen > header {
  <form @submit.prevent="saveMerchant()" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
   <p class="font-bold text-sm text-slate-800" x-text="(merchantForm.id ? 'Editar ' : 'Crear ') + (merchantForm.kind === 'wholesale' ? 'proveedor mayorista' : 'comercio')"></p>
   <select x-model="merchantForm.kind" class="w-full text-base p-2.5 border rounded-xl"><option value="retail">🏪 Comercio / restaurante (lo ven los clientes)</option><option value="wholesale">🏭 Proveedor mayorista</option></select>
-  <select x-model="merchantForm.category" @change="merchantForm.kind = ['finca','exportador','mayorista'].includes(merchantForm.category) ? 'wholesale' : 'retail'" class="w-full text-base p-2.5 border rounded-xl"><option value="">Categoría (opcional)</option><option value="restaurante">🍽️ Restaurante / comida rápida</option><option value="cocina">👩‍🍳 Cocina casera</option><option value="finca">🌾 Finca / productor</option><option value="mayorista">🏭 Mayorista</option><option value="exportador">🚢 Exportador</option></select>
+  <select x-model="merchantForm.category" @change="merchantForm.kind = ['farm','export','wholesale'].includes(appType(merchantForm.category).kind) ? 'wholesale' : 'retail'" class="w-full text-base p-2.5 border rounded-xl"><option value="">Elige el oficio del negocio</option><template x-for="t in applyTypes.slice(1)" :key="t.id"><option :value="t.id" x-text="t.icon + ' ' + t.label" :selected="merchantForm.category === t.id"></option></template></select>
   <div x-show="merchantForm.kind === 'wholesale'" class="space-y-1"><label class="block text-xs font-bold text-slate-600">¿Quién puede ver a este proveedor?</label><select x-model="merchantForm.audience" class="w-full text-base p-2.5 border rounded-xl"><option value="merchants">🏪 Solo comercios</option><option value="premium">⭐ Solo comercios Premium</option><option value="public">🌎 Comercios y clientes (todos)</option></select><p class="text-[10px] text-slate-500">Lo puedes cambiar cuando quieras desde la lista. Premium usa el plan Premium de cada comercio.</p></div>
   <input x-model="merchantForm.name" required maxlength="80" placeholder="Nombre del negocio" class="w-full text-base p-2.5 border rounded-xl">
   <textarea x-model="merchantForm.description" rows="2" placeholder="Descripción del comercio" class="w-full text-base p-2.5 border rounded-xl"></textarea>
@@ -3156,7 +3170,7 @@ body.admin-fullscreen > header {
 <button x-show="role === 'admin'" @click="activeTab = 'applications'" :class="activeTab === 'applications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">📝</span><span>Solicitudes</span><span x-show="pendingApps.length > 0" x-text="pendingApps.length" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center"></span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'publications'" :class="activeTab === 'publications' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-2 rounded-lg text-xs transition"><i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span>Aprobar</span><span x-show="pendingPublications > 0" class="absolute -top-0.5 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="pendingPublications"></span></button>
 <button x-show="false" @click="activeTab = 'merchant'" :class="activeTab === 'merchant' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Mi comercio</span></button>
-<button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-store text-lg mb-0.5"></i><span>Catálogo</span></button>
+<button x-show="role === 'seller'" @click="activeTab = 'catalog'" :class="activeTab === 'catalog' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5" x-text="biz.ic"></span><span>Catálogo</span></button>
 <button x-show="role === 'admin'" @click="activeTab = 'dashboard'" class="flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[11px] font-bold text-slate-600 leading-tight"><span x-text="'🛵 ' + v2Counts.rOn + '/' + v2Counts.rAct"></span><span x-text="'🏪 ' + v2Counts.mAll"></span></button>
 <button x-show="false" @click="activeTab = 'dishes'" :class="activeTab === 'dishes' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><i class="fa-solid fa-burger text-lg mb-0.5"></i><span>Menú / Platos</span></button>
 <button x-show="role === 'seller' && isSupplier" @click="activeTab = 'chats'" :class="activeTab === 'chats' ? 'text-brand-600 font-bold' : 'text-slate-400'" class="relative flex flex-col items-center py-1 px-3 rounded-lg text-xs transition"><span class="text-lg mb-0.5">✉️</span><span>Mensajes</span><span x-show="chatUnread > 0" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5" x-text="chatUnread"></span></button>
@@ -3349,7 +3363,7 @@ body.admin-fullscreen > header {
 </template>
 </div></div></template>
 <template x-if="searchResults.dishes.length > 0"><div>
-<h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Platos</h4>
+<h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Productos</h4>
 <div class="space-y-1.5">
 <template x-for="dish in searchResults.dishes" :key="dish.id">
 <button @click="showSearchModal = false; openSellModal(dish)" class="w-full flex justify-between items-center p-2.5 bg-slate-50 hover:bg-brand-50 border border-slate-200 rounded-xl text-left">
@@ -3611,7 +3625,7 @@ const dish = this.sellDish;
 if (!dish) return;
 const qty = Math.max(1, Math.floor(Number(this.sellQty)) || 1);
 const price = parseFloat(dish.price) || 0;
-this.history.unshift({ id: Date.now().toString(), type: 'sale', description: 'Venta: ' + qty + ' x ' + dish.name, amount: price * qty, qty: qty, cost: this.calculateDishCost(dish) * qty, date: new Date().toISOString() });
+this.history.unshift({ id: Date.now().toString(), merchantId: this.role === 'seller' ? this.selectedMerchantId : '', type: 'sale', description: 'Venta: ' + qty + ' x ' + dish.name, amount: price * qty, qty: qty, cost: this.calculateDishCost(dish) * qty, date: new Date().toISOString() });
 this.saveHistory();
 this.showSellModal = false;
 this.showNotification(qty + ' x ' + dish.name + ' vendido(s) (+ ' + this.formatMoney(price * qty) + ')');
@@ -3625,7 +3639,7 @@ get salesByProduct() {
 const now = new Date();
 const f = this.prodFilter;
 const map = {};
-this.history.forEach(item => {
+this.myHistory.forEach(item => {
 if (item.type !== 'sale') return;
 const d = new Date(item.date);
 if (f === 'today' && d.toDateString() !== now.toDateString()) return;
@@ -3652,7 +3666,7 @@ return this.salesByProduct.reduce((acc, p) => ({ units: acc.units + p.units, tot
 get todayExtra() {
 const todayStr = new Date().toDateString();
 let units = 0, profit = 0;
-this.history.forEach(item => {
+this.myHistory.forEach(item => {
 if (item.type === 'sale' && new Date(item.date).toDateString() === todayStr) {
 units += item.qty || 1;
 if (typeof item.cost === 'number') profit += item.amount - item.cost;
@@ -3679,7 +3693,7 @@ const q = this.normalizeText(this.searchQuery.trim());
 if (!q) return { ingredients: [], dishes: [], history: [], total: 0 };
 const ingredients = this.ingredients.filter(i => this.normalizeText(i.name).includes(q));
 const dishes = this.dishes.filter(d => this.normalizeText(d.name).includes(q) || (d.recipe || []).some(r => this.normalizeText(this.getIngredientName(r.ingredientId)).includes(q)));
-const history = this.history.filter(h => this.normalizeText(h.description).includes(q)).slice(0, 20);
+const history = this.myHistory.filter(h => this.normalizeText(h.description).includes(q)).slice(0, 20);
 return { ingredients, dishes, history, total: ingredients.length + dishes.length + history.length };
 },
 ingredients: [],
@@ -4759,7 +4773,14 @@ if (act && (!this.orderSent || act.createdAt !== this.orderSent.createdAt)) { th
 get currentOrder() { if (!this.orderSent) return null; return this.myOrders.find(x => x.createdAt === this.orderSent.createdAt) || (this.orderLive && this.orderLive.createdAt === this.orderSent.createdAt ? this.orderLive : null) || this.orderSent; },
 get remainingSecs() { const o = this.currentOrder; if (!o) return 0; return Math.max(0, Math.ceil(((o.etaAt || (o.createdAt + 900000)) - this.nowTs) / 1000)); },
 get etaMinutes() { return Math.ceil(this.remainingSecs / 60); },
-get biz() { const m = this.sellerMerchantRec; const t = m ? this.appType(m.category) : {}; return window.GOLOSA_BIZ[t.kind] || window.GOLOSA_BIZ.food; },
+get biz() { const m = this.sellerMerchantRec; const t = m ? this.appType(m.category) : {}; return (m && window.GOLOSA_BIZ[m.category]) || window.GOLOSA_BIZ[t.kind] || window.GOLOSA_BIZ.generic; },
+// Cada vendedor ve solo los movimientos de su propio comercio
+get myHistory() {
+if (this.role !== 'seller') return this.history;
+const mid = this.selectedMerchantId;
+const old = new Set(this.orders.filter(o => o.merchantId === mid).map(o => 'Pedido en línea: ' + this.itemsText(o) + ' (' + o.customerName + ')'));
+return this.history.filter(h => h.merchantId ? h.merchantId === mid : old.has(h.description));
+},
     attrText(p) { return Object.values((p && p.attrs) || {}).filter(Boolean).join(' · '); },
     get sellerMerchantRec() { return (this.merchants || []).find(x => x.id === this.selectedMerchantId) || null; },
 get heroPhoto() { const m = this.sellerMerchantRec; return (this.cfg && this.cfg.sellerPhoto) || (m && (m.cover || m.tempCover)) || ''; },
@@ -5184,7 +5205,7 @@ get pendingOrders() { return this.orders.filter(o => o.status === 'pending' && (
 get confirmedToday() { const t = new Date().toDateString(); return this.orders.filter(o => (o.status === 'confirmed' || o.status === 'on_the_way' || o.status === 'delivered') && (this.role !== 'seller' || this.v2Own(o)) && new Date(o.confirmedAt || o.createdAt).toDateString() === t); },
 get liquidation() {
 const t = new Date().toDateString();
-const counter = this.history.filter(h => h.type === 'sale' && !String(h.description).startsWith('Pedido en línea') && new Date(h.date).toDateString() === t).reduce((a, h) => a + h.amount, 0);
+const counter = this.myHistory.filter(h => h.type === 'sale' && !String(h.description).startsWith('Pedido en línea') && new Date(h.date).toDateString() === t).reduce((a, h) => a + h.amount, 0);
 const online = this.confirmedToday.reduce((a, o) => a + o.total, 0);
 return { counter, online, total: counter + online };
 },
@@ -5196,7 +5217,7 @@ try { window.FB.markFirstOrder(o.phone, o.total).catch(() => {}); } catch (e) {}
 let cost = 0;
 (o.items || []).forEach(i => { const d = this.dishes.find(x => x.name === i.name); if (d) cost += this.calculateDishCost(d) * i.qty; });
 const units = (o.items || []).reduce((a, i) => a + i.qty, 0) || 1;
-this.history.unshift({ id: Date.now().toString(), type: 'sale', description: 'Pedido en línea: ' + this.itemsText(o) + ' (' + o.customerName + ')', amount: o.total, qty: units, cost: cost, date: new Date().toISOString() });
+this.history.unshift({ id: Date.now().toString(), merchantId: o.merchantId, type: 'sale', description: 'Pedido en línea: ' + this.itemsText(o) + ' (' + o.customerName + ')', amount: o.total, qty: units, cost: cost, date: new Date().toISOString() });
 this.saveHistory();
 this.showNotification('Pedido confirmado y cobrado');
 },
@@ -5388,7 +5409,7 @@ if (index !== -1) this.ingredients[index] = { ...this.ingredientForm, id: this.e
 } else {
 const newIng = { ...this.ingredientForm, id: Date.now().toString(), purchaseDate: new Date().toISOString() };
 this.ingredients.push(newIng);
-this.history.unshift({ id: Date.now().toString() + '_h', type: 'expense', description: 'Compra: ' + newIng.name, amount: parseFloat(newIng.totalCost) || 0, date: newIng.purchaseDate });
+this.history.unshift({ id: Date.now().toString() + '_h', merchantId: this.role === 'seller' ? this.selectedMerchantId : '', type: 'expense', description: 'Compra: ' + newIng.name, amount: parseFloat(newIng.totalCost) || 0, date: newIng.purchaseDate });
 this.saveHistory();
 }
 this.saveIngredients();
@@ -5483,7 +5504,7 @@ return Math.round(((dish.price - this.calculateDishCost(dish)) / dish.price) * 1
 
 openQuickSaleModal() { this.showQuickSaleModal = true; },
 quickSell(dish) {
-this.history.unshift({ id: Date.now().toString(), type: 'sale', description: 'Venta: ' + dish.name, amount: parseFloat(dish.price), qty: 1, cost: this.calculateDishCost(dish), date: new Date().toISOString() });
+this.history.unshift({ id: Date.now().toString(), merchantId: this.role === 'seller' ? this.selectedMerchantId : '', type: 'sale', description: 'Venta: ' + dish.name, amount: parseFloat(dish.price), qty: 1, cost: this.calculateDishCost(dish), date: new Date().toISOString() });
 this.saveHistory();
 this.showNotification('Venta de ' + dish.name + ' registrada (+ ' + this.formatMoney(dish.price) + ')');
 },
@@ -5495,7 +5516,7 @@ this.showNotification('Registro eliminado');
 },
 get filteredHistory() {
 const now = new Date();
-return this.history.filter(item => {
+return this.myHistory.filter(item => {
 const d = new Date(item.date);
 if (this.historyFilter === 'today') return d.toDateString() === now.toDateString();
 if (this.historyFilter === 'week') return d >= new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
@@ -5506,7 +5527,7 @@ return true;
 get todayStats() {
 const todayStr = new Date().toDateString();
 let sales = 0, expenses = 0;
-this.history.forEach(item => {
+this.myHistory.forEach(item => {
 if (new Date(item.date).toDateString() === todayStr) {
 if (item.type === 'sale') sales += item.amount;
 if (item.type === 'expense') expenses += item.amount;
@@ -6679,13 +6700,13 @@ const pubWatch = (name, pred, cb) => {
 F.watchMerchants = cb => W(() => {
   if (scope.role === "seller" && scope.merchantId) return snap(doc(db, "merchants", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []));
   if (scope.role === "admin" || scope.role === "rider") return snap(collection(db, "merchants"), s => cb(toList(s)));
-  return pubWatch("merchants", m => m.kind !== "wholesale" && !m.audience, cb); // clientes: solo comercios públicos
+  return pubWatch("merchants", m => m.kind !== "wholesale", cb); // clientes: solo comercios públicos
 });
 F.watchMerchantProducts = cb => W(() => {
   if (scope.role === "seller") return snap(query(collection(db, "merchantProducts"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)));
   if (scope.role === "rider") { cb([]); return NOOP; }
   if (scope.role === "admin") return snap(collection(db, "merchantProducts"), s => cb(toList(s)));
-  return pubWatch("merchantProducts", p => !p.wholesale && !p.audience, cb); // clientes: solo productos públicos
+  return pubWatch("merchantProducts", p => !p.wholesale, cb); // clientes: solo productos públicos
 });
 F.watchPhotoRequests = cb => W(() => {
   if (scope.role === "seller") return snap(query(collection(db, "merchantPhotoRequests"), where("merchantId", "==", scope.merchantId)), s => cb(toList(s)));
