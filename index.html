@@ -1307,12 +1307,12 @@ body.admin-fullscreen > header {
 <p class="text-xs text-center text-brand-100">Pide una clave temporal. Te la enviarán por WhatsApp si tu cuenta está registrada.</p>
 <input type="text" x-model="recKey" autocapitalize="off" :placeholder="recKind === 'rider' ? 'Tu número de usuario' : 'Tu número de celular'" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <button @click="recoverRequest()" class="w-full bg-emerald-400 text-slate-900 font-bold py-3 rounded-xl">Pedir clave temporal</button>
-<template x-if="recKind === 'customer'"><div class="space-y-2 bg-white/10 rounded-2xl p-3"><p class="text-xs text-center text-brand-100">¿Ya recibiste la clave temporal?</p>
+<template x-if="false"><div class="space-y-2 bg-white/10 rounded-2xl p-3"><p class="text-xs text-center text-brand-100">¿Ya recibiste la clave temporal?</p>
 <input type="text" x-model="recCode" autocapitalize="characters" placeholder="Clave temporal" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="password" x-model="recNew1" placeholder="Nueva clave (mín. 4)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="password" x-model="recNew2" placeholder="Repite la nueva clave" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <button @click="recoverUse()" class="w-full bg-white text-brand-700 font-bold py-3 rounded-xl">Entrar con la clave temporal</button></div></template>
-<p x-show="recKind === 'rider'" class="text-[11px] text-center text-brand-100">Cuando la recibas, entra con tu usuario y esa clave: te pedirá crear una nueva.</p>
+<p x-show="recKind === 'rider'" class="text-[11px] text-center text-brand-100">El administrador te contactará para darte un acceso nuevo.</p>
 <p class="text-xs text-amber-200 text-center" x-text="recMsg || authError"></p>
 <button @click="goAuth('home')" class="w-full text-xs text-brand-100 underline">Volver</button>
 </div></template>
@@ -3848,11 +3848,9 @@ const kind = this.recKind, key = kind === 'rider' ? this.riderNorm(this.recKey) 
 if (!key) { this.recMsg = 'Escribe tu ' + (kind === 'rider' ? 'número de usuario' : 'celular'); return; }
 try {
 if (window.FB.SECURE) { const r = await window.FB.api('reqReset', { kind: kind, key: key }); this.recMsg = r.ok ? '✅ Solicitud enviada. Cuando te manden la clave temporal vuelve aquí.' : (r.msg || 'No se pudo enviar'); return; }
-const prof = kind === 'rider' ? await window.FB.getRider(key) : await window.FB.getCustomer(key);
-if (!prof) { this.recMsg = 'No encontramos una cuenta con ese dato. Si es tu primera vez, regístrate.'; return; }
-if (kind === 'rider' && prof.active === false) { this.recMsg = 'Tu usuario está desactivado. Habla con el administrador'; return; }
-await window.FB.addReset(kind + '_' + key, { kind: kind, key: key, name: prof.name, phone: prof.phone || '', status: 'pending', at: Date.now() });
-this.recMsg = '✅ Solicitud enviada. Cuando te manden la clave temporal vuelve aquí.';
+if (kind === 'customer' && await window.FB.sendCustomerReset(key)) { this.recMsg = '✅ Te enviamos un enlace a tu correo para crear una clave nueva. Revisa también Spam.'; return; }
+await window.FB.addReset(kind + '_' + key, { kind: kind, key: key, name: (kind === 'rider' ? 'Repartidor ' : 'Cliente ') + key, phone: kind === 'rider' ? '' : key, status: 'pending', at: Date.now() });
+this.recMsg = '✅ Solicitud enviada. El administrador te contactará.';
 } catch (e) { this.recMsg = 'No se pudo enviar. Revisa Internet'; }
 },
 async recoverUse() {
@@ -3868,13 +3866,9 @@ this.saveCustLocal(); window.FB.updateReset('customer_' + key, { status: 'used',
 this.recCode = ''; this.recNew1 = ''; this.recNew2 = ''; this.recMsg = ''; this.startCustomer();
 },
 async resetGenerate(r) {
-const code = this.genCode();
-try {
-if (r.kind === 'rider') { await window.FB.updateRiderAuth(r.key, { hash: await this.riderHash(r.key, code), mustChange: true, resetAt: Date.now() }); await window.FB.updateReset(r.id, { status: 'done', doneAt: Date.now() }); }
-else await window.FB.updateReset(r.id, { status: 'ready', tempHash: await this.sha('rec:' + r.key + ':' + code), readyAt: Date.now() });
-const ph = String(r.phone || r.key).replace(/\D/g, ''), full = ph.length === 8 ? '504' + ph : ph;
-this.recShown = { name: r.name, code: code, wa: 'https://wa.me/' + full + '?text=' + encodeURIComponent('Golosa: tu clave temporal es ' + code + (r.kind === 'rider' ? '. Entra con tu usuario #' + r.key + ' y crea una nueva.' : '. Úsala en "Olvidé mi clave" y crea una nueva. Vence en 48 horas.')) };
-} catch (e) { this.showNotification('No se pudo generar. Revisa Internet'); }
+const ph = String(r.phone || (r.kind === 'customer' ? r.key : '')).replace(/\D/g, ''), full = ph.length === 8 ? '504' + ph : ph;
+if (full) window.open('https://wa.me/' + full + '?text=' + encodeURIComponent('Golosa: recibimos tu solicitud de acceso.'), '_blank');
+try { await window.FB.updateReset(r.id, { status: 'done', doneAt: Date.now() }); this.showNotification('Solicitud atendida'); } catch (e) { this.showNotification('No se pudo actualizar. Revisa Internet'); }
 },
 async sellerHashNow() { try { const a = await window.FB.getAuthCfg(); return (a && a.sellerHash) || this.SELLER_HASH; } catch (e) { return this.SELLER_HASH; } },
 async sellerResetTemp() { const c = this.genCode(); try { await window.FB.setAuthCfg({ sellerHash: await this.sha(c) }); this.sellerTemp = c; } catch (e) { this.showNotification('No se pudo generar. Revisa Internet'); } },
@@ -3959,7 +3953,7 @@ async savePayment(rid, rname, type, form) {
 const amount = Number(form.amount);
 if (!(amount > 0)) { form.msg = 'Escribe la cantidad en números'; return false; }
 if (!form.receipt) { form.msg = 'Adjunta la foto del recibo de pago'; return false; }
-try { await window.FB.addPayment({ riderId: rid, riderName: rname, type: type, amount: amount, receipt: form.receipt, at: Date.now(), by: this.role === 'rider' ? this.riderName : (this.sellerName || 'Vendedora') }); form.amount = ''; form.receipt = ''; form.msg = ''; this.showNotification('Pago registrado ✅'); return true; }
+try { await window.FB.addPayment({ riderId: rid, riderName: rname, type: type, amount: amount, receipt: form.receipt, merchantId: this.role === 'seller' ? window.FB.getScope().merchantId : '', at: Date.now(), by: this.role === 'rider' ? this.riderName : (this.sellerName || 'Vendedora') }); form.amount = ''; form.receipt = ''; form.msg = ''; this.showNotification('Pago registrado ✅'); return true; }
 catch (e) { form.msg = 'No se pudo guardar. Revisa Internet'; return false; }
 },
 async sellerPay() { const r = this.riders.find(x => x.id === this.payForm.riderId); if (!r) { this.payForm.msg = 'Elige un repartidor'; return; } await this.savePayment(r.id, r.name, this.payForm.type, this.payForm); },
@@ -4428,8 +4422,9 @@ async clientSubmit() {
       if (await window.FB.getCustomerLogin(keys[n])) usados.push(campos[n]);
     }
     if (usados.length) throw new Error('Ya hay una cuenta con este ' + usados.join(' y ') + '. Si es tuya, inicia sesión; si no, toca «Atrás» y cámbialo.');
-    const uid = await window.FB.createAccess(username, a.pass);
-    await window.FB.loginStaff(username, a.pass);
+    const authEmail = /^\S+@\S+\.\S+$/.test(email) ? email : '';
+    const uid = await window.FB.createAccess(authEmail || username, a.pass);
+    await window.FB.loginStaff(authEmail || username, a.pass);
     await window.FB.bindRole(uid, { role: 'customer', username: username });
     this.cust = {
       uid: uid, name: a.name.trim(), phone: phone, username: username, email: email,
@@ -4441,7 +4436,7 @@ async clientSubmit() {
       address: this.cust.address, refs: this.cust.refs, lat: this.cust.lat, lng: this.cust.lng,
       deliveryPhone: dph, createdAt: Date.now()
     });
-    for (const key of keys) await window.FB.setCustomerLogin(key, { uid: uid, username: username, createdAt: Date.now() });
+    for (const key of keys) await window.FB.setCustomerLogin(key, Object.assign({ uid: uid, username: username, createdAt: Date.now() }, authEmail ? { authEmail: authEmail } : {}));
     try { localStorage.setItem('sabor_customer', JSON.stringify(this.cust)); } catch (e) {}
     if (window.FB.setScope) window.FB.setScope({ role: 'customer' });
     this.startCustomer();
@@ -4545,7 +4540,7 @@ async unifiedEnter() {
         if (lookup) break;
       }
       if (lookup && lookup.username) {
-        await window.FB.loginStaff(lookup.username, this.authPass);
+        await window.FB.loginStaff(lookup.authEmail || lookup.username, this.authPass);
         const r = await window.FB.myRole();
         if (!r || r.role !== 'customer') throw new Error('Esta cuenta no tiene perfil de cliente.');
         const profile = await window.FB.findCustomerByUid(r.uid);
@@ -4857,7 +4852,7 @@ if (added.length) { this.showNotification('🎁 ¡Tienes una oferta nueva!'); tr
 },
 startStaff() {
 try { if (window.FB) this.fbInit(); } catch (e) {}
-try { if (this.role === 'admin' && window.FB && window.FB.ensureAudience) window.FB.ensureAudience().then(r => { if (r && !r.skipped && (r.merchants || r.products)) this.showNotification('✅ Visibilidad preparada: ' + r.merchants + ' comercios, ' + r.products + ' productos'); }).catch(e => console.warn('ensureAudience', e)); } catch (e) {}
+try { if (this.role === 'admin' && window.FB && window.FB.ensureAudience) window.FB.migrateSecurity().then(() => window.FB.ensureAudience()).then(r => { if (r && !r.skipped && (r.merchants || r.products)) this.showNotification('✅ Visibilidad preparada: ' + r.merchants + ' comercios, ' + r.products + ' productos'); }).catch(e => console.warn('ensureAudience', e)); } catch (e) {}
 try { this.audioCtx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)(); this.audioCtx.resume(); } catch (e) {}
 try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
 if (window.FB) this.unsubs.push(window.FB.watchOrders((list, added) => {
@@ -5718,7 +5713,8 @@ async v2NewCode(o, silent) {
   try {
     const code = String(Math.floor(1000 + Math.random() * 9000));
     const h = await this.sha('dc:' + o.createdAt + ':' + code);
-    await window.FB.updateOrder(o.id, { delCodeH: h, delCodeAt: Date.now() });
+    await window.FB.setDeliveryCode(o.id, code);
+    await window.FB.updateOrder(o.id, { delCodeH: h, delCodeAt: Date.now(), codeDoc: true });
     try { localStorage.setItem('golosa_dc_' + o.createdAt, code); } catch (e) {}
     this.v2CodeTick++;
     if (!silent) this.showNotification('🔐 Nuevo código generado');
@@ -5729,11 +5725,9 @@ async riderDeliver(o) {
   if (o.delCodeH) {
     const code = String((this.codeIn && this.codeIn[o.id]) || '').trim();
     if (!/^\d{4}$/.test(code)) { this.showNotification('🔐 Pídele al cliente su código de 4 dígitos y escríbelo en «Mi ruta»'); this.riderTab = 'mine'; return; }
-    let h = ''; try { h = await this.sha('dc:' + o.createdAt + ':' + code); } catch (e) {}
-    if (h !== o.delCodeH) { this.showNotification('❌ Código incorrecto. Pídeselo de nuevo al cliente'); return; }
   }
-  try { const deliveredAt = Date.now(); await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt, deliveredBy: this.riderName, codeOk: !!o.delCodeH, platformCommission: Number(o.total || 0) * (Number(o.merchantCommissionPct) || 0) / 100, weeklyFeeStatus: 'accrued' }); this.showNotification('Pedido entregado ✅'); if (this.codeIn) this.codeIn[o.id] = ''; }
-  catch (e) { this.showNotification('No se pudo marcar. Revisa Internet'); }
+  try { const deliveredAt = Date.now(); await window.FB.updateOrder(o.id, { status: 'delivered', deliveredAt, deliveredBy: this.riderName, codeOk: !!o.delCodeH, codeTry: String((this.codeIn && this.codeIn[o.id]) || '').trim(), platformCommission: Number(o.total || 0) * (Number(o.merchantCommissionPct) || 0) / 100, weeklyFeeStatus: 'accrued' }); this.showNotification('Pedido entregado ✅'); if (this.codeIn) this.codeIn[o.id] = ''; }
+  catch (e) { this.showNotification(e && e.code === 'permission-denied' && o.delCodeH ? '❌ Código incorrecto. Pídeselo de nuevo al cliente' : 'No se pudo marcar. Revisa Internet'); }
 },
 async riderAccept(o) {
   if (this.riderBusy) return;
@@ -6303,7 +6297,7 @@ v2TickCust(alerts) {
       if (o.pickedAt && !b.p) { v2Play('msg'); this.showNotification('🛵 ¡Tu pedido va en camino! Ya puedes ver al repartidor'); v2Notify('🛵 Tu pedido va en camino', 'Ya puedes ver al repartidor en el mapa', 'p' + o.id); }
       if (o.status === 'delivered' && b.s !== 'delivered') { v2Play('msg'); v2Notify('🎉 Pedido entregado', '¡Buen provecho!', 'd' + o.id); }
     }
-    if ((o.status === 'confirmed' || o.status === 'on_the_way') && !o.delCodeH && !V2.codeBusy[o.id]) this.v2NewCode(o, true);
+    if ((o.status === 'confirmed' || o.status === 'on_the_way') && (!o.delCodeH || !o.codeDoc) && !V2.codeBusy[o.id]) this.v2NewCode(o, true);
     if (o.status === 'on_the_way') {
       const me = Number.isFinite(o.custLat) ? [o.custLat, o.custLng] : (this.custGps ? [this.custGps.lat, this.custGps.lng] : null);
       if (me && Number.isFinite(o.riderLat) && this.v2Picked(o) && !o.arrivedAt && !V2.seen['near' + o.id] && this.distM(o.riderLat, o.riderLng, me[0], me[1]) < 300) {
@@ -6510,8 +6504,8 @@ async freightFinish(c) {
 </script>
 <script type="module">
 import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, getDoc, onSnapshot, query, where, runTransaction, deleteDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const FN_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 const SECURE = false; // ← cambiar a true cuando las Cloud Functions estén desplegadas (plan Blaze)
 const AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -6677,7 +6671,7 @@ F.watchOrders = cb => W(() => {
   const o = collection(db, "orders");
   if (scope.role === "customer") return multiWatch([query(o, where("custUid", "==", F.uid()))], cb, true);
   if (scope.role === "seller") return multiWatch([query(o, where("merchantId", "==", scope.merchantId))], cb, true);
-  if (scope.role === "rider") return multiWatch([query(o, where("riderId", "==", scope.riderId)), query(o, where("status", "==", "confirmed"))], cb, true);
+  if (scope.role === "rider") return multiWatch([collection(db, "orderOffers"), query(o, where("riderId", "==", scope.riderId))], cb, true);
   return multiWatch([o], cb, true);
 });
 F.watchMyOrders = (phone, cb) => W(() => {
@@ -6707,7 +6701,9 @@ F.watchReferrals = cb => W(() => {
 const pubWatch = (name, pred, cb) => {
   // No descargar colecciones completas para filtrar datos privados en el navegador.
   // Las reglas de Firestore deben autorizar únicamente documentos con audience == "public".
-  const q = query(collection(db, name), where("audience", "==", "public"));
+  const f = [where("audience", "==", "public")];
+  if (name === "merchantProducts") f.push(where("approval", "==", "approved"));
+  const q = query(collection(db, name), ...f);
   return snap(q, s => cb(toList(s).filter(pred)));
 };
 F.watchMerchants = cb => W(() => {
@@ -6740,7 +6736,8 @@ F.watchWholesalers = cb => W(() => {
 });
 F.watchWholesaleProducts = cb => W(() => {
   const m = collection(db, "merchantProducts");
-  const qs = [query(m, where("audience", "==", "merchants")), query(m, where("audience", "==", "public"), where("wholesale", "==", true)), query(m, where("audience", "==", "premium"))];
+  const ok = where("approval", "==", "approved");
+  const qs = [query(m, ok, where("audience", "==", "merchants")), query(m, ok, where("audience", "==", "public"), where("wholesale", "==", true)), query(m, ok, where("audience", "==", "premium"))];
   qs.forEach(q => SILENT.add(q));
   return multiWatch(qs, l => cb(l.filter(x => x.wholesale === true)), false);
 });
@@ -6763,13 +6760,15 @@ F.watchOffers = (phone, cb) => W(() => { let first = true; return snap(query(col
 F.watchSupport = (thread, cb) => W(() => snap(thread ? query(collection(db, "supportMsgs"), where("thread", "==", thread)) : collection(db, "supportMsgs"), s => cb(toList(s))));
 
 // --- Repartidores: copia pública mínima para los comercios (sin GPS, teléfono ni cuentas) ---
-const PUB = ["name", "online", "active", "zone", "vehicle", "photo"], lastPub = {};
+const PUB = ["name", "online", "active", "zone", "vehicle", "photo", "riderLat", "riderLng", "riderUpdatedAt"], lastPub = {}, lastGps = {};
 const pickPub = f => { const p = {}; PUB.forEach(k => { if (f && k in f) p[k] = f[k]; }); return p; };
 const _addRider = F.addRider;
 F.addRider = async (r, a) => { await _addRider(r, a); try { await setDoc(doc(db, "ridersPublic", r.id), pickPub(r)); } catch (e) {} };
 F.updateRider = async (id, f) => {
   await updateDoc(doc(db, "riders", id), f);
-  const p = pickPub(f), sig = JSON.stringify(p);
+  const p = pickPub(f);
+  if ("riderLat" in p) { if (Date.now() - (lastGps[id] || 0) < 60000) { delete p.riderLat; delete p.riderLng; delete p.riderUpdatedAt; } else lastGps[id] = Date.now(); }
+  const sig = JSON.stringify(p);
   if (Object.keys(p).length && lastPub[id] !== sig) { lastPub[id] = sig; try { await setDoc(doc(db, "ridersPublic", id), p, { merge: true }); } catch (e) {} }
 };
 const _delRider = F.deleteRider;
@@ -6942,6 +6941,57 @@ F.freightAccept = async o => {
 F.freightGps = (id, p) => setDoc(doc(db, "freightTracking", id), p);
 F.freightFinish = async id => { await updateDoc(doc(db, "freightContracts", id), {status:"delivered", deliveredAt:Date.now()}); await deleteDoc(doc(db, "freightTracking", id)); };
 
+
+// --- Seguridad sin Cloud Functions ---
+F.sendCustomerReset = async key => {
+  const d = new TextEncoder().encode('golosa-customer-login:' + key);
+  const hex = [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const s = await getDoc(doc(db, "customerLogins", hex));
+  if (!s.exists() || !s.data().authEmail) return false;
+  await sendPasswordResetEmail(auth, s.data().authEmail); return true;
+};
+F.setDeliveryCode = (id, code) => setDoc(doc(db, "deliveryCodes", id), { code, custUid: auth.currentUser.uid });
+F.addOrder = async o => {
+  const ref = doc(collection(db, "orders")), b = writeBatch(db);
+  let code = ""; try { code = localStorage.getItem("golosa_dc_" + o.createdAt) || ""; } catch (e) {}
+  b.set(ref, code ? { ...o, codeDoc: true } : o);
+  if (code) b.set(doc(db, "deliveryCodes", ref.id), { code, custUid: auth.currentUser.uid });
+  await b.commit(); return ref;
+};
+const OFFER = ["merchantId","merchantName","merchantZone","merchantLat","merchantLng","status","items","total","riderPay","createdAt","confirmedAt","readyAt","prepMinutes","etaAt","wholesale"];
+const putOffer = (id, d) => {
+  if (d.status !== "confirmed" || d.riderId) return deleteDoc(doc(db, "orderOffers", id));
+  const p = { customerName: "un cliente", address: "Se muestra al aceptar" };
+  OFFER.forEach(k => { if (d[k] !== undefined) p[k] = d[k]; });
+  return setDoc(doc(db, "orderOffers", id), p);
+};
+const syncOffer = async id => {
+  if (scope.role !== "seller" && scope.role !== "admin") return;
+  try { const s = await getDoc(doc(db, "orders", id)); if (s.exists()) await putOffer(id, s.data()); } catch (e) { console.warn("orderOffers", e); }
+};
+const _upd = F.updateOrder, _st = F.setOrderStatus;
+F.updateOrder = async (id, f) => { await _upd(id, f); if (["status","riderId","riderPay","prepMinutes"].some(k => k in f)) await syncOffer(id); };
+F.setOrderStatus = async (id, s, by) => { await _st(id, s, by); await syncOffer(id); };
+F.acceptOrder = async (id, f) => {
+  try { await updateDoc(doc(db, "orders", id), f); } catch (e) { if (e.code === "permission-denied") throw new Error("tomado"); throw e; }
+  try { await deleteDoc(doc(db, "orderOffers", id)); } catch (e) {}
+};
+const _prod = F.saveMerchantProduct;
+F.saveMerchantProduct = async (id, data) => {
+  if (data.merchantId && !data.audience) {
+    const m = await getDoc(doc(db, "merchants", data.merchantId));
+    data = { ...data, audience: (m.exists() && m.data().audience) || "public" };
+    if (scope.role === "admin" && !data.approval) data.approval = "approved";
+  }
+  return _prod(id, data);
+};
+F.migrateSecurity = async () => {
+  const flag = doc(db, "config", "securityMigration");
+  if ((await getDoc(flag)).exists()) return;
+  for (const d of (await getDocs(collection(db, "merchantProducts"))).docs) if (!d.data().approval) await updateDoc(d.ref, { approval: "approved" });
+  for (const d of (await getDocs(query(collection(db, "orders"), where("status", "==", "confirmed")))).docs) await putOffer(d.id, d.data());
+  await setDoc(flag, { at: Date.now() });
+};
 
 // Antes de cualquier lectura/escritura puntual, asegura que haya una sesión (anónima para clientes).
 Object.keys(F).forEach(k => {
