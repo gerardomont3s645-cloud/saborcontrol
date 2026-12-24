@@ -4397,7 +4397,18 @@ treeAllows(m) { const c = m && m.category; if (!c) return true; const A = this.t
 treePub(id, v) { this.treeAcc.pub[id] = v; },
 treeSee(v, p) { const a = this.treeAcc.see[v] || []; this.treeAcc.see[v] = a.includes(p) ? a.filter(x => x !== p) : a.concat(p); },
 async treeSave() { try { await window.FB.saveTreeAccess(JSON.parse(JSON.stringify(this.treeAcc))); this.showNotification('✅ Visibilidad guardada'); } catch (e) { this.showNotification('No se pudo guardar. Revisa Internet'); } },
-apGps() { if (!navigator.geolocation) { this.apply.msg = 'Este teléfono no permite ubicación'; return; } navigator.geolocation.getCurrentPosition(p => { this.apply.lat = p.coords.latitude; this.apply.lng = p.coords.longitude; this.apply.msg = ''; }, () => { this.apply.msg = 'No se pudo obtener tu ubicación. Activa el GPS y da permiso'; }, { enableHighAccuracy: true, timeout: 15000 }); },
+apGps() {
+  const a = this.apply;
+  const manual = ' Puedes crear tu cuenta sin ella: el repartidor usará tu dirección y referencias.';
+  if (!navigator.geolocation) { a.msg = 'Este teléfono no permite ubicación.' + manual; return; }
+  a.msg = 'Buscando tu ubicación…';
+  const ok = p => { a.lat = p.coords.latitude; a.lng = p.coords.longitude; a.msg = ''; };
+  const fail = e => { a.msg = (e && e.code === 1 ? 'El permiso de ubicación está bloqueado. Actívalo para este sitio en los ajustes del navegador.' : 'No se pudo obtener tu ubicación. Revisa que el GPS esté encendido y vuelve a tocar el botón.') + manual; };
+  navigator.geolocation.getCurrentPosition(ok, e => {
+    if (e && e.code === 1) return fail(e);
+    navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 });
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+},
 apPhotos(e, f) { const list = (this.apply.extra[f.k] || []).slice(); const files = Array.from(e.target.files || []).slice(0, 6 - list.length); files.forEach(file => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); this.apply.extra[f.k] = (this.apply.extra[f.k] || []).concat(c.toDataURL('image/jpeg', 0.6)).slice(0, 6); }; im.src = r.result; }; r.readAsDataURL(file); }); e.target.value = ''; },
 async clientSubmit() {
   const a = this.apply; a.msg = '';
@@ -4412,9 +4423,11 @@ async clientSubmit() {
   try {
     await window.FB.ensureAnon();
     const keys = await Promise.all([username, email, phone].map(v => this.sha('golosa-customer-login:' + v)));
-    for (const key of keys) {
-      if (await window.FB.getCustomerLogin(key)) throw new Error('Ese usuario, correo o celular ya está registrado.');
+    const campos = ['usuario', 'correo', 'celular'], usados = [];
+    for (let n = 0; n < keys.length; n++) {
+      if (await window.FB.getCustomerLogin(keys[n])) usados.push(campos[n]);
     }
+    if (usados.length) throw new Error('Ya hay una cuenta con este ' + usados.join(' y ') + '. Si es tuya, inicia sesión; si no, toca «Atrás» y cámbialo.');
     const uid = await window.FB.createAccess(username, a.pass);
     await window.FB.loginStaff(username, a.pass);
     await window.FB.bindRole(uid, { role: 'customer', username: username });
