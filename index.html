@@ -6151,7 +6151,8 @@ async riderChangePass() {
 // ---------- Administrador: crear accesos ----------
 v2RoleOf(kind, id) { return (this.userRoles || []).find(r => kind === 'merchant' ? (r.role === 'merchant' && r.merchantId === id) : (r.role === 'rider' && r.riderId === id)) || null; },
 v2SlugUser(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 24); },
-v2AccessErr(e) { const c = e && e.code || ''; if (c === 'auth/email-already-in-use') return 'Ese usuario ya existe. Elige otro nombre de usuario'; if (c === 'auth/weak-password') return 'La contraseña es muy débil (mínimo 6 caracteres)'; if (c === 'auth/operation-not-allowed') return 'Activa «Correo electrónico/contraseña» en Firebase → Authentication'; if (c === 'permission-denied') return 'Sin permiso. Entra con tu cuenta de administrador de Firebase'; return 'No se pudo crear el acceso: ' + (c || (e && e.message) || 'error'); },
+v2AccessErr(e) {
+  if (e && e.code === 'golosa/timeout') return 'El servidor no respondió. Revisa tu internet, recarga la app y verifica si el acceso ya se creó antes de repetir.'; const c = e && e.code || ''; if (c === 'auth/email-already-in-use') return 'Ese usuario ya existe. Elige otro nombre de usuario'; if (c === 'auth/weak-password') return 'La contraseña es muy débil (mínimo 6 caracteres)'; if (c === 'auth/operation-not-allowed') return 'Activa «Correo electrónico/contraseña» en Firebase → Authentication'; if (c === 'permission-denied') return 'Sin permiso. Entra con tu cuenta de administrador de Firebase'; return 'No se pudo crear el acceso: ' + (c || (e && e.message) || 'error'); },
 async adminCreateMerchantAccess(m) {
   if (this.role !== 'admin' || this.v2Auth !== 'fb') { this.showNotification('Entra con tu cuenta de administrador de Firebase para crear accesos'); return; }
   const user = String(window.prompt('Usuario para «' + m.name + '» (letras, números y puntos, sin espacios):', this.v2SlugUser(m.name)) || '').trim().toLowerCase();
@@ -6999,6 +7000,15 @@ Object.keys(F).forEach(k => {
   if (typeof f === "function" && !/^(watch|setScope|getScope|uid|currentEmail|isAdminUid|ensureAnon|loginStaff|myRole|signOutUser|createAccess|changeMyPassword|setFirstPassword|googleSign|api$)/.test(k)) F[k] = (...a) => ensureAnon().then(() => f(...a));
 });
 
+// Límite de espera: sin él, una conexión colgada deja los botones bloqueados para siempre.
+["createAccess","bindRole","deleteRole","addRider","saveMerchant","saveMerchantPrivate","updateApplication","migrate"].forEach(k => {
+  const f = F[k]; if (typeof f !== "function") return;
+  F[k] = (...a) => {
+    let t; const limit = new Promise((_, no) => { t = setTimeout(() => no(Object.assign(new Error("Sin respuesta del servidor"), { code: "golosa/timeout" })), k === "migrate" ? 120000 : 25000); });
+    return Promise.race([f(...a), limit]).finally(() => clearTimeout(t));
+  };
+});
+
 window.dispatchEvent(new Event("fb-ready"));
 </script>
 <script>
@@ -7122,5 +7132,14 @@ window.golosaSmartSearch=function(){return{
  pick(x){var me=this,m=(this.merchants||[]).find(function(y){return y.id===x.p.merchantId;});if(!m)return;me.open=false;if(me.customerView==='catalog'&&me.selectedMerchantId===m.id){me.$nextTick(function(){var it=(me.visibleMenu||[]).find(function(y){return y.id===x.p.id;});if(it&&x.avail)me.openItem(it);});return;}me.selectCustomerMerchant(m);me.$nextTick(function(){var it=(me.visibleMenu||[]).find(function(y){return y.id===x.p.id;});if(it&&x.avail)me.openItem(it);});}
 };};
 </script>
+<style>
+/* Encabezado de administración: que «Salir» no tape el título */
+header.golosa-admin-header-safe>div:first-child{gap:8px}
+header.golosa-admin-header-safe>div:first-child>div{min-width:0}
+header.golosa-admin-header-safe>div:first-child>div:last-child{flex:none}
+header.golosa-admin-header-safe .golosa-admin-brandmark{width:clamp(125px,38vw,220px)!important;height:56px;flex:0 1 auto;min-width:0}
+header.golosa-admin-header-safe h1{display:none}
+header.golosa-admin-header-safe p{font-size:11px;line-height:1.25}
+</style>
 </body>
 </html>
