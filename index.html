@@ -5877,6 +5877,9 @@ supUnreadTotal(kind) { this.supTick; if (this.role === 'rider' || this.role === 
 supAdminList() {
   this.supTick; const kind = this.supAdminTab;
   const src = kind === 'rider' ? (this.riders || []).map(r => ({ thread: 'rider_' + r.id, name: r.name || ('Repartidor ' + r.id), sub: '#' + r.id })) : (this.merchants || []).map(m => ({ thread: 'store_' + m.id, name: m.name, sub: m.zone || '' }));
+  // Conversaciones de cuentas que ya no están en la lista: también se muestran, para poder abrirlas y marcarlas como leídas
+  const known = new Set(src.map(t => t.thread));
+  (this.supAll || []).forEach(m => { const th = String(m.thread || ''); if (th.indexOf(kind + '_') !== 0 || known.has(th)) return; known.add(th); const u = this.supMsgsOf(th).filter(x => x.from !== 'admin').pop(); src.push({ thread: th, name: (u && u.name) || th, sub: 'cuenta anterior' }); });
   return src.map(t => { const ms = this.supMsgsOf(t.thread), last = ms[ms.length - 1]; return Object.assign({}, t, { last: last ? last.text : '', lastAt: last ? last.at : 0, unread: this.supUnread(t.thread) }); }).sort((a, b) => (b.unread - a.unread) || (b.lastAt - a.lastAt));
 },
 supOpenThread(t) { this.supThread = t; this.supMarkSeen(t); },
