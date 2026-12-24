@@ -6675,7 +6675,7 @@ F.watchOrders = cb => W(() => {
   const o = collection(db, "orders");
   if (scope.role === "customer") return multiWatch([query(o, where("custUid", "==", F.uid()))], cb, true);
   if (scope.role === "seller") return multiWatch([query(o, where("merchantId", "==", scope.merchantId))], cb, true);
-  if (scope.role === "rider") return multiWatch([collection(db, "orderOffers"), query(o, where("riderId", "==", scope.riderId))], cb, true);
+  if (scope.role === "rider") return later(async () => multiWatch([query(collection(db, "orderOffers"), where("cityKey", "==", await cityOf("riders", scope.riderId))), query(o, where("riderId", "==", scope.riderId))], cb, true));
   return multiWatch([o], cb, true);
 });
 F.watchMyOrders = (phone, cb) => W(() => {
@@ -6687,9 +6687,13 @@ F.watchMyOrders = (phone, cb) => W(() => {
   );
 });
 F.watchOrder = (id, cb) => W(() => snap(doc(db, "orders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null)));
+// --- Ciudad: debe coincidir con cityKey() de firestore.rules ---
+const cityKey = d => ((String(d && d.department || "").trim() || "Francisco Morazán") + "|" + (String(d && d.municipality || "").trim() || "Distrito Central")).toLowerCase();
+const cityOf = async (col, id) => { const s = await getDoc(doc(db, col, id)); return cityKey(s.exists() ? s.data() : null); };
+function later(start) { let un = null, dead = false; start().then(u => { if (dead) u(); else un = u; }).catch(e => err(e)); return () => { dead = true; if (un) un(); }; }
 F.watchRiders = cb => W(() => {
   if (openScope()) return snap(collection(db, "riders"), s => cb(toList(s)));
-  if (scope.role === "seller") return snap(collection(db, "ridersPublic"), s => cb(toList(s)));
+  if (scope.role === "seller" && scope.merchantId) return later(async () => snap(query(collection(db, "ridersPublic"), where("cityKey", "==", await cityOf("merchants", scope.merchantId))), s => cb(toList(s))));
   cb([]); return NOOP;
 });
 F.watchRider = (id, cb) => W(() => snap(doc(db, "riders", id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null)));
@@ -6712,7 +6716,13 @@ const pubWatch = (name, pred, cb) => {
 };
 F.watchMerchants = cb => W(() => {
   if (scope.role === "seller" && scope.merchantId) return snap(doc(db, "merchants", scope.merchantId), s => cb(s.exists() ? [{ id: s.id, ...s.data() }] : []));
-  if (scope.role === "admin" || scope.role === "rider") return snap(collection(db, "merchants"), s => cb(toList(s)));
+  if (scope.role === "admin") return snap(collection(db, "merchants"), s => cb(toList(s)));
+  if (scope.role === "rider") return later(async () => {
+    const m = collection(db, "merchants"), s = await getDoc(doc(db, "riders", scope.riderId)), r = s.exists() ? s.data() : {};
+    const qs = [query(m, where("audience", "==", "public"))];
+    if (r.department && r.municipality) qs.push(query(m, where("department", "==", r.department), where("municipality", "==", r.municipality)));
+    return multiWatch(qs, cb, false);
+  });
   return pubWatch("merchants", m => m.kind !== "wholesale", cb); // clientes: solo comercios públicos
 });
 F.watchMerchantProducts = cb => W(() => {
@@ -6767,13 +6777,13 @@ F.watchSupport = (thread, cb) => W(() => snap(thread ? query(collection(db, "sup
 const PUB = ["name", "online", "active", "zone", "vehicle", "photo", "riderLat", "riderLng", "riderUpdatedAt"], lastPub = {}, lastGps = {};
 const pickPub = f => { const p = {}; PUB.forEach(k => { if (f && k in f) p[k] = f[k]; }); return p; };
 const _addRider = F.addRider;
-F.addRider = async (r, a) => { await _addRider(r, a); try { await setDoc(doc(db, "ridersPublic", r.id), pickPub(r)); } catch (e) {} };
+F.addRider = async (r, a) => { await _addRider(r, a); try { await setDoc(doc(db, "ridersPublic", r.id), { ...pickPub(r), cityKey: cityKey(r) }); } catch (e) {} };
 F.updateRider = async (id, f) => {
   await updateDoc(doc(db, "riders", id), f);
   const p = pickPub(f);
   if ("riderLat" in p) { if (Date.now() - (lastGps[id] || 0) < 60000) { delete p.riderLat; delete p.riderLng; delete p.riderUpdatedAt; } else lastGps[id] = Date.now(); }
   const sig = JSON.stringify(p);
-  if (Object.keys(p).length && lastPub[id] !== sig) { lastPub[id] = sig; try { await setDoc(doc(db, "ridersPublic", id), p, { merge: true }); } catch (e) {} }
+  if (Object.keys(p).length && lastPub[id] !== sig) { lastPub[id] = sig; try { await setDoc(doc(db, "ridersPublic", id), { ...p, cityKey: await cityOf("riders", id) }, { merge: true }); } catch (e) { delete lastPub[id]; } }
 };
 const _delRider = F.deleteRider;
 F.deleteRider = async id => { await _delRider(id); try { await deleteDoc(doc(db, "ridersPublic", id)); } catch (e) {} };
@@ -6782,7 +6792,8 @@ F.deleteRider = async id => { await _delRider(id); try { await deleteDoc(doc(db,
 F.migrate = async () => {
   const out = { riders: 0, orders: 0, fees: 0 };
   const rs = await getDocs(collection(db, "riders"));
-  for (const d of rs.docs) { await setDoc(doc(db, "ridersPublic", d.id), pickPub(d.data()), { merge: true }); out.riders++; }
+  for (const d of rs.docs) { await setDoc(doc(db, "ridersPublic", d.id), { ...pickPub(d.data()), cityKey: cityKey(d.data()) }, { merge: true }); out.riders++; }
+  for (const d of (await getDocs(query(collection(db, "orders"), where("status", "==", "confirmed")))).docs) await putOffer(d.id, d.data());
   const ms = await getDocs(collection(db, "merchants")), hasDefault = ms.docs.some(d => d.id === "golosa-default");
   for (const d of ms.docs) { const x = d.data(), p = {}; ["feePerOrder", "feeResetAt", "feeHistory", "premiumUntil"].forEach(k => { if (x[k] !== undefined) p[k] = x[k]; }); if (Object.keys(p).length) { await setDoc(doc(db, "merchantPrivate", d.id), p, { merge: true }); out.fees++; } }
   if (hasDefault) { const os = await getDocs(collection(db, "orders")); for (const d of os.docs) { if (!d.data().merchantId) { await updateDoc(d.ref, { merchantId: "golosa-default" }); out.orders++; } } }
@@ -6963,10 +6974,11 @@ F.addOrder = async o => {
   await b.commit(); return ref;
 };
 const OFFER = ["merchantId","merchantName","merchantZone","merchantLat","merchantLng","status","items","total","riderPay","createdAt","confirmedAt","readyAt","prepMinutes","etaAt","wholesale"];
-const putOffer = (id, d) => {
+const putOffer = async (id, d) => {
   if (d.status !== "confirmed" || d.riderId) return deleteDoc(doc(db, "orderOffers", id));
   const p = { customerName: "un cliente", address: "Se muestra al aceptar" };
   OFFER.forEach(k => { if (d[k] !== undefined) p[k] = d[k]; });
+  p.cityKey = await cityOf("merchants", d.merchantId);
   return setDoc(doc(db, "orderOffers", id), p);
 };
 const syncOffer = async id => {
