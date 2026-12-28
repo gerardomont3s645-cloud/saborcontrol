@@ -56,7 +56,7 @@ var S=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
 var D={food:'Vendo comida y bebida',shop:'Vendo productos en mi tienda',tech:'Vendo o reparo tecnología',trade:'Ofrezco mi oficio y mis servicios',pro:'Atiendo como profesional',property:'Alquilo o vendo propiedades',vehicle:'Vendo vehículos o repuestos',event:'Ofrezco servicios para eventos',rental:'Renta de equipos y espacios',farm:'Vendo lo que cultivo o produzco',wholesale:'Vendo en cantidad a comercios',transport:'Ofrezco transporte y fletes',rider:'Quiero entregar pedidos',export:'Muevo producto dentro y fuera del país'};
 var R=[
 ['reparto','🛵','Reparto y transporte',[['🛵','Repartidor','rider','rider'],['🚛','Transportista de carga','transport','transportista','Ofrezco camiones, fletes y transporte nacional'],['📦','Mudanzas y fletes','transport'],['🏍️','Mototaxi y taxi','transport'],['✉️','Mensajería y encomiendas','rider']]],
-['comida','🍽️','Comida y bebida',[['🍽️','Comercio o restaurante','food','restaurante','Vendo comida o productos a clientes'],['👩‍🍳','Cocina casera','food','cocina','Cocino desde mi casa'],['🍗','Comida rápida y pollo frito','food'],['🫓','Pupusería y baleadas','food'],['🥖','Panadería','food'],['🎂','Pastelería y repostería','food'],['☕','Cafetería','food'],['🥤','Jugos y licuados','food'],['🍦','Heladería y paletas','food'],['🥩','Carnicería','food'],['🐟','Pescadería y mariscos','food'],['🍎','Verdulería y frutas','food'],['🍱','Catering y banquetes','food'],['🚚','Food truck y comida en la calle','food']]],
+['comida','🍽️','Comida y bebida',[['🍽️','Comercio o restaurante','food','restaurante','Vendo comida o productos a clientes'],['👩‍🍳','Cocina casera','food','cocina','Cocino desde mi casa'],['🍗','Comida rápida y pollo frito','food'],['🫓','Pupusería y baleadas','food'],['🥖','Panadería','food'],['🌽','Tortillería','food'],['🎂','Pastelería y repostería','food'],['☕','Cafetería','food'],['🥤','Jugos y licuados','food'],['🍦','Heladería y paletas','food'],['🥩','Carnicería','food'],['🐟','Pescadería y mariscos','food'],['🍎','Verdulería y frutas','food'],['🍱','Catering y banquetes','food'],['🚚','Food truck y comida en la calle','food']]],
 ['campo','🌾','Campo y mayoreo',[['🌾','Finca o productor','farm','finca','Vendo lo que cultivo o produzco'],['🏭','Mayorista o proveedor','wholesale','mayorista','Vendo en cantidad a comercios'],['🚢','Importador o exportador','export','exportador','Muevo producto dentro y fuera del país'],['🐄','Ganadería y lácteos','farm'],['🥚','Avícola y huevos','farm'],['🍯','Apicultura y miel','farm'],['🫘','Café y cacao','farm'],['🌱','Vivero y plantas','shop'],['🧪','Insumos agrícolas','wholesale']]],
 ['tecnologia','📱','Tecnología',[['📱','Venta de celulares','tech'],['🔧','Reparación de celulares','tech'],['💻','Computadoras y laptops','tech'],['🎧','Accesorios y electrónica','tech'],['📷','Cámaras de seguridad e internet','tech'],['🎮','Videojuegos y consolas','tech'],['🖨️','Diseño gráfico e impresiones','tech']]],
 ['tiendas','🏪','Tiendas y hogar',[['🏪','Pulpería y abarrotería','shop'],['👕','Ropa y calzado','shop'],['👜','Boutique y accesorios','shop'],['🔩','Ferretería','shop'],['💊','Farmacia','shop'],['🛋️','Muebles y colchones','shop'],['🔌','Electrodomésticos','shop'],['📚','Papelería y librería','shop'],['🧸','Juguetería','shop'],['🐶','Mascotas y veterinaria','shop'],['💐','Floristería','shop'],['💄','Belleza y cosméticos','shop'],['🧴','Artículos de limpieza','shop'],['🏺','Artesanías','shop'],['♻️','Bazar y segunda mano','shop']]],
@@ -113,6 +113,25 @@ rental:[{k:'item',l:'Qué rentas',t:'text'},{k:'cobro',l:'Cobras',t:'sel',o:['Po
 transport:[{k:'tipo',l:'Tipo de transporte',t:'sel',o:['Camión','Cabezal','Pickup','Furgón','Moto de carga','Taxi o mototaxi']},{k:'cap',l:'Capacidad (toneladas)',t:'num'},{k:'rutas',l:'Rutas que cubres',t:'text'},{k:'placa',l:'Placa',t:'text'},{k:'seguro',l:'¿Tiene seguro?',t:'sel',o:['Sí','No']},{k:'cobro',l:'Cómo cobras',t:'sel',o:['Por viaje','Por km','Por día']}]
 };
 })();
+</script>
+<script>
+/* Visibilidad por rol_base y rubros. La matriz vive en Firestore: config/visibility */
+window.GV_MODS={repartidores_disponibles:'Repartidores',mayoristas_alimentos:'Mayoristas de alimentos',mayoristas_verduras:'Mayoristas de verduras',finqueros_locales:'Finqueros locales',mayoristas_pantallas_refacciones:'Pantallas y refacciones',proveedores_maseca_harina:'Maseca y harina',insumos_barberia:'Insumos de barbería',camioneros_disponibles:'Camioneros',pedidos_cargas_disponibles:'Pedidos de carga'};
+window.GV_SUPPLY=['mayoristas_alimentos','mayoristas_verduras','finqueros_locales','mayoristas_pantallas_refacciones','proveedores_maseca_harina','insumos_barberia'];
+window.GV_ROWS=[['vendedor','','Vendedor (todos)'],['vendedor','restaurante','Restaurante'],['vendedor','verdulero','Verdulero'],['vendedor','celulares','Celulares'],['vendedor','tortilleria','Tortillería'],['vendedor','barberia','Barbería'],['mayorista','','Mayorista'],['camionero','','Camionero']];
+/* oficio registrado -> rubro de la matriz */
+window.GV_RUBRO={restaurante:'restaurante',cocina:'restaurante','comida-rapida-y-pollo-frito':'restaurante','verduleria-y-frutas':'verdulero','venta-de-celulares':'celulares','reparacion-de-celulares':'celulares',tortilleria:'tortilleria',barbero:'barberia'};
+window.gvDefault=function(){return {enabled:false,visibilityMatrix:{vendedor:{base:['repartidores_disponibles'],rubros:{restaurante:['mayoristas_alimentos'],verdulero:['mayoristas_verduras','finqueros_locales'],celulares:['mayoristas_pantallas_refacciones'],tortilleria:['proveedores_maseca_harina'],barberia:['insumos_barberia']}},mayorista:{base:['camioneros_disponibles'],rubros:{}},camionero:{base:['pedidos_cargas_disponibles'],rubros:{}}},adminOverrides:{},supplierModules:{}};};
+window.getAllowedModules=function(user,matrix){
+  if(user.rol_base==='admin') return ['ALL'];
+  if(user.rol_base==='cliente') return ['catalogo_publico'];
+  var c=matrix.visibilityMatrix[user.rol_base]||{base:[],rubros:{}};
+  var fr=(user.rubros||[]).flatMap(function(r){return (c.rubros&&c.rubros[r])||[];});
+  var o=(matrix.adminOverrides&&matrix.adminOverrides[user.id])||{};
+  var set=new Set(['catalogo_publico'].concat(c.base||[],fr,o.allow||[]));
+  (o.deny||[]).forEach(function(m){set.delete(m);});
+  return Array.from(set);
+};
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <!-- Mapa del rastreo (Leaflet + OpenStreetMap/CARTO) -->
@@ -2604,6 +2623,17 @@ body.admin-fullscreen > header {
 </div></div></template>
 </div>
 <div x-show="activeTab === 'treeAccess' && role === 'admin'" x-cloak class="space-y-4">
+<div class="space-y-2">
+<h2 class="font-bold text-slate-800 text-base">Conexiones del panel interno</h2>
+<label class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-3 text-sm font-bold"><span>Aplicar estas reglas<span class="block text-xs font-normal text-slate-500">Marca primero qué surte cada proveedor.</span></span><input type="checkbox" class="w-5 h-5" :checked="gv.enabled" @change="gv.enabled = $event.target.checked; gvSave()"></label>
+<template x-for="r in window.GV_ROWS" :key="r[0] + r[1]"><details class="bg-white border border-slate-200 rounded-2xl p-3"><summary class="text-sm font-bold" x-text="r[2] + ' (' + gvList(r[0], r[1]).length + ')'"></summary>
+<template x-for="(n, k) in window.GV_MODS" :key="k"><label class="flex justify-between gap-2 text-xs py-2 border-b border-slate-100"><span x-text="n"></span><input type="checkbox" class="w-5 h-5" :checked="gvList(r[0], r[1]).includes(k)" @change="gvToggle(r[0], r[1], k, $event.target.checked)"></label></template></details></template>
+<details class="bg-white border border-slate-200 rounded-2xl p-3"><summary class="text-sm font-bold">Qué surte cada proveedor</summary>
+<template x-for="m in (merchants || []).filter(x => x.kind === 'wholesale')" :key="m.id"><div class="py-2 border-b border-slate-100"><p class="text-xs font-bold" x-text="m.name"></p><template x-for="k in window.GV_SUPPLY" :key="k"><label class="flex justify-between gap-2 text-xs py-1"><span x-text="window.GV_MODS[k]"></span><input type="checkbox" class="w-5 h-5" :checked="gvSupplierMods(m).includes(k)" @change="gvTag(m.id, k, $event.target.checked)"></label></template></div></template></details>
+<details class="bg-white border border-slate-200 rounded-2xl p-3"><summary class="text-sm font-bold">Excepción por usuario</summary>
+<select x-model="gvUser" aria-label="Usuario" class="w-full text-base p-2.5 border rounded-xl mt-2"><option value="">Elige una cuenta</option><template x-for="m in (merchants || [])" :key="m.id"><option :value="m.id" x-text="m.name"></option></template></select>
+<template x-if="gvUser"><div><template x-for="(n, k) in window.GV_MODS" :key="k"><div class="flex justify-between items-center gap-2 text-xs py-1"><span x-text="n"></span><select class="border rounded-lg p-1.5" :aria-label="n" @change="gvSetOverride(k, $event.target.value)"><option value="" :selected="gvOverride(k) === ''">Según regla</option><option value="allow" :selected="gvOverride(k) === 'allow'">Permitir</option><option value="deny" :selected="gvOverride(k) === 'deny'">Bloquear</option></select></div></template></div></template></details>
+</div>
 <div><h2 class="font-bold text-slate-800 text-base">🌳 Quién ve las publicaciones</h2><p class="text-xs text-slate-500">Cada perfil es privado. Aquí eliges qué oficios y negocios muestran sus publicaciones a los clientes, y qué grupos pueden ver publicaciones de otros grupos.</p></div>
 <template x-for="g in applyTree" :key="g.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
 <p class="font-extrabold text-sm text-slate-800" x-text="g.icon + ' ' + g.label"></p>
@@ -3591,6 +3621,7 @@ get freightUid() { return window.FB && window.FB.uid ? window.FB.uid() : ''; },
 get canFreight() {
   if (this.role === 'admin') return true;
   const m = this.sellerMerchantRec || {};
+  if (this.gv.enabled) return this.gvCan('camioneros_disponibles') || this.gvCan('pedidos_cargas_disponibles');
   return ['finca','mayorista','exportador','transportista'].includes(m.category) || m.freightEnabled === true;
 },
 custTab: 'menu', customerView: 'categories', customerCategory: '',
@@ -3781,7 +3812,7 @@ if (this.authView === 'riderLogin') this.riderLoadDev();
 const go = () => this.fbInit();
 if (window.FB) go(); else window.addEventListener('fb-ready', go);
 },
-role: null, treeAcc: { pub: {}, see: {} }, tip: 0, chats: [], chatTick: 0, chatBox: { open: false, buyerId: '', supplierId: '', buyerName: '', supplierName: '', text: '', busy: false }, escFilter: 'act', escrowForm: { open: false, o: null, data: '', name: '', msg: '', busy: false }, quotes: [], quoteBusy: false, quoteForm: { open: false, p: null, li: 0, qty: 1, note: '', needBy: '' }, qrForm: { id: '', total: '', days: '', valid: '', note: '' }, appStatus: null, applications: [], appFilter: 'pending', apply: { step: 1, type: '', name: '', phone: '', department: 'Francisco Morazán', municipality: 'Distrito Central', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }, favs: (function(){ try { return JSON.parse(localStorage.getItem('golosa_favs') || '[]'); } catch (e) { return []; } })(), authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
+role: null, treeAcc: { pub: {}, see: {} }, gv: window.gvDefault(), gvUser: '', gvLoaded: false, gvKey: '', gvSubs: [], gvProd: [], tip: 0, chats: [], chatTick: 0, chatBox: { open: false, buyerId: '', supplierId: '', buyerName: '', supplierName: '', text: '', busy: false }, escFilter: 'act', escrowForm: { open: false, o: null, data: '', name: '', msg: '', busy: false }, quotes: [], quoteBusy: false, quoteForm: { open: false, p: null, li: 0, qty: 1, note: '', needBy: '' }, qrForm: { id: '', total: '', days: '', valid: '', note: '' }, appStatus: null, applications: [], appFilter: 'pending', apply: { step: 1, type: '', name: '', phone: '', department: 'Francisco Morazán', municipality: 'Distrito Central', zone: 'Comayagüela', email: '', bizName: '', address: '', what: '', volume: '', unit: 'libra', pack: 'caja', delivery: 'both', sellsTo: 'local', vehicle: 'moto', sent: false, busy: false, msg: '' }, favs: (function(){ try { return JSON.parse(localStorage.getItem('golosa_favs') || '[]'); } catch (e) { return []; } })(), authView: 'home', authName: '', authPass: '', authError: '', sellerName: '',
 cust: null, custForm: { name: '', phone: '', pass: '', ref: '', photo: '' }, showCustPass: false,
 menuItems: [], menuInfo: { address: '' }, custCity: (function(){ try { const c = localStorage.getItem('golosa_city'); return window.GOLOSA_CITIES[c] ? c : 'tgu'; } catch (e) { return 'tgu'; } })(), custZone: (function(){ try { return localStorage.getItem('golosa_zone') || ''; } catch (e) { return ''; } })(), merchants: [], merchantPhotoRequests: [], selectedMerchantId: '', merchantForm: { id:'', name:'', description:'', address:'', sellerName:'', zone:'Comayagüela', shipFee:0, commissionPct:0, cover:'', status:'published', visibility:'all', kind:'retail', audience:'merchants' }, merchantSellerEdit: { name:'', description:'', address:'', hours:'' }, merchantProducts: [], productForm: { id:'', name:'', price:0, desc:'', category:'Platos', images:[], comps:[], available:true, unit:'libra', levels:[{ name:'Unidad', qty:1, price:0, min:1 }], avail:'now', leadDays:1, delivery:'both', origin:'', season:'', cold:false }, productEditing:false, pubFilter:'pending', dispatchChoice:'auto', cart: {}, orderNote: '', itemNotes: {}, prepChoice: {}, cashClosures: {}, orderSent: null, orderMsg: '', myOrders: [], busy: false,
 orders: [], newOrderBanner: null, audioCtx: null, unsubs: [], baseUnsubs: [], wholesalers: [], wholesaleProducts: [], myWholesale: [], wsView: 'catalog', wsSel: '', wsCart: {}, wsCartSup: '', wsNote: '', wsBusy: false, merchantKind: 'retail',
@@ -3806,7 +3837,7 @@ fbInit() {
 this.fbStop();
 this.baseUnsubs.push(window.FB.watchMenu(m => { this.menuItems = m.items || []; this.menuInfo = Object.assign({ address: '' }, m.info || {}); this.menuBuild = m.build || { price: 60, options: [] }; if (!this.selectedMerchantId && this.merchants.length && this.role !== 'seller') this.selectedMerchantId = this.merchants[0].id; }));
 if (window.FB.watchTreeAccess) this.baseUnsubs.push(window.FB.watchTreeAccess(d => { this.treeAcc = { pub: (d && d.pub) || {}, see: (d && d.see) || {} }; }));
-if (window.FB.watchMerchants) this.baseUnsubs.push(window.FB.watchMerchants(async l => { l = this.v2NoWholesale(l); this.merchants = this.v2MerchantsFor(l); if (!this.selectedMerchantId && l.length && this.role !== 'seller') this.selectedMerchantId = l[0].id; if (this.role === 'seller') { const sm = this.v2Auth === 'fb' ? l.find(x => x.id === this.selectedMerchantId) : l.find(x => String(x.sellerName || '').trim().toLowerCase() === String(this.sellerName || '').trim().toLowerCase()); if (sm) { this.selectedMerchantId = sm.id; this.merchantSellerEdit = { name: sm.name || '', description: sm.description || '', address: sm.address || '', hours: sm.hours || '' }; } else { this.selectedMerchantId = ''; this.merchantSellerEdit = { name: '', description: '', address: '', hours: '' }; } } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true,audience:'public',kind:'retail', createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
+if (window.FB.watchMerchants) this.baseUnsubs.push(window.FB.watchMerchants(async l => { l = this.v2NoWholesale(l); this.merchants = this.v2MerchantsFor(l); this.gvSync(); this.gvWholesale(); if (!this.selectedMerchantId && l.length && this.role !== 'seller') this.selectedMerchantId = l[0].id; if (this.role === 'seller') { const sm = this.v2Auth === 'fb' ? l.find(x => x.id === this.selectedMerchantId) : l.find(x => String(x.sellerName || '').trim().toLowerCase() === String(this.sellerName || '').trim().toLowerCase()); if (sm) { this.selectedMerchantId = sm.id; this.merchantSellerEdit = { name: sm.name || '', description: sm.description || '', address: sm.address || '', hours: sm.hours || '' }; } else { this.selectedMerchantId = ''; this.merchantSellerEdit = { name: '', description: '', address: '', hours: '' }; } } if (this.role === 'admin' && !l.length && this.menuItems.length && !this._merchantMigrationStarted) { this._merchantMigrationStarted = true; const first = this.menuItems.find(x => x.image); try { await window.FB.saveMerchant('golosa-default', { name:'Golosa Restaurante', description:'Comidas y desayunos', address:this.menuInfo.address || '', zone:'Comayagüela', shipFee:Number(this.cfg && this.cfg.shipFee) || 0, commissionPct:0, tempCover:first ? first.image : '', cover:'', status:'published', visibility:'all', legacyMenu:true,audience:'public',kind:'retail', createdAt:Date.now() }); } catch(e) { console.warn('Migración inicial de comercio:',e); this._merchantMigrationStarted = false; } } }));
 if (window.FB.watchPhotoRequests) this.baseUnsubs.push(window.FB.watchPhotoRequests(l => { this.merchantPhotoRequests = l.filter(x => x.status !== 'done'); }));
 if (window.FB.watchMerchantProducts) this.baseUnsubs.push(window.FB.watchMerchantProducts(l => { this.merchantProducts = this.v2ProductsFor(l); }));
 },
@@ -4067,7 +4098,7 @@ try { await window.FB.deleteRider(r.id); this.showNotification('Repartidor elimi
 },
 
 // ---------- VENDEDORA: despachar ----------
-get activeRiders() { return this.riders.filter(r => r.active !== false); },
+get activeRiders() { return this.gvCan('repartidores_disponibles') ? this.riders.filter(r => r.active !== false) : []; },
 riderBusyCount(id) { return this.orders.filter(o => o.riderId === id && (o.status === 'confirmed' || o.status === 'on_the_way')).length; },
 async assignRider(o) {
 const r = this.riders.find(x => x.id === this.assignSel[o.id]);
@@ -4448,6 +4479,39 @@ get applyTree() { return window.GOLOSA_TREE; },
 get applyTypes() { return [{ id: 'cliente', icon: '🛒', label: 'Cliente', desc: 'Compro y recibo pedidos', kind: 'cliente', grp: 'cliente' }].concat(window.GOLOSA_TREE.flatMap(g => g.items)); },
 get applyGroups() { const n = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = n(this.apply && this.apply.q).trim(); if (!q) return window.GOLOSA_TREE; return window.GOLOSA_TREE.map(g => ({ id: g.id, icon: g.icon, label: g.label, items: g.items.filter(t => g.id === 'otros' || n(t.label).includes(q) || n(g.label).includes(q)) })).filter(g => g.items.length); },
 appFields(type) { const t = this.appType(type); let f = (window.GOLOSA_KF && window.GOLOSA_KF[t.kind]) || []; if (type === 'otro') f = [{ k: 'cual', l: '¿Cuál es tu oficio o negocio?', t: 'text' }].concat(f); return f; },
+gvUserOf(m) { if (!m) return { rol_base: 'cliente' }; const rol = m.category === 'transportista' ? 'camionero' : (m.kind === 'wholesale' ? 'mayorista' : 'vendedor'); return { id: m.id, rol_base: rol, rubros: [window.GV_RUBRO[m.category]].filter(Boolean) }; },
+get gvMine() { return window.getAllowedModules(this.gvUserOf(this.sellerMerchantRec), this.gv); },
+gvCan(mod) { return !this.gv.enabled || this.role !== 'seller' || this.gvMine.includes(mod); },
+gvSupplierMods(m) { const t = (this.gv.supplierModules || {})[m.id]; return t || (m.category === 'finca' ? ['finqueros_locales'] : []); },
+gvSeesSupplier(m) { return !this.gv.enabled || this.role !== 'seller' || this.gvSupplierMods(m).some(x => this.gvMine.includes(x)); },
+gvList(rol, rubro) { const c = this.gv.visibilityMatrix[rol] || { base: [], rubros: {} }; return (rubro ? (c.rubros || {})[rubro] : c.base) || []; },
+gvToggle(rol, rubro, mod, on) { const c = this.gv.visibilityMatrix[rol] || (this.gv.visibilityMatrix[rol] = { base: [], rubros: {} }); const l = this.gvList(rol, rubro).filter(x => x !== mod); if (on) l.push(mod); if (rubro) { if (!c.rubros) c.rubros = {}; c.rubros[rubro] = l; } else c.base = l; this.gvSave(); },
+gvOverride(mod) { const o = this.gv.adminOverrides[this.gvUser] || {}; return (o.allow || []).includes(mod) ? 'allow' : ((o.deny || []).includes(mod) ? 'deny' : ''); },
+gvSetOverride(mod, v) { const o = this.gv.adminOverrides[this.gvUser] || {}; const allow = (o.allow || []).filter(x => x !== mod), deny = (o.deny || []).filter(x => x !== mod); if (v === 'allow') allow.push(mod); if (v === 'deny') deny.push(mod); this.gv.adminOverrides[this.gvUser] = { allow, deny }; this.gvSave(); },
+gvTag(id, mod, on) { const m = (this.merchants || []).find(x => x.id === id); const l = this.gvSupplierMods(m).filter(x => x !== mod); if (on) l.push(mod); this.gv.supplierModules[id] = l; this.gvSave(); },
+gvStop() { (this.gvSubs || []).forEach(u => u()); (this.gvProd || []).forEach(u => u()); this.gvSubs = []; this.gvProd = []; this.gvKey = ''; },
+gvWholesale() {
+  if (this.role !== 'seller' || !window.FB || !window.FB.watchWholesalers) return;
+  const mods = this.gv.enabled ? window.GV_SUPPLY.filter(x => this.gvMine.includes(x)) : null, key = JSON.stringify(mods);
+  if (key === this.gvKey) return;
+  this.gvStop(); this.gvKey = key; this.wholesalers = []; this.wholesaleProducts = [];
+  let ids = null;
+  this.gvSubs = [window.FB.watchWholesalers(l => {
+    this.wholesalers = l;
+    const next = mods ? l.map(m => m.id).sort().join() : '';
+    if (next === ids) return;
+    ids = next; (this.gvProd || []).forEach(u => u());
+    this.gvProd = [window.FB.watchWholesaleProducts(p => { this.wholesaleProducts = p; }, mods ? l.map(m => m.id) : null)];
+  }, mods)];
+},
+async gvSync() {
+  if (this.role !== 'admin' || !this.gvLoaded) return;
+  for (const m of (this.merchants || []).filter(x => x.kind === 'wholesale')) {
+    const t = this.gvSupplierMods(m);
+    if (JSON.stringify(m.gvMods || []) !== JSON.stringify(t)) await window.FB.setGvMods(m.id, [...t]);
+  }
+},
+async gvSave() { try { this.gvLoaded = true; await this.gvSync(); await window.FB.saveVisibility(JSON.parse(JSON.stringify(this.gv))); this.showNotification('✅ Visibilidad guardada'); } catch (e) { this.showNotification('No se pudo guardar. Revisa Internet o las reglas de Firestore'); } },
 treeAllows(m) { const c = m && m.category; if (!c) return true; const A = this.treeAcc || { pub: {}, see: {} }; if (A.pub[c] === false) return false; if (!this.role || this.role === 'admin' || this.role === 'customer') return true; const own = this.sellerMerchantRec; if (own && own.id === m.id) return true; const mine = own && this.appType(own.category).grp; return !!(mine && (A.see[mine] || []).includes(this.appType(c).grp)); },
 treePub(id, v) { this.treeAcc.pub[id] = v; },
 treeSee(v, p) { const a = this.treeAcc.see[v] || []; this.treeAcc.see[v] = a.includes(p) ? a.filter(x => x !== p) : a.concat(p); },
@@ -4929,10 +4993,10 @@ this.orders = this.v2OrdersFor(list);
 this.checkNewPending(list, added);
 }));
 if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
+if (window.FB && window.FB.watchVisibility) this.unsubs.push(window.FB.watchVisibility(d => { this.gvLoaded = !!d.visibilityMatrix; this.gv = Object.assign(window.gvDefault(), d); this.gvSync(); this.gvWholesale(); }));
 if (this.role === 'admin' && window.FB && window.FB.watchApplications) this.unsubs.push(window.FB.watchApplications(l => { this.applications = l; }));
 if (this.role === 'seller' && window.FB && window.FB.watchWholesalers) {
-this.unsubs.push(window.FB.watchWholesalers(l => { this.wholesalers = l; }));
-this.unsubs.push(window.FB.watchWholesaleProducts(l => { this.wholesaleProducts = l; }));
+this.gvKey = ''; this.gvWholesale(); this.unsubs.push(() => this.gvStop());
 this.unsubs.push(window.FB.watchMyWholesale(l => { this.notifyWholesale(l); this.myWholesale = l; }));
 if (window.FB.watchChats) this.unsubs.push(window.FB.watchChats(l => { this.notifyChats(l); this.chats = l; }));
 if (window.FB.watchQuotes) this.unsubs.push(window.FB.watchQuotes(l => { this.notifyQuotes(l); this.quotes = l; }));
@@ -6011,7 +6075,7 @@ v2Go(a) {
 },
 get isSupplier() { const m = this.sellerMerchantRec; return !!m && m.kind === 'wholesale'; },
 get merchantsByKind() { return (this.merchants || []).filter(m => (this.merchantKind === 'wholesale') === (m.kind === 'wholesale')); },
-get wholesalersList() { return (this.wholesalers || []).filter(m => m.status === 'published' && m.id !== this.selectedMerchantId).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))); },
+get wholesalersList() { return (this.wholesalers || []).filter(m => this.gvSeesSupplier(m) && m.status === 'published' && m.id !== this.selectedMerchantId).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))); },
 wholesaleItems(m) { return (this.wholesaleProducts || []).filter(p => p.merchantId === m.id && p.available !== false && (p.approval || 'approved') === 'approved'); },
 wsOpen(m) { this.wsSel = this.wsSel === m.id ? '' : m.id; },
 wsDefaults() { return { unit: 'libra', levels: [{ name: 'Unidad', qty: 1, price: 0, min: 1 }], avail: 'now', leadDays: 1, delivery: 'both', origin: '', season: '', cold: false }; },
@@ -6835,16 +6899,20 @@ F.watchMerchantPrivate = cb => W(() => {
   return snap(collection(db, "merchantPrivate"), s => cb(toList(s)));
 });
 F.saveMerchantPrivate = (id, d) => setDoc(doc(db, "merchantPrivate", id), { ...d, updatedAt: Date.now() }, { merge: true });
-F.watchWholesalers = cb => W(() => {
+F.watchWholesalers = (cb, mods) => W(() => {
   const m = collection(db, "merchants");
-  const qs = [query(m, where("audience", "==", "merchants")), query(m, where("audience", "==", "public"), where("kind", "==", "wholesale")), query(m, where("audience", "==", "premium"))];
+  let qs = [query(m, where("audience", "==", "merchants")), query(m, where("audience", "==", "public"), where("kind", "==", "wholesale")), query(m, where("audience", "==", "premium"))];
+  if (mods) qs = mods.flatMap(x => qs.map(q => query(q, where("gvMods", "array-contains", x))));
+  if (!qs.length) { cb([]); return NOOP; }
   qs.forEach(q => SILENT.add(q)); // el de Premium se rechaza en silencio si el comercio no es Premium
   return multiWatch(qs, l => cb(l.filter(x => x.kind === "wholesale")), false);
 });
-F.watchWholesaleProducts = cb => W(() => {
+F.watchWholesaleProducts = (cb, ids) => W(() => {
   const m = collection(db, "merchantProducts");
   const ok = where("approval", "==", "approved");
-  const qs = [query(m, ok, where("audience", "==", "merchants")), query(m, ok, where("audience", "==", "public"), where("wholesale", "==", true)), query(m, ok, where("audience", "==", "premium"))];
+  let qs = [query(m, ok, where("audience", "==", "merchants")), query(m, ok, where("audience", "==", "public"), where("wholesale", "==", true)), query(m, ok, where("audience", "==", "premium"))];
+  if (ids) qs = ids.flatMap(id => qs.map(q => query(q, where("merchantId", "==", id))));
+  if (!qs.length) { cb([]); return NOOP; }
   qs.forEach(q => SILENT.add(q));
   return multiWatch(qs, l => cb(l.filter(x => x.wholesale === true)), false);
 });
@@ -6908,6 +6976,9 @@ F.saveThemes = d => setDoc(doc(db, "config", "themes"), d, { merge: true });
 F.saveThemePhotos = d => setDoc(doc(db, "config", "themePhotos"), d, { merge: true });
 F.watchTreeAccess = cb => W(() => snap(doc(db, "config", "treeAccess"), s => cb(s.exists() ? s.data() : {})));
 F.saveTreeAccess = d => setDoc(doc(db, "config", "treeAccess"), d);
+F.setGvMods = (id, gvMods) => updateDoc(doc(db, "merchants", id), { gvMods });
+F.watchVisibility = cb => W(() => snap(doc(db, "config", "visibility"), s => cb(s.exists() ? s.data() : {})));
+F.saveVisibility = d => setDoc(doc(db, "config", "visibility"), d);
 F.addApplication = async a => {
   const u = auth.currentUser;
   if (!u) { const e = new Error("No hay una sesión autenticada para enviar la solicitud"); e.code = "golosa/anonymous-auth-required"; throw e; }
@@ -6996,12 +7067,12 @@ F.freightLoad = async () => {
     ];
     // Consultas segmentadas por alcance para que los filtros coincidan con las reglas.
     if (scope.role === "seller") {
-      requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "national"))));
+      requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "national"))).catch(() => ({ docs: [] })));
       if (merchant.department) {
-        requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "departmental"), where("department", "==", merchant.department))));
+        requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "departmental"), where("department", "==", merchant.department))).catch(() => ({ docs: [] })));
         if (merchant.municipality) {
-          requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "municipal"), where("department", "==", merchant.department), where("municipality", "==", merchant.municipality))));
-          if (merchant.zone) requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "local"), where("department", "==", merchant.department), where("municipality", "==", merchant.municipality), where("zone", "==", merchant.zone))));
+          requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "municipal"), where("department", "==", merchant.department), where("municipality", "==", merchant.municipality))).catch(() => ({ docs: [] })));
+          if (merchant.zone) requestQueries.push(getDocs(query(rq, where("status", "==", "open"), where("audience", "==", "local"), where("department", "==", merchant.department), where("municipality", "==", merchant.municipality), where("zone", "==", merchant.zone))).catch(() => ({ docs: [] })));
         }
       }
     }
