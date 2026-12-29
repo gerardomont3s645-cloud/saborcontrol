@@ -7428,5 +7428,69 @@ header.golosa-admin-header-safe p{font-size:11px;line-height:1.25}
   window.addEventListener('fb-ready', function () { if (navigator.onLine) el.hidden = true; });
 })();
 </script>
+<style id="golosa-fix-hojas-scroll">
+/* Las ventanas con scroll propio (ajustes, pago, etc.) vuelven a tener altura máxima */
+.fixed.inset-0 > .overflow-y-auto {
+  max-height: 92vh;
+  max-height: 92dvh;
+  min-height: 0;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+</style>
+<script id="golosa-boton-atras">
+/* El botón "atrás" del celular cierra ventanas o retrocede una pantalla */
+(function () {
+  var saliendo = 0;
+  function armar() {
+    if (Date.now() < saliendo) return;
+    if (!history.state || !history.state.golosa) history.pushState({ golosa: 1 }, '');
+  }
+  function retroceder(a) {
+    // 1) Ventanas abiertas (la de más arriba primero)
+    if (a.payView) { a.payView = null; return true; }
+    var ventanas = ['showThemes', 'showSettings', 'showTrack', 'showSearchModal', 'showSellModal',
+      'showQuickSaleModal', 'showDishModal', 'showIngredientModal', 'showProof', 'showBuild',
+      'showItem', 'showCheckout', 'showMyOrders', 'showAddressModal', 'showOffers', 'showShare', 'showThanks'];
+    for (var i = 0; i < ventanas.length; i++) {
+      var v = ventanas[i];
+      if (!a[v] || (v === 'showTrack' && a.trackInline)) continue;
+      if (v === 'showTrack') a.closeTrack(); else a[v] = false;
+      return true;
+    }
+    var forms = ['chatBox', 'escrowForm', 'quoteForm'];
+    for (var j = 0; j < forms.length; j++) {
+      if (a[forms[j]] && a[forms[j]].open) { a[forms[j]].open = false; return true; }
+    }
+    if (a.freightDialog) { a.freightDialog = null; return true; }
+    // 2) Pantallas
+    if (!a.role) {
+      if (a.authView !== 'home') { a.authView = 'home'; return true; }
+    } else if (a.role === 'customer') {
+      if (a.custTab !== 'menu') { a.custTab = 'menu'; return true; }
+      if (a.customerView === 'catalog') { a.customerBackToStores(); return true; }
+      if (a.customerView === 'stores') { a.customerBackToCategories(); return true; }
+    } else if (a.role === 'seller') {
+      if (a.activeTab !== 'orders') { a.activeTab = 'orders'; return true; }
+    } else if (a.role === 'admin') {
+      if (a.activeTab !== 'home') { a.activeTab = 'home'; return true; }
+    } else if (a.role === 'rider') {
+      if (a.riderTab !== 'home') { a.riderTab = 'home'; return true; }
+    }
+    return false;
+  }
+  window.addEventListener('popstate', function () {
+    if (!window.Alpine) return;
+    var a = window.Alpine.$data(document.body);
+    if (retroceder(a)) { armar(); return; }
+    // Pantalla principal: avisar y salir solo si se presiona otra vez
+    saliendo = Date.now() + 2000;
+    a.showNotification('Presiona atrás otra vez para salir');
+    setTimeout(armar, 2100);
+  });
+  document.addEventListener('click', armar, true);
+  window.addEventListener('load', armar);
+})();
+</script>
 </body>
 </html>
