@@ -189,6 +189,16 @@ window.getAllowedModules=function(user,matrix){
 };
 </script>
 <script>
+window.GX_HN = {"Atlántida":"La Ceiba,El Porvenir,Esparta,Jutiapa,La Masica,San Francisco,Tela,Arizona","Colón":"Trujillo,Balfate,Iriona,Limón,Sabá,Santa Fe,Santa Rosa de Aguán,Sonaguera,Tocoa,Bonito Oriental","Comayagua":"Comayagua,Ajuterique,El Rosario,Esquías,Humuya,La Libertad,Lamaní,La Trinidad,Lejamaní,Meámbar,Minas de Oro,Ojos de Agua,San Jerónimo,San José de Comayagua,San José del Potrero,San Luis,San Sebastián,Siguatepeque,Villa de San Antonio,Las Lajas,Taulabé","Copán":"Santa Rosa de Copán,Cabañas,Concepción,Copán Ruinas,Corquín,Cucuyagua,Dolores,Dulce Nombre,El Paraíso,Florida,La Jigua,La Unión,Nueva Arcadia,San Agustín,San Antonio,San Jerónimo,San José,San Juan de Opoa,San Nicolás,San Pedro,Santa Rita,Trinidad de Copán,Veracruz","Cortés":"San Pedro Sula,Choloma,Omoa,Pimienta,Potrerillos,Puerto Cortés,San Antonio de Cortés,San Francisco de Yojoa,San Manuel,Santa Cruz de Yojoa,Villanueva,La Lima","Choluteca":"Choluteca,Apacilagua,Concepción de María,Duyure,El Corpus,El Triunfo,Marcovia,Morolica,Namasigüe,Orocuina,Pespire,San Antonio de Flores,San Isidro,San José,San Marcos de Colón,Santa Ana de Yusguare","El Paraíso":"Yuscarán,Alauca,Danlí,El Paraíso,Güinope,Jacaleapa,Liure,Morocelí,Oropolí,Potrerillos,San Antonio de Flores,San Lucas,San Matías,Soledad,Teupasenti,Texiguat,Vado Ancho,Yauyupe,Trojes","Francisco Morazán":"Distrito Central,Alubarén,Cedros,Curarén,El Porvenir,Guaimaca,La Libertad,La Venta,Lepaterique,Maraita,Marale,Nueva Armenia,Ojojona,Orica,Reitoca,Sabanagrande,San Antonio de Oriente,San Buenaventura,San Ignacio,San Juan de Flores,San Miguelito,Santa Ana,Santa Lucía,Talanga,Tatumbla,Valle de Ángeles,Villa de San Francisco,Vallecillo","Gracias a Dios":"Puerto Lempira,Brus Laguna,Ahuas,Juan Francisco Bulnes,Ramón Villeda Morales,Wampusirpi","Intibucá":"La Esperanza,Camasca,Colomoncagua,Concepción,Dolores,Intibucá,Jesús de Otoro,Magdalena,Masaguara,San Antonio,San Isidro,San Juan,San Marcos de la Sierra,San Miguel Guancapla,Santa Lucía,Yamaranguila,San Francisco de Opalaca","Islas de la Bahía":"Roatán,Guanaja,José Santos Guardiola,Utila","La Paz":"La Paz,Aguanqueterique,Cabañas,Cane,Chinacla,Guajiquiro,Lauterique,Marcala,Mercedes de Oriente,Opatoro,San Antonio del Norte,San José,San Juan,San Pedro de Tutule,Santa Ana,Santa Elena,Santa María,Santiago de Puringla,Yarula","Lempira":"Gracias,Belén,Candelaria,Cololaca,Erandique,Gualcince,Guarita,La Campa,La Iguala,Las Flores,La Unión,La Virtud,Lepaera,Mapulaca,Piraera,San Andrés,San Francisco,San Juan Guarita,San Manuel Colohete,San Rafael,San Sebastián,Santa Cruz,Talgua,Tambla,Tomalá,Valladolid,Virginia,San Marcos de Caiquín","Ocotepeque":"Ocotepeque,Belén Gualcho,Concepción,Dolores Merendón,Fraternidad,La Encarnación,La Labor,Lucerna,Mercedes,San Fernando,San Francisco del Valle,San Jorge,San Marcos,Santa Fe,Sensenti,Sinuapa","Olancho":"Juticalpa,Campamento,Catacamas,Concordia,Dulce Nombre de Culmí,El Rosario,Esquipulas del Norte,Gualaco,Guarizama,Guata,Guayape,Jano,La Unión,Mangulile,Manto,Salamá,San Esteban,San Francisco de Becerra,San Francisco de la Paz,Santa María del Real,Silca,Yocón,Patuca","Santa Bárbara":"Santa Bárbara,Arada,Atima,Azacualpa,Ceguaca,Concepción del Norte,Concepción del Sur,Chinda,El Níspero,Gualala,Ilama,Las Vegas,Macuelizo,Naranjito,Nuevo Celilac,Nueva Frontera,Petoa,Protección,Quimistán,San Francisco de Ojuera,San José de Colinas,San Luis,San Marcos,San Nicolás,San Pedro Zacapa,San Vicente Centenario,Santa Rita,Trinidad","Valle":"Nacaome,Alianza,Amapala,Aramecina,Caridad,Goascorán,Langue,San Francisco de Coray,San Lorenzo","Yoro":"Yoro,Arenal,El Negrito,El Progreso,Jocón,Morazán,Olanchito,Santa Rita,Sulaco,Victoria,Yorito"};
+window.gxMunis = d => (window.GX_HN[d] || '').split(',').filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
+// Aldeas, barrios, colonias y residenciales: se cargan de lugares-hn.json
+window.gxPlaces = () => ({ dep: '', mun: '', tdep: '', tmun: '', cat: {},
+  async init() { try { const r = await fetch('lugares-hn.json'); if (r.ok) this.cat = await r.json(); } catch (e) {} },
+  list(tipo) { return (this.cat[this.dep + '|' + this.mun] || {})[tipo] || []; },
+  has(k, v) { return (this.apply.extra[k] || []).includes(v); },
+  flip(k, v) { const l = this.apply.extra[k] || []; this.apply.extra[k] = l.includes(v) ? l.filter(x => x !== v) : l.concat(v); },
+  add(k, v) { if (!this.has(k, v)) this.flip(k, v); }
+});
 window.gxPay = kind => ({
   links: [], info: {}, typed: {}, err: '', off: null, done: {},
   init() {
@@ -1544,9 +1554,10 @@ body.admin-fullscreen > header {
 <option>Atlántida</option><option>Choluteca</option><option>Colón</option><option>Comayagua</option><option>Copán</option><option>Cortés</option><option>El Paraíso</option><option>Francisco Morazán</option><option>Gracias a Dios</option><option>Intibucá</option><option>Islas de la Bahía</option><option>La Paz</option><option>Lempira</option><option>Ocotepeque</option><option>Olancho</option><option>Santa Bárbara</option><option>Valle</option><option>Yoro</option>
 </select>
 <label class="block text-xs font-bold text-white/85">Municipio</label>
-<input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800">
-<label class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
-<input type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
+<template x-if="apply.type === 'mudanzas-y-fletes'"><select x-model="apply.municipality" aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(apply.department)" :key="v"><option :value="v" x-text="v"></option></template></select></template>
+<template x-if="apply.type !== 'mudanzas-y-fletes'"><input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800"></template>
+<label x-show="apply.type !== 'mudanzas-y-fletes'" class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
+<input x-show="apply.type !== 'mudanzas-y-fletes'" type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
 <input type="email" x-model="apply.email" placeholder="Correo (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 </div>
 <div x-show="apply.step === 3 && apply.type !== 'cliente'" class="space-y-3">
@@ -1578,8 +1589,8 @@ body.admin-fullscreen > header {
 <input type="text" x-model="apply.extra.account" inputmode="numeric" placeholder="Número de cuenta" aria-label="Número de cuenta" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <p class="text-[11px] text-white/80">🔒 Tu DNI es solo para verificación interna. Tu cuenta bancaria es para pagos. Los clientes ven tu nombre, fotografía, celular y transporte durante la entrega.</p>
 </div></template>
-<template x-if="apply.type === 'transportista'"><div class="space-y-3">
-<p class="text-xl font-extrabold">🚚 Registro de transportista</p>
+<template x-if="apply.type === 'transportista' || apply.type === 'mudanzas-y-fletes'"><div class="space-y-3">
+<p class="text-xl font-extrabold" x-text="apply.type === 'mudanzas-y-fletes' ? '📦 Registro de mudanzas y fletes' : '🚚 Registro de transportista'"></p>
 <p class="text-sm font-extrabold pt-2">Conductor</p>
 <label class="block text-xs font-bold">Fotografía del conductor<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'photo')"></label>
 <img x-show="apply.extra.photo" :src="apply.extra.photo || null" alt="Fotografía del conductor" class="w-24 h-24 rounded-xl object-cover">
@@ -1600,9 +1611,27 @@ body.admin-fullscreen > header {
 <img x-show="apply.extra.license" :src="apply.extra.license || null" alt="Foto de tu licencia" class="w-24 h-24 rounded-xl object-cover">
 <label class="block text-xs font-bold">Foto de la documentación del vehículo<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'vehicleDoc')"></label>
 <img x-show="apply.extra.vehicleDoc" :src="apply.extra.vehicleDoc || null" alt="Foto de la documentación del vehículo" class="w-24 h-24 rounded-xl object-cover">
+<template x-if="apply.type === 'mudanzas-y-fletes'"><div class="space-y-3" x-data="gxPlaces()">
+<p class="text-sm font-extrabold pt-2">Servicios que ofreces</p><div class="flex flex-wrap gap-2"><template x-for="v in ['Mudanzas','Fletes','Traslado de muebles','Electrodomésticos','Otros traslados']" :key="v"><button type="button" @click="flip('services', v)" :aria-pressed="has('services', v)" :class="has('services', v) ? 'bg-amber-400 text-slate-900' : 'bg-white/10'" class="border border-white/30 rounded-xl px-3 py-2 text-sm font-bold" x-text="v"></button></template></div>
+<input type="number" min="0" x-model="apply.extra.price" placeholder="Tarifa desde (L.)" aria-label="Tarifa desde" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-sm font-extrabold pt-2">Cobertura (origen)</p>
+<select x-model="dep" @change="mun = ''" aria-label="Departamento" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Departamento</option><template x-for="v in Object.keys(window.GX_HN)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="mun" aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(dep)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<button type="button" :disabled="!mun" @click="add('coverage', mun + ', ' + dep)" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar todo el municipio</button>
+<template x-for="t in ['Aldeas','Barrios','Colonias','Residenciales']" :key="t"><details x-show="mun" class="bg-white/10 rounded-xl p-2"><summary class="text-sm font-bold" x-text="t"></summary><p x-show="!list(t).length" class="text-xs text-amber-200">Lista aún no cargada. Solicita tu lugar abajo.</p><div class="max-h-40 overflow-y-auto"><template x-for="v in list(t)" :key="v"><label class="flex gap-2 py-1 text-sm"><input type="checkbox" :checked="has('coverage', v + ', ' + mun + ', ' + dep)" @change="flip('coverage', v + ', ' + mun + ', ' + dep)"><span x-text="v"></span></label></template></div></details></template>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.coverage || [])" :key="v"><button type="button" @click="flip('coverage', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+<input x-model="apply.extra.missing" placeholder="¿Falta un lugar? Escribe cuál y su municipio" aria-label="Solicitar un lugar nuevo" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-sm font-extrabold pt-2">Traslados a otros municipios (destinos)</p>
+<select x-model="tdep" @change="tmun = ''" aria-label="Departamento de destino" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Departamento de destino</option><template x-for="v in Object.keys(window.GX_HN)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="tmun" aria-label="Municipio de destino" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio de destino</option><template x-for="v in window.gxMunis(tdep)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<button type="button" :disabled="!tmun" @click="add('dests', tmun + ', ' + tdep)" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar destino</button>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.dests || [])" :key="v"><button type="button" @click="flip('dests', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+</div></template>
+<template x-if="apply.type === 'transportista'"><div class="space-y-3">
 <p class="text-sm font-extrabold pt-2">Zona de trabajo</p>
 <input type="text" x-model="apply.extra.deps" placeholder="Departamentos donde trabajas" aria-label="Departamentos donde trabajas" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="text" x-model="apply.extra.rutas" placeholder="Zonas o rutas que cubres" aria-label="Zonas o rutas que cubres" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+</div></template>
 <p class="text-sm font-extrabold pt-2">Días que trabajas</p>
 <div class="grid grid-cols-4 gap-2"><template x-for="d in ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']" :key="d"><button type="button" @click="carrierDay(d)" :aria-pressed="(apply.extra.dayList || []).includes(d)" :class="(apply.extra.dayList || []).includes(d) ? 'bg-amber-400 text-slate-900' : 'bg-white/10'" class="border border-white/30 rounded-xl py-2 text-sm font-bold" x-text="d"></button></template></div>
 <div class="grid grid-cols-2 gap-2"><label class="text-xs font-bold">Hora de inicio<input type="time" x-model="apply.extra.from" placeholder="Hora de inicio" aria-label="Hora de inicio" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
@@ -1614,7 +1643,7 @@ body.admin-fullscreen > header {
 <input type="text" x-model="apply.extra.account" placeholder="Número de cuenta" aria-label="Número de cuenta" inputmode="numeric" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <p class="text-[11px] text-white/80">🔒 Tu DNI, licencia, documentos y cuenta bancaria son privados. Quien te contrata ve tu foto, nombre, número, vehículo y capacidad.</p>
 </div></template>
-<template x-if="apply.type !== 'rider' && apply.type !== 'transportista'"><div class="space-y-3">
+<template x-if="apply.type !== 'rider' && apply.type !== 'transportista' && apply.type !== 'mudanzas-y-fletes'"><div class="space-y-3">
 <p class="text-xl font-extrabold">Tu negocio</p>
 <input type="text" x-model="apply.bizName" :placeholder="apply.type === 'finca' ? 'Nombre de la finca' : (apply.type === 'cocina' ? 'Nombre de tu cocina' : 'Nombre del negocio o empresa')" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="text" x-model="apply.address" placeholder="Dirección o ubicación" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
@@ -2812,7 +2841,7 @@ body.admin-fullscreen > header {
 <div class="flex items-start gap-3"><span class="text-3xl" x-text="appType(a.type).icon"></span><div class="flex-1 min-w-0"><p class="font-extrabold text-sm text-slate-800" x-text="a.name"></p><p class="text-xs font-bold text-brand-700" x-text="appType(a.type).label"></p><p class="text-[11px] text-slate-500" x-text="new Date(a.createdAt).toLocaleDateString('es-HN') + ' · ' + (a.zone || '')"></p></div></div>
 <div class="text-xs text-slate-600 space-y-0.5"><p>📱 <span x-text="a.phone"></span><span x-show="a.email" x-text="' · ' + a.email"></span></p><p x-show="a.bizName">🏷️ <span x-text="a.bizName"></span></p><p x-show="a.address">📍 <span x-text="a.address"></span></p><p x-show="a.type === 'rider' && a.vehicle">🚦 Vehículo: <span x-text="a.vehicle"></span></p><p x-show="a.what" x-text="'📝 ' + a.what"></p><p x-show="a.volume" x-text="'📦 ' + a.volume"></p><p x-show="a.pack" x-text="'🚚 Empaque: ' + a.pack + ' · unidad: ' + (a.unit || '') + ' · entrega: ' + ({ seller: 'con su camión', pickup: 'retiran en bodega', both: 'entrega o retiro' }[a.delivery] || '') + ' · vende a: ' + ({ local: 'comercios del país', export: 'exportación', both: 'país y exportación' }[a.sellsTo] || '')"></p><p x-show="a.status === 'approved'" class="font-bold text-emerald-700" x-text="'✅ Usuario: ' + (a.username || '')"></p></div>
 <template x-if="a.type === 'rider' && a.extra"><div class="text-xs text-slate-600 space-y-0.5"><img x-show="a.extra.photo" :src="a.extra.photo || null" alt="Foto del solicitante" class="w-20 h-20 rounded-xl object-cover"><p x-show="a.extra.coverage">Zonas: <b x-text="a.extra.coverage"></b></p><p x-show="a.extra.days">Días: <b x-text="a.extra.days"></b></p><p x-show="a.extra.hours">Horario: <b x-text="a.extra.hours"></b></p><p x-show="a.extra.dni">DNI: <b x-text="a.extra.dni"></b></p><p x-show="a.extra.otherVehicle">Otro transporte: <b x-text="a.extra.otherVehicle"></b></p><p x-show="a.extra.brand">Marca: <b x-text="a.extra.brand"></b></p><p x-show="a.extra.model">Modelo: <b x-text="a.extra.model"></b></p><p x-show="a.extra.color">Color: <b x-text="a.extra.color"></b></p><p x-show="a.extra.plate">Placa: <b x-text="a.extra.plate"></b></p><p x-show="a.extra.bank">Banco: <b x-text="a.extra.bank"></b></p><p x-show="a.extra.holder">Titular: <b x-text="a.extra.holder"></b></p><p x-show="a.extra.account">Cuenta: <b x-text="a.extra.account"></b></p></div></template>
-<template x-if="a.type === 'transportista' && a.extra"><div class="text-xs text-slate-600 space-y-1"><div class="flex flex-wrap gap-2"><img x-show="a.extra.photo" :src="a.extra.photo || null" alt="Conductor" class="w-full max-w-[9rem] rounded-lg"><img x-show="a.extra.license" :src="a.extra.license || null" alt="Licencia" class="w-full max-w-[9rem] rounded-lg"><img x-show="a.extra.vehicleDoc" :src="a.extra.vehicleDoc || null" alt="Documentación" class="w-full max-w-[9rem] rounded-lg"></div><p x-show="a.extra.dni">DNI: <b x-text="a.extra.dni"></b></p><p x-show="a.extra.tipo">Vehículo: <b x-text="a.extra.tipo"></b></p><p x-show="a.extra.brand">Marca: <b x-text="a.extra.brand"></b></p><p x-show="a.extra.model">Modelo: <b x-text="a.extra.model"></b></p><p x-show="a.extra.year">Año: <b x-text="a.extra.year"></b></p><p x-show="a.extra.color">Color: <b x-text="a.extra.color"></b></p><p x-show="a.extra.placa">Placa: <b x-text="a.extra.placa"></b></p><p x-show="a.extra.cap">Capacidad: <b x-text="a.extra.cap"></b></p><p x-show="a.extra.capUnit">Unidad: <b x-text="a.extra.capUnit"></b></p><p x-show="a.extra.licenseUntil">Licencia vence: <b x-text="a.extra.licenseUntil"></b></p><p x-show="a.extra.deps">Departamentos: <b x-text="a.extra.deps"></b></p><p x-show="a.extra.rutas">Zonas: <b x-text="a.extra.rutas"></b></p><p x-show="a.extra.days">Días: <b x-text="a.extra.days"></b></p><p x-show="a.extra.from">Desde: <b x-text="a.extra.from"></b></p><p x-show="a.extra.to">Hasta: <b x-text="a.extra.to"></b></p><p x-show="a.extra.bank">Banco: <b x-text="a.extra.bank"></b></p><p x-show="a.extra.holder">Titular: <b x-text="a.extra.holder"></b></p><p x-show="a.extra.account">Cuenta: <b x-text="a.extra.account"></b></p></div></template>
+<template x-if="(a.type === 'transportista' || a.type === 'mudanzas-y-fletes') && a.extra"><div class="text-xs text-slate-600 space-y-1"><div class="flex flex-wrap gap-2"><img x-show="a.extra.photo" :src="a.extra.photo || null" alt="Conductor" class="w-full max-w-[9rem] rounded-lg"><img x-show="a.extra.license" :src="a.extra.license || null" alt="Licencia" class="w-full max-w-[9rem] rounded-lg"><img x-show="a.extra.vehicleDoc" :src="a.extra.vehicleDoc || null" alt="Documentación" class="w-full max-w-[9rem] rounded-lg"></div><p x-show="a.extra.services">Servicios: <b x-text="a.extra.services"></b></p><p x-show="a.extra.price">Tarifa desde: <b x-text="a.extra.price"></b></p><p x-show="a.extra.coverage">Cobertura: <b x-text="a.extra.coverage"></b></p><p x-show="a.extra.dests">Destinos: <b x-text="a.extra.dests"></b></p><p x-show="a.extra.missing">Pide agregar: <b x-text="a.extra.missing"></b></p><p x-show="a.extra.dni">DNI: <b x-text="a.extra.dni"></b></p><p x-show="a.extra.tipo">Vehículo: <b x-text="a.extra.tipo"></b></p><p x-show="a.extra.brand">Marca: <b x-text="a.extra.brand"></b></p><p x-show="a.extra.model">Modelo: <b x-text="a.extra.model"></b></p><p x-show="a.extra.year">Año: <b x-text="a.extra.year"></b></p><p x-show="a.extra.color">Color: <b x-text="a.extra.color"></b></p><p x-show="a.extra.placa">Placa: <b x-text="a.extra.placa"></b></p><p x-show="a.extra.cap">Capacidad: <b x-text="a.extra.cap"></b></p><p x-show="a.extra.capUnit">Unidad: <b x-text="a.extra.capUnit"></b></p><p x-show="a.extra.licenseUntil">Licencia vence: <b x-text="a.extra.licenseUntil"></b></p><p x-show="a.extra.deps">Departamentos: <b x-text="a.extra.deps"></b></p><p x-show="a.extra.rutas">Zonas: <b x-text="a.extra.rutas"></b></p><p x-show="a.extra.days">Días: <b x-text="a.extra.days"></b></p><p x-show="a.extra.from">Desde: <b x-text="a.extra.from"></b></p><p x-show="a.extra.to">Hasta: <b x-text="a.extra.to"></b></p><p x-show="a.extra.bank">Banco: <b x-text="a.extra.bank"></b></p><p x-show="a.extra.holder">Titular: <b x-text="a.extra.holder"></b></p><p x-show="a.extra.account">Cuenta: <b x-text="a.extra.account"></b></p></div></template>
 <div x-show="a.status === 'pending'" class="flex gap-2"><button @click="approveApplication(a)" :disabled="v2Busy" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm disabled:opacity-50">Aprobar</button><button @click="rejectApplication(a)" class="px-4 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-sm">Rechazar</button></div>
 </div></template>
 <p x-show="!filteredApps.length" class="text-center text-sm text-slate-400 py-8">No hay solicitudes aquí por ahora.</p>
@@ -3391,7 +3420,7 @@ body.admin-fullscreen > header {
     <h3 class="font-black text-lg">Ofertas y contraofertas</h3>
     <template x-for="o in freightOffers" :key="o.id"><article class="bg-white rounded-2xl border p-4 space-y-2">
       <b x-text="o.requestTitle||'Servicio de transporte'"></b>
-      <template x-for="t in merchants.filter(m => m.id === o.carrierMerchantId && m.driverName)" :key="t.id"><div class="flex gap-3 items-center bg-slate-50 rounded-xl p-2 text-xs"><img :src="t.photo || null" alt="Conductor" class="w-12 h-12 rounded-full object-cover"><div><p class="font-bold" x-text="t.driverName"></p><p x-text="t.vehicleType + ' · ' + t.capacity"></p><a :href="'tel:' + t.phone" class="font-bold text-violet-700" x-text="t.phone"></a></div></div></template>
+      <template x-for="t in merchants.filter(m => m.id === o.carrierMerchantId && m.driverName)" :key="t.id"><div class="flex gap-3 items-center bg-slate-50 rounded-xl p-2 text-xs"><img :src="t.photo || null" alt="Conductor" class="w-12 h-12 rounded-full object-cover"><div><p class="font-bold" x-text="t.driverName"></p><p x-text="t.vehicleType + ' · ' + t.capacity"></p><a :href="'tel:' + t.phone" class="font-bold text-violet-700" x-text="t.phone"></a><p x-show="t.services" x-text="t.services + ' · desde L ' + t.priceFrom"></p><p x-show="t.coverage" x-text="'Cubre: ' + t.coverage"></p><p x-show="t.dests" x-text="'Traslados: ' + t.dests"></p></div></div></template>
       <p class="text-sm">Oferta: <b x-text="'L '+Number(o.price||0).toLocaleString('es-HN')"></b> · <span x-text="o.status"></span></p>
       <p class="text-xs text-slate-500" x-text="o.notes||''"></p>
       <div x-show="o.status==='pending' && (role==='admin' || o.ownerUid===freightUid)" class="grid grid-cols-2 gap-2">
@@ -3404,7 +3433,7 @@ body.admin-fullscreen > header {
   <div x-show="freightView==='contracts'" class="space-y-3">
     <h3 class="font-black text-lg">Servicios y seguimiento</h3>
     <template x-for="c in freightContracts" :key="c.id"><article class="bg-white rounded-2xl border p-4 space-y-2">
-      <template x-for="t in merchants.filter(m => m.id === c.carrierMerchantId && m.driverName)" :key="t.id"><div class="flex gap-3 items-center bg-slate-50 rounded-xl p-2 text-xs"><img :src="t.photo || null" alt="Conductor" class="w-12 h-12 rounded-full object-cover"><div><p class="font-bold" x-text="t.driverName"></p><p x-text="t.vehicleType + ' · ' + t.capacity"></p><a :href="'tel:' + t.phone" class="font-bold text-violet-700" x-text="t.phone"></a></div></div></template>
+      <template x-for="t in merchants.filter(m => m.id === c.carrierMerchantId && m.driverName)" :key="t.id"><div class="flex gap-3 items-center bg-slate-50 rounded-xl p-2 text-xs"><img :src="t.photo || null" alt="Conductor" class="w-12 h-12 rounded-full object-cover"><div><p class="font-bold" x-text="t.driverName"></p><p x-text="t.vehicleType + ' · ' + t.capacity"></p><a :href="'tel:' + t.phone" class="font-bold text-violet-700" x-text="t.phone"></a><p x-show="t.services" x-text="t.services + ' · desde L ' + t.priceFrom"></p><p x-show="t.coverage" x-text="'Cubre: ' + t.coverage"></p><p x-show="t.dests" x-text="'Traslados: ' + t.dests"></p></div></div></template>
 <b x-text="c.title"></b><p class="text-sm">📍 <span x-text="c.origin"></span> → <span x-text="c.destination"></span></p>
       <p class="text-sm font-bold" x-text="'Precio acordado: L '+Number(c.finalPrice||0).toLocaleString('es-HN')"></p>
       <p class="text-xs text-slate-500" x-text="'Estado: '+c.status"></p>
@@ -4716,7 +4745,11 @@ carrierError() {
   const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   if (!v('licenseUntil') || v('licenseUntil') < today) return 'Indica una licencia vigente';
   if (!x.license || !x.vehicleDoc) return 'Agrega las fotos de la licencia y la documentación del vehículo';
-  if (!v('deps') || !v('rutas')) return 'Indica departamentos y zonas';
+  if (this.apply.type === 'mudanzas-y-fletes') {
+    if (!window.gxMunis(this.apply.department).includes(this.apply.municipality)) return 'Vuelve atrás y elige tu municipio de la lista';
+    if (!(x.services || []).length || !(Number(x.price) > 0)) return 'Elige tus servicios y tu tarifa desde';
+    if (!(x.coverage || []).length) return 'Agrega al menos un lugar de cobertura';
+  } else if (!v('deps') || !v('rutas')) return 'Indica departamentos y zonas';
   if (!(x.dayList || []).length || !v('from') || !v('to')) return 'Elige tus días y horas';
   const n = ['bank', 'holder', 'account'].filter(k => v(k)).length;
   return n && n < 3 ? 'Completa banco, titular y cuenta, o deja los tres vacíos' : '';
@@ -4810,8 +4843,8 @@ applyNext() {
 async applySubmit() {
   const a = this.apply; a.msg = '';
   if (a.type === 'cliente') return this.clientSubmit();
-  if (a.type === 'transportista') { a.msg = this.carrierError(); if (a.msg) return; }
-  if (a.type !== 'rider' && a.type !== 'transportista' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type === 'transportista' || a.type === 'mudanzas-y-fletes') { a.msg = this.carrierError(); if (a.msg) return; }
+  if (a.type !== 'rider' && a.type !== 'transportista' && a.type !== 'mudanzas-y-fletes' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
   if (a.type === 'rider') { a.msg = this.riderApplyError(); if (a.msg) return; }
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
@@ -4834,10 +4867,16 @@ async applySubmit() {
       const v = String((a.extra && a.extra[k]) || '').trim();
       if (v) safeExtra[k] = v;
     }
-    if (a.type === 'transportista') {
+    if (a.type === 'transportista' || a.type === 'mudanzas-y-fletes') {
       for (const k of ['photo', 'dni', 'tipo', 'brand', 'model', 'year', 'color', 'placa', 'cap', 'capUnit', 'licenseUntil', 'license', 'vehicleDoc', 'deps', 'rutas', 'from', 'to', 'bank', 'holder', 'account']) if (a.extra[k]) safeExtra[k] = String(a.extra[k]).trim();
       safeExtra.days = (a.extra.dayList || []).join(', ');
       a.what = safeExtra.tipo + ' · capacidad ' + safeExtra.cap + ' ' + safeExtra.capUnit;
+      if (a.type === 'mudanzas-y-fletes') {
+        const x = a.extra, join = k => (x[k] || []).join('; ');
+        Object.assign(safeExtra, { services: (x.services || []).join(', '), price: String(x.price), coverage: join('coverage'), dests: join('dests'), missing: String(x.missing || '').trim() });
+        a.what += ' · ' + safeExtra.services + ' · desde L ' + safeExtra.price + ' · Cubre: ' + safeExtra.coverage + (safeExtra.dests ? ' · Traslados a: ' + safeExtra.dests : '');
+        a.zone = a.municipality;
+      }
     }
     const payload = {
       type: String(a.type), name: String(a.name || '').trim(), phone: String(a.phone || '').trim(),
@@ -4965,7 +5004,7 @@ async approveApplication(a) {
       // Documento público: solo información comercial que puede ver un cliente.
       // Los datos personales y campos específicos de la afiliación quedan aislados
       // en merchantPrivate, accesible únicamente al admin y al dueño autenticado.
-      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', category: a.type, kind: wholesale ? 'wholesale' : 'retail', activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', updatedAt: now, coverProtected: true, ...(a.type === 'transportista' && a.extra && a.extra.photo ? { photo: a.extra.photo, phone: a.phone || '', driverName: a.name, vehicleType: a.extra.tipo || '', capacity: (a.extra.cap || '') + ' ' + (a.extra.capUnit || '') } : {}) });
+      await window.FB.saveMerchant(id, { id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', category: a.type, kind: wholesale ? 'wholesale' : 'retail', activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', updatedAt: now, coverProtected: true, ...((a.type === 'transportista' || a.type === 'mudanzas-y-fletes') && a.extra && a.extra.photo ? { services: a.extra.services || '', priceFrom: a.extra.price || '', coverage: a.extra.coverage || '', dests: a.extra.dests || '', photo: a.extra.photo, phone: a.phone || '', driverName: a.name, vehicleType: a.extra.tipo || '', capacity: (a.extra.cap || '') + ' ' + (a.extra.capUnit || '') } : {}) });
       await window.FB.saveMerchantPrivate(id, { sellerName: user, ownerName: a.name || '', ownerPhone: a.phone || '', ownerEmail: a.email || '', applicantUid: a.applicantUid || '', applicationId: a.id || '', profile: a.extra || {}, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' }, createdAt: now });
       await window.FB.bindRole(uid, { role: 'merchant', merchantId: id, username: user });
     }
