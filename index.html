@@ -1554,10 +1554,10 @@ body.admin-fullscreen > header {
 <option>Atlántida</option><option>Choluteca</option><option>Colón</option><option>Comayagua</option><option>Copán</option><option>Cortés</option><option>El Paraíso</option><option>Francisco Morazán</option><option>Gracias a Dios</option><option>Intibucá</option><option>Islas de la Bahía</option><option>La Paz</option><option>Lempira</option><option>Ocotepeque</option><option>Olancho</option><option>Santa Bárbara</option><option>Valle</option><option>Yoro</option>
 </select>
 <label class="block text-xs font-bold text-white/85">Municipio</label>
-<template x-if="apply.type === 'mudanzas-y-fletes'"><select x-model="apply.municipality" aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(apply.department)" :key="v"><option :value="v" x-text="v"></option></template></select></template>
-<template x-if="apply.type !== 'mudanzas-y-fletes'"><input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800"></template>
-<label x-show="apply.type !== 'mudanzas-y-fletes'" class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
-<input x-show="apply.type !== 'mudanzas-y-fletes'" type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
+<template x-if="['mudanzas-y-fletes','mototaxi-y-taxi'].includes(apply.type)"><select x-model="apply.municipality" aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(apply.department)" :key="v"><option :value="v" x-text="v"></option></template></select></template>
+<template x-if="!['mudanzas-y-fletes','mototaxi-y-taxi'].includes(apply.type)"><input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800"></template>
+<label x-show="!['mudanzas-y-fletes','mototaxi-y-taxi'].includes(apply.type)" class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
+<input x-show="!['mudanzas-y-fletes','mototaxi-y-taxi'].includes(apply.type)" type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
 <input type="email" x-model="apply.email" placeholder="Correo (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 </div>
 <div x-show="apply.step === 3 && apply.type !== 'cliente'" class="space-y-3">
@@ -1643,7 +1643,61 @@ body.admin-fullscreen > header {
 <input type="text" x-model="apply.extra.account" placeholder="Número de cuenta" aria-label="Número de cuenta" inputmode="numeric" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <p class="text-[11px] text-white/80">🔒 Tu DNI, licencia, documentos y cuenta bancaria son privados. Quien te contrata ve tu foto, nombre, número, vehículo y capacidad.</p>
 </div></template>
-<template x-if="apply.type !== 'rider' && apply.type !== 'transportista' && apply.type !== 'mudanzas-y-fletes'"><div class="space-y-3">
+<template x-if="apply.type === 'mototaxi-y-taxi'"><div class="space-y-3" x-data="gxPlaces()">
+<p class="text-xl font-extrabold">🏍️ Registro de mototaxi y taxi</p>
+<p class="text-sm font-extrabold pt-2">Conductor</p>
+<label class="block text-xs font-bold">Fotografía del conductor<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'photo')"></label>
+<img x-show="apply.extra.photo" :src="apply.extra.photo || null" alt="Fotografía del conductor" class="w-24 h-24 rounded-xl object-cover">
+<input type="text" x-model="apply.extra.dni" placeholder="Número de DNI (13 dígitos)" aria-label="Número de DNI (13 dígitos)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-sm font-extrabold pt-2">Vehículo</p>
+<select x-model="apply.extra.tipo"  aria-label="Tipo de servicio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Tipo de servicio</option><option>Mototaxi</option><option>Taxi</option><option>Taxi ejecutivo</option></select>
+<input type="text" x-model="apply.extra.brand" placeholder="Marca" aria-label="Marca" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" x-model="apply.extra.model" placeholder="Modelo" aria-label="Modelo" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="number" x-model="apply.extra.year" placeholder="Año" aria-label="Año" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" x-model="apply.extra.color" placeholder="Color" aria-label="Color" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" x-model="apply.extra.placa" placeholder="Número de placa" aria-label="Número de placa" class="w-full text-base p-3 rounded-xl text-slate-800">
+<select x-model="apply.extra.cap"  aria-label="Capacidad de pasajeros" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Capacidad de pasajeros</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+<label class="block text-xs font-bold">Fotografía del vehículo<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'vehiclePhoto')"></label>
+<img x-show="apply.extra.vehiclePhoto" :src="apply.extra.vehiclePhoto || null" alt="Fotografía del vehículo" class="w-24 h-24 rounded-xl object-cover">
+<p class="text-sm font-extrabold pt-2">Licencia y documentos</p>
+<label class="block text-xs font-bold">Vence la licencia<input type="date" x-model="apply.extra.licenseUntil" class="w-full text-base p-3 rounded-xl text-slate-800"></label>
+<label class="block text-xs font-bold">Foto de la licencia<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'license')"></label>
+<img x-show="apply.extra.license" :src="apply.extra.license || null" alt="Foto de la licencia" class="w-24 h-24 rounded-xl object-cover">
+<label class="block text-xs font-bold">Foto de la documentación del vehículo<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'vehicleDoc')"></label>
+<img x-show="apply.extra.vehicleDoc" :src="apply.extra.vehicleDoc || null" alt="Foto de la documentación del vehículo" class="w-24 h-24 rounded-xl object-cover">
+<p class="text-sm font-extrabold pt-2">Tarifa base (L.)</p>
+<input type="number" x-model="apply.extra.price" placeholder="Tarifa base (L.)" aria-label="Tarifa base (L.)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-sm font-extrabold pt-2">Puntos de recogida</p>
+<select x-model="dep" @change="mun = ''" aria-label="Departamento" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Departamento</option><template x-for="v in Object.keys(window.GX_HN)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="mun"  aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(dep)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<button type="button" :disabled="!mun" @click="add('coverage', mun + ', ' + dep)" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar todo el municipio</button>
+<template x-for="t in ['Aldeas','Barrios','Colonias','Residenciales']" :key="t"><details x-show="mun" class="bg-white/10 rounded-xl p-2"><summary class="text-sm font-bold" x-text="t"></summary><p x-show="!list(t).length" class="text-xs text-amber-200">Lista aún no cargada.</p><div class="max-h-40 overflow-y-auto"><template x-for="v in list(t)" :key="v"><label class="flex gap-2 py-1 text-sm"><input type="checkbox" :checked="has('coverage', v + ', ' + mun + ', ' + dep)" @change="flip('coverage', v + ', ' + mun + ', ' + dep)"><span x-text="v"></span></label></template></div></details></template>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.coverage || [])" :key="v"><button type="button" @click="flip('coverage', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+<input x-model="apply.extra.missing" placeholder="¿Falta un lugar? Pídelo aquí (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-sm font-extrabold pt-2">Destinos en otros municipios o departamentos</p>
+<select x-model="tdep" @change="tmun = ''" aria-label="Departamento de destino" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Departamento de destino</option><template x-for="v in Object.keys(window.GX_HN)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="tmun"  aria-label="Municipio de destino" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio de destino</option><template x-for="v in window.gxMunis(tdep)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<button type="button" :disabled="!tmun" @click="add('dests', tmun + ', ' + tdep)" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar destino</button>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.dests || [])" :key="v"><button type="button" @click="flip('dests', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+<p class="text-sm font-extrabold pt-2">Rutas y precios</p>
+<div class="space-y-2" x-data="{ o: '', d: '', p: '' }">
+<select x-model="o"  aria-label="Origen" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Origen</option><template x-for="v in (apply.extra.coverage || [])" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="d"  aria-label="Destino" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Destino</option><template x-for="v in [...new Set([...(apply.extra.coverage || []), ...(apply.extra.dests || [])])]" :key="v"><option :value="v" x-text="v"></option></template></select>
+<input type="number" min="1" x-model="p" placeholder="Precio del recorrido (L.)" aria-label="Precio del recorrido" class="w-full text-base p-3 rounded-xl text-slate-800">
+<button type="button" :disabled="!o || !d || o === d || !(Number(p) > 0)" @click="add('rutas', o + ' → ' + d + ': L ' + p); d = ''; p = ''" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar ruta</button>
+</div>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.rutas || [])" :key="v"><button type="button" @click="flip('rutas', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+<p class="text-sm font-extrabold pt-2">Días y horario</p>
+<div class="grid grid-cols-4 gap-2"><template x-for="d in ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']" :key="d"><button type="button" @click="carrierDay(d)" :aria-pressed="(apply.extra.dayList || []).includes(d)" :class="(apply.extra.dayList || []).includes(d) ? 'bg-amber-400 text-slate-900' : 'bg-white/10'" class="border border-white/30 rounded-xl py-2 text-sm font-bold" x-text="d"></button></template></div>
+<label class="block text-xs font-bold">Hora de inicio<input type="time" x-model="apply.extra.from" class="w-full text-base p-3 rounded-xl text-slate-800"></label>
+<label class="block text-xs font-bold">Hora final<input type="time" x-model="apply.extra.to" class="w-full text-base p-3 rounded-xl text-slate-800"></label>
+<p class="text-sm font-extrabold pt-2">Datos bancarios (opcional)</p>
+<input type="text" x-model="apply.extra.bank" placeholder="Banco" aria-label="Banco" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" x-model="apply.extra.holder" placeholder="Titular de la cuenta" aria-label="Titular de la cuenta" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" x-model="apply.extra.account" placeholder="Número de cuenta" aria-label="Número de cuenta" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-[11px] text-white/80">🔒 Tu DNI, licencia, documentos y cuenta bancaria son privados.</p>
+</div></template>
+<template x-if="apply.type !== 'rider' && apply.type !== 'transportista' && apply.type !== 'mudanzas-y-fletes' && apply.type !== 'mototaxi-y-taxi'"><div class="space-y-3">
 <p class="text-xl font-extrabold">Tu negocio</p>
 <input type="text" x-model="apply.bizName" :placeholder="apply.type === 'finca' ? 'Nombre de la finca' : (apply.type === 'cocina' ? 'Nombre de tu cocina' : 'Nombre del negocio o empresa')" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="text" x-model="apply.address" placeholder="Dirección o ubicación" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
@@ -4736,6 +4790,21 @@ apGps() {
 },
 async carrierPhoto(ev, k) { const f = ev.target.files && ev.target.files[0]; if (f) this.apply.extra[k] = await this.imgData(f, k === 'photo' ? 320 : 900, k === 'photo' ? 40000 : 90000); },
 carrierDay(d) { const l = this.apply.extra.dayList || []; this.apply.extra.dayList = l.includes(d) ? l.filter(x => x !== d) : l.concat(d); },
+taxiError() {
+  const x = this.apply.extra || {}, v = k => String(x[k] || '').trim();
+  if (!x.photo) return 'Agrega la fotografía del conductor';
+  if (!/^\d{13}$/.test(v('dni').replace(/[\s-]/g, ''))) return 'El DNI debe tener 13 dígitos';
+  if (['tipo','brand','model','year','color','placa','cap'].some(k => !v(k))) return 'Completa todos los datos del vehículo';
+  if (!x.vehiclePhoto) return 'Agrega la fotografía del vehículo';
+  const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (!v('licenseUntil') || v('licenseUntil') < today) return 'Indica una licencia vigente';
+  if (!x.license || !x.vehicleDoc) return 'Agrega las fotos de la licencia y los documentos del vehículo';
+  if (!(Number(x.price) > 0)) return 'Indica tu tarifa base';
+  if (!(x.coverage || []).length) return 'Agrega al menos un punto de recogida';
+  if (!(x.rutas || []).length) return 'Agrega al menos una ruta con su precio';
+  if (!(x.dayList || []).length || !v('from') || !v('to')) return 'Elige tus días y horas';
+  return '';
+},
 carrierError() {
   const x = this.apply.extra || {}, v = k => String(x[k] || '').trim();
   if (!x.photo) return 'Agrega la fotografía del conductor';
@@ -4834,6 +4903,7 @@ applyNext() {
     a.step = 3; return;
   }
   if (a.step === 2) {
+    if (a.type === 'mototaxi-y-taxi') a.zone = a.municipality;
     if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; }
     if (String(a.phone).replace(/\D/g, '').length < 8) { a.msg = 'Escribe un celular válido (8 números)'; return; }
     if (!String(a.department || '').trim() || !String(a.municipality || '').trim() || !String(a.zone || '').trim()) { a.msg = 'Completa departamento, municipio y zona'; return; }
@@ -4844,7 +4914,8 @@ async applySubmit() {
   const a = this.apply; a.msg = '';
   if (a.type === 'cliente') return this.clientSubmit();
   if (a.type === 'transportista' || a.type === 'mudanzas-y-fletes') { a.msg = this.carrierError(); if (a.msg) return; }
-  if (a.type !== 'rider' && a.type !== 'transportista' && a.type !== 'mudanzas-y-fletes' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type !== 'rider' && a.type !== 'transportista' && a.type !== 'mudanzas-y-fletes' && a.type !== 'mototaxi-y-taxi' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type === 'mototaxi-y-taxi') { a.msg = this.taxiError(); if (a.msg) return; }
   if (a.type === 'rider') { a.msg = this.riderApplyError(); if (a.msg) return; }
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
@@ -4877,6 +4948,13 @@ async applySubmit() {
         a.what += ' · ' + safeExtra.services + ' · desde L ' + safeExtra.price + ' · Cubre: ' + safeExtra.coverage + (safeExtra.dests ? ' · Traslados a: ' + safeExtra.dests : '');
         a.zone = a.municipality;
       }
+    }
+    if (a.type === 'mototaxi-y-taxi') {
+      for (const k of ['photo','dni','tipo','brand','model','year','color','placa','cap','vehiclePhoto','licenseUntil','license','vehicleDoc','price','from','to','bank','holder','account','missing']) if (a.extra[k]) safeExtra[k] = String(a.extra[k]).trim();
+      for (const k of ['coverage','dests','rutas']) safeExtra[k] = (a.extra[k] || []).join('; ');
+      safeExtra.days = (a.extra.dayList || []).join(', ');
+      a.what = safeExtra.tipo + ' · ' + safeExtra.cap + ' pasajeros · tarifa base L ' + safeExtra.price + ' · Rutas: ' + safeExtra.rutas;
+      a.zone = a.municipality;
     }
     const payload = {
       type: String(a.type), name: String(a.name || '').trim(), phone: String(a.phone || '').trim(),
