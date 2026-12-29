@@ -10,27 +10,86 @@
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(memoria)); } catch (e) {} }
   function app() { try { return window.Alpine.$data(document.body); } catch (e) { return null; } }
 
-  // Conocimiento inicial: palabra del error -> explicación
+  // Cada arranque de la app cuenta, para saber si un fallo dejó de pasar
+  var DIA = 86400000;
+  memoria.aperturas = (memoria.aperturas || 0) + 1;
+  Object.keys(memoria.fallos).forEach(function (k) {
+    var f = memoria.fallos[k];
+    if (f.ap === undefined) f.ap = memoria.aperturas;
+    if (f.resuelto === undefined && f.nota) { f.resuelto = Date.now(); f.como = 'nota'; }
+    if (!f.resuelto && vacia(k)) { f.resuelto = Date.now(); f.como = 'falsa'; }
+  });
+  guardar();
+  function pagina(u) { return String(u).split(/[?#]/)[0].replace(/index\.html$/, ''); }
+  // Una foto sin dirección "carga" la propia página: es una falsa alarma
+  function vacia(k) { return k.indexOf('No cargó:') === 0 && pagina(k.trim().split(/\s+/).pop()) === pagina(location.href); }
+
+  // Lo que la persona estaba haciendo, según la marca que deja el código
+  var ACCION = {
+    initApp: 'al abrir la app', google: 'al entrar con Google', clientSubmit: 'al enviar el registro de cliente',
+    applySubmit: 'al enviar una solicitud', approve: 'al aprobar una solicitud', quoteSend: 'al enviar una cotización',
+    quoteAccept: 'al aceptar una cotización', escrowPay: 'al enviar un pago', chatSend: 'al enviar un mensaje',
+    sendOrder: 'al enviar un pedido', wsSend: 'al enviar un pedido por mayor', createRider: 'al guardar un repartidor',
+    v2Tick: 'en la actualización automática', v2Act: 'al cambiar el estado de un pedido',
+    freightPublish: 'al publicar un flete', freightLoad: 'al cargar los fletes',
+    freightSendOffer: 'al ofertar por un flete', freightAcceptOffer: 'al aceptar una oferta de flete',
+    'Firestore:': 'al leer o guardar en la base de datos'
+  };
   var SABE = [
-    [/permission|insufficient/i, 'Firebase negó el permiso. Revisa firestore.rules.'],
-    [/quota|exhausted/i, 'Se llegó al límite gratis de Firebase o se llenó la memoria del celular.'],
-    [/network|fetch|offline|unavailable/i, 'Falló la conexión a internet.'],
-    [/is not defined|is not a function/i, 'El código llama a algo que no existe.'],
-    [/of (undefined|null)/i, 'Falta un dato que la pantalla esperaba.'],
-    [/geolocation|gps/i, 'Problema con la ubicación. Revisa el permiso y el GPS.']
+    [/permission|insufficient/i, 'La base de datos no le dio permiso a este usuario.', 'Revisa la regla de esa parte en firestore.rules.'],
+    [/quota|exhausted/i, 'Se llenó el espacio: el límite gratis de Firebase o la memoria del celular.', 'Revisa el uso en Firebase y libera espacio en el celular.'],
+    [/network|fetch|offline|unavailable/i, 'Se cortó el internet o la señal estaba muy débil.', 'Prueba otra vez con buena señal.'],
+    [/SyntaxError/i, 'Hay un error de escritura en el código y esa parte no pudo arrancar.', 'Revisa el archivo y la línea que aparecen en el detalle.'],
+    [/^Script error/i, 'Falló un programa traído de otra página y el celular no dejó ver por qué.', 'Si no se repite, no hace falta hacer nada.'],
+    [/is not defined|is not a function/i, 'La app intentó usar algo que no existe en el código.', 'Revisa el nombre que aparece en el detalle.'],
+    [/of (undefined|null)/i, 'La pantalla esperaba un dato que no llegó.', 'Revisa que ese registro tenga todos sus datos.'],
+    [/geolocation|gps/i, 'No se pudo obtener la ubicación.', 'Revisa que el GPS esté encendido y tenga permiso.'],
+    [/^No cargó: IMG/, 'Una foto no se pudo mostrar.', 'Vuelve a subir esa foto.'],
+    [/^No cargó/, 'Un archivo que la app necesita no se descargó.', 'Revisa el internet y que el archivo exista.']
   ];
-  function explicar(t) {
-    for (var i = 0; i < SABE.length; i++) if (SABE[i][0].test(t)) return SABE[i][1];
-    return 'Fallo nuevo. Anota la solución cuando la encuentres.';
+  function explicar(k) {
+    if (vacia(k)) return { paso: 'Había un espacio de foto sin foto. No era un daño real.', hacer: 'No tienes que hacer nada.' };
+    var marca = k.split(' ')[0], accion = ACCION.hasOwnProperty(marca) ? ACCION[marca] : '';
+    var r = null;
+    for (var i = 0; i < SABE.length && !r; i++) if (SABE[i][0].test(k)) r = SABE[i];
+    var paso = r ? r[1] : 'Pasó un fallo que todavía no sé explicar.';
+    if (accion) paso = 'Falló ' + accion + '. ' + paso;
+    return { paso: paso, hacer: r ? r[2] : 'Toca Copiar informe y compártelo para revisarlo.' };
+  }
+  var NOMBRES = { admin: 'administrador', customer: 'cliente', rider: 'repartidor', merchant: 'comercio', seller: 'vendedor', inicio: 'inicio', home: 'principal', applications: 'solicitudes', orders: 'pedidos' };
+  function donde(p) {
+    if (!p || p === 'cargando') return 'mientras la app estaba cargando';
+    var x = p.split(' / ');
+    return x[0] === 'inicio' ? 'en la pantalla de entrada' : 'en la sección ' + (NOMBRES[x[1]] || x[1]) + ' del ' + (NOMBRES[x[0]] || x[0]);
+  }
+  function hace(t) {
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 2) return 'hace un momento';
+    if (m < 60) return 'hace ' + m + ' minutos';
+    if (m < 1440) return 'hace ' + Math.round(m / 60) + ' h';
+    var d = Math.round(m / 1440);
+    return 'hace ' + d + (d === 1 ? ' día' : ' días');
+  }
+  // Si pasan 2 días y 5 aperturas sin repetirse, se da por solucionado
+  function revisar() {
+    Object.keys(memoria.fallos).forEach(function (k) {
+      var f = memoria.fallos[k];
+      if (!f.resuelto && Date.now() - f.ultima > 2 * DIA && memoria.aperturas - f.ap >= 5) { f.resuelto = Date.now(); f.como = 'solo'; }
+    });
+    guardar();
   }
 
   // Aprender: cada fallo se guarda una vez y se cuenta
-  function anotar(texto) {
+  function anotar(texto, archivo) {
     // Quita correos y números largos para no guardar datos de personas
     texto = String(texto).replace(/\S+@\S+/g, '[correo]').replace(/\d{6,}/g, '[número]').slice(0, 200);
     var a = app();
     var f = memoria.fallos[texto] || { veces: 0, nota: '' };
+    if (vacia(texto)) return;
     f.veces++;
+    f.ap = memoria.aperturas;
+    if (f.resuelto) { f.resuelto = 0; f.volvio = true; }
+    if (archivo) f.archivo = String(archivo).split('?')[0].split('/').pop() || 'index.html';
     f.ultima = Date.now();
     f.pantalla = a ? (a.role || 'inicio') + ' / ' + (a.role === 'customer' ? a.custTab : a.role === 'rider' ? a.riderTab : a.role ? a.activeTab : a.authView) : 'cargando';
     memoria.fallos[texto] = f;
@@ -42,9 +101,10 @@
     guardar();
   }
   window.addEventListener('error', function (e) {
-    if (e.message) anotar(e.message + ' (línea ' + e.lineno + ')');
+    if (e.message) anotar(e.message + ' (línea ' + e.lineno + ')', e.filename);
     else if (e.target && e.target.src) {
       var t = e.target;
+      if (t.tagName === 'IMG' && (!t.getAttribute('src') || pagina(t.src) === pagina(location.href))) return;
       var origen = t.getAttribute(':src') || t.getAttribute('alt') || '';
       anotar('No cargó: ' + t.tagName + ' ' + origen.slice(0, 60) + ' ' + String(t.src).split('?')[0].slice(-80));
     }
@@ -93,23 +153,42 @@
     var informe = pruebas().map(function (p) { return (p[1] ? '✅ ' : '❌ ') + p[0]; });
     informe.forEach(function (l) { el('p', l, 'margin:6px 0', panel); });
     el('button', '🌳 Control de la app', BOTON, panel).onclick = control;
-    el('h3', 'Fallos aprendidos', 'font-weight:800;margin:16px 0 8px', panel);
-    var claves = Object.keys(memoria.fallos).sort(function (x, y) { return memoria.fallos[y].veces - memoria.fallos[x].veces; });
-    if (!claves.length) el('p', 'Todavía no se ha registrado ninguno.', '', panel);
-    claves.forEach(function (k) {
-      var f = memoria.fallos[k];
-      var c = el('div', '', 'border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere', panel);
-      el('b', k, '', c);
-      el('p', f.veces + ' veces, en ' + f.pantalla + '. ' + explicar(k), 'margin:6px 0', c);
-      var idea = !f.nota && parecido(k, Object.keys(memoria.fallos).filter(function (x) { return x !== k && memoria.fallos[x].nota; }).map(function (x) { return [x, memoria.fallos[x].nota]; }));
-      if (idea) el('p', 'Se parece a uno que resolviste: ' + idea, 'color:#1e40af;margin:6px 0', c);
-      if (f.nota) el('p', 'Tu solución: ' + f.nota, 'color:#166534;margin:6px 0', c);
-      var caja = el('input', '', 'width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px', c);
-      caja.placeholder = 'Escribe cómo lo arreglaste';
-      caja.value = f.nota;
-      caja.onchange = function () { f.nota = caja.value; guardar(); };
-      informe.push(k + ' | ' + f.veces + ' veces | ' + f.pantalla + ' | ' + f.nota);
-    });
+    revisar();
+    var claves = Object.keys(memoria.fallos).sort(function (x, y) { return memoria.fallos[y].ultima - memoria.fallos[x].ultima; });
+    var malos = claves.filter(function (k) { return !memoria.fallos[k].resuelto; });
+    var buenos = claves.filter(function (k) { return memoria.fallos[k].resuelto; });
+    function tarjeta(k, padre) {
+      var f = memoria.fallos[k], x = explicar(k), listo = !!f.resuelto;
+      var c = el('div', '', 'border:1px solid ' + (listo ? '#86efac' : '#fca5a5') + ';border-radius:12px;padding:12px;margin-bottom:8px;overflow-wrap:anywhere', padre);
+      el('b', (f.volvio && !listo ? 'Volvió a pasar: ' : '') + x.paso, 'font-size:15px', c);
+      var cuando = 'Pasó ' + (f.veces === 1 ? '1 vez' : f.veces + ' veces') + ' ' + donde(f.pantalla) + '. La última fue ' + hace(f.ultima) + '.';
+      el('p', cuando, 'margin:6px 0', c);
+      var como = { nota: 'Solución: ' + f.nota, marca: 'Lo marcaste como solucionado.', solo: 'No ha vuelto a pasar en varios días.', falsa: 'Era una falsa alarma.' }[f.como];
+      el('p', listo ? '✅ ' + como : 'Qué hacer: ' + x.hacer, 'margin:6px 0;color:' + (listo ? '#166534' : '#1e40af'), c);
+      var det = el('details', '', 'margin:6px 0;color:#475569', c);
+      el('summary', 'Detalle técnico', '', det);
+      el('p', k + (f.archivo ? ' [' + f.archivo + ']' : ''), '', det);
+      if (!listo) {
+        var idea = parecido(k, buenos.filter(function (y) { return memoria.fallos[y].nota; }).map(function (y) { return [y, memoria.fallos[y].nota]; }));
+        if (f.nota || idea) el('p', f.nota ? 'La vez anterior anotaste: ' + f.nota : 'Se parece a uno que resolviste así: ' + idea, 'margin:6px 0', c);
+        var caja = el('input', '', 'width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px', c);
+        caja.placeholder = 'Cómo lo arreglaste (opcional)';
+        el('button', 'Ya está solucionado', BOTON, c).onclick = function () {
+          var n = caja.value.trim();
+          if (n) f.nota = n;
+          f.resuelto = Date.now(); f.como = n ? 'nota' : 'marca'; f.volvio = false; guardar(); abrir();
+        };
+      }
+      informe.push((listo ? '[SOLUCIONADO] ' : '[PENDIENTE] ') + x.paso + ' ' + cuando + ' Detalle: ' + k + (f.archivo ? ' [' + f.archivo + ']' : ''));
+    }
+    el('h3', 'Problemas por resolver (' + malos.length + ')', 'font-weight:800;margin:16px 0 8px', panel);
+    if (!malos.length) el('p', 'No hay problemas pendientes.', '', panel);
+    malos.forEach(function (k) { tarjeta(k, panel); });
+    if (buenos.length) {
+      var caja = el('details', '', 'margin:16px 0', panel);
+      el('summary', 'Solucionados (' + buenos.length + ')', 'font-weight:800;padding:8px 0', caja);
+      buenos.forEach(function (k) { tarjeta(k, caja); });
+    }
     var copiar = el('button', 'Copiar informe', BOTON, panel);
     copiar.onclick = function () {
       navigator.clipboard.writeText(informe.join('\n')).then(
@@ -118,7 +197,7 @@
     };
     el('button', 'Borrar memoria', BOTON, panel).onclick = function () {
       if (this.textContent !== 'Toca otra vez para borrar') { this.textContent = 'Toca otra vez para borrar'; return; }
-      memoria = { fallos: {}, saber: memoria.saber }; guardar(); abrir();
+      memoria = { fallos: {}, saber: memoria.saber, aperturas: memoria.aperturas }; guardar(); abrir();
     };
   }
 
