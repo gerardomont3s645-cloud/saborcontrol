@@ -116,12 +116,66 @@ transport:[{k:'tipo',l:'Tipo de transporte',t:'sel',o:['Camión','Cabezal','Pick
 </script>
 <script>
 /* Visibilidad por rol_base y rubros. La matriz vive en Firestore: config/visibility */
-window.GV_MODS={repartidores_disponibles:'Repartidores',mayoristas_alimentos:'Mayoristas de alimentos',mayoristas_verduras:'Mayoristas de verduras',finqueros_locales:'Finqueros locales',mayoristas_pantallas_refacciones:'Pantallas y refacciones',proveedores_maseca_harina:'Maseca y harina',insumos_barberia:'Insumos de barbería',camioneros_disponibles:'Camioneros',pedidos_cargas_disponibles:'Pedidos de carga'};
-window.GV_SUPPLY=['mayoristas_alimentos','mayoristas_verduras','finqueros_locales','mayoristas_pantallas_refacciones','proveedores_maseca_harina','insumos_barberia'];
-window.GV_ROWS=[['vendedor','','Vendedor (todos)'],['vendedor','restaurante','Restaurante'],['vendedor','verdulero','Verdulero'],['vendedor','celulares','Celulares'],['vendedor','tortilleria','Tortillería'],['vendedor','barberia','Barbería'],['mayorista','','Mayorista'],['camionero','','Camionero']];
-/* oficio registrado -> rubro de la matriz */
-window.GV_RUBRO={restaurante:'restaurante',cocina:'restaurante','comida-rapida-y-pollo-frito':'restaurante','verduleria-y-frutas':'verdulero','venta-de-celulares':'celulares','reparacion-de-celulares':'celulares',tortilleria:'tortilleria',barbero:'barberia'};
-window.gvDefault=function(){return {enabled:false,visibilityMatrix:{vendedor:{base:['repartidores_disponibles'],rubros:{restaurante:['mayoristas_alimentos'],verdulero:['mayoristas_verduras','finqueros_locales'],celulares:['mayoristas_pantallas_refacciones'],tortilleria:['proveedores_maseca_harina'],barberia:['insumos_barberia']}},mayorista:{base:['camioneros_disponibles'],rubros:{}},camionero:{base:['pedidos_cargas_disponibles'],rubros:{}}},adminOverrides:{},supplierModules:{}};};
+window.GV_MODS={repartidores_disponibles:'Repartidores',mayoristas_alimentos:'Mayoristas de alimentos',mayoristas_verduras:'Mayoristas de verduras',finqueros_locales:'Finqueros locales',mayoristas_carnes:'Carnes y mariscos',insumos_panaderia:'Insumos de panadería',proveedores_maseca_harina:'Maseca y harina',mayoristas_abarrotes:'Mayoristas de abarrotes',insumos_agricolas:'Insumos agrícolas y veterinarios',mayoristas_pantallas_refacciones:'Pantallas y refacciones',mayoristas_tecnologia:'Mayoristas de tecnología',insumos_impresion:'Insumos de impresión',mayoristas_ropa:'Mayoristas de ropa, telas y accesorios',materiales_construccion:'Materiales de construcción',mayoristas_hogar:'Muebles y electrodomésticos',repuestos_electro:'Repuestos de aires y electrodomésticos',repuestos_vehiculos:'Repuestos, llantas y lubricantes',insumos_barberia:'Insumos de barbería',insumos_belleza:'Insumos de belleza',insumos_limpieza:'Insumos de limpieza',insumos_medicos:'Insumos médicos y farmacia',insumos_oficina:'Papelería y juguetes',insumos_mascotas:'Insumos para mascotas',insumos_eventos:'Insumos para eventos',camioneros_disponibles:'Camioneros',pedidos_cargas_disponibles:'Pedidos de carga'};
+window.GV_SUPPLY=Object.keys(window.GV_MODS).filter(function(k){return !['repartidores_disponibles','camioneros_disponibles','pedidos_cargas_disponibles'].includes(k);});
+/* rubro: [nombre, módulos, oficios de GOLOSA_TREE] */
+var GV_R={
+restaurante:['Restaurante y cocina',['mayoristas_alimentos'],'restaurante cocina comida-rapida-y-pollo-frito pupuseria-y-baleadas cafeteria jugos-y-licuados heladeria-y-paletas catering-y-banquetes food-truck-y-comida-en-la-calle'],
+panaderia:['Panadería y pastelería',['insumos_panaderia','proveedores_maseca_harina'],'panaderia pasteleria-y-reposteria'],
+tortilleria:['Tortillería',['proveedores_maseca_harina'],'tortilleria'],
+carnes:['Carnes y mariscos',['mayoristas_carnes','finqueros_locales'],'carniceria pescaderia-y-mariscos'],
+verdulero:['Verdulero',['mayoristas_verduras','finqueros_locales'],'verduleria-y-frutas'],
+abarrotes:['Pulpería',['mayoristas_abarrotes','mayoristas_alimentos'],'pulperia-y-abarroteria'],
+agro:['Campo y jardín',['insumos_agricolas'],'finca ganaderia-y-lacteos avicola-y-huevos apicultura-y-miel cafe-y-cacao vivero-y-plantas insumos-agricolas jardinero'],
+celulares:['Celulares',['mayoristas_pantallas_refacciones'],'venta-de-celulares reparacion-de-celulares'],
+tecnologia:['Tecnología y cámaras',['mayoristas_tecnologia'],'computadoras-y-laptops accesorios-y-electronica videojuegos-y-consolas camaras-de-seguridad-e-internet instalacion-de-antenas-y-camaras'],
+impresion:['Diseño e impresiones',['insumos_impresion'],'diseno-grafico-e-impresiones'],
+ropa:['Ropa y accesorios',['mayoristas_ropa'],'ropa-y-calzado boutique-y-accesorios costurera-y-sastre bazar-y-segunda-mano'],
+construccion:['Construcción y ferretería',['materiales_construccion'],'ferreteria plomero electricista albanil-y-construccion carpintero pintor soldador cerrajero arquitecto-e-ingeniero alquiler-de-casas alquiler-de-apartamentos-y-cuartos venta-de-casas-y-terrenos bienes-raices-y-corredor renta-de-equipos-y-herramientas'],
+hogar:['Muebles y electrodomésticos',['mayoristas_hogar'],'muebles-y-colchones electrodomesticos'],
+electro:['Técnicos de aire y electrodomésticos',['repuestos_electro'],'tecnico-de-aire-acondicionado tecnico-de-electrodomesticos'],
+vehiculos:['Vehículos y taller',['repuestos_vehiculos'],'venta-de-carros venta-de-motos repuestos-y-llantas taller-mecanico'],
+barberia:['Barbería',['insumos_barberia'],'barbero'],
+belleza:['Belleza',['insumos_belleza'],'belleza-y-cosmeticos estilista-y-salon-de-belleza unas-y-maquillaje'],
+limpieza:['Limpieza y lavandería',['insumos_limpieza'],'articulos-de-limpieza limpieza-del-hogar lavanderia-y-planchado fumigacion lavado-de-vehiculos'],
+salud:['Salud',['insumos_medicos'],'farmacia doctor-y-clinica enfermera-a-domicilio dentista'],
+oficina:['Papelería y oficina',['insumos_oficina'],'papeleria-y-libreria jugueteria abogado contador psicologo profesor-particular agente-de-seguros traductor'],
+mascotas:['Mascotas',['insumos_mascotas','insumos_medicos'],'mascotas-y-veterinaria'],
+floristeria:['Floristería',['finqueros_locales'],'floristeria'],
+eventos:['Eventos',['insumos_eventos'],'dj-y-sonido fotografia-y-video salon-de-eventos renta-de-sillas-mesas-y-toldos decoracion-y-pinatas animacion-infantil musica-en-vivo-y-mariachi renta-de-canchas'],
+transporte:['Transporte y reparto',['repuestos_vehiculos'],'transportista mudanzas-y-fletes mototaxi-y-taxi rider mensajeria-y-encomiendas']
+};
+/* Sin proveedor propio: artesanías, niñera, adultos mayores, mayorista, importador y "otro" */
+window.GV_RUBRO={};
+Object.keys(GV_R).forEach(function(r){GV_R[r][2].split(' ').forEach(function(c){window.GV_RUBRO[c]=r;});});
+/* kind del árbol -> rol_base */
+window.GV_KIND_ROL={food:'vendedor',shop:'vendedor',tech:'vendedor',trade:'vendedor',pro:'vendedor',property:'vendedor',vehicle:'vendedor',event:'vendedor',rental:'vendedor',farm:'mayorista',wholesale:'mayorista',export:'mayorista',transport:'camionero',rider:'repartidor'};
+window.gvRolBase=function(m){
+  var t=window.GOLOSA_TREE.flatMap(function(g){return g.items;}).find(function(i){return i.id===m.category;});
+  var rol=(t&&window.GV_KIND_ROL[t.kind])||'vendedor';
+  if(rol==='camionero') return rol;
+  return m.kind==='wholesale'?'mayorista':rol;
+};
+var GV_ROLES={vendedor:['Vendedor',['repartidores_disponibles']],mayorista:['Mayorista',['camioneros_disponibles']],camionero:['Camionero',['pedidos_cargas_disponibles']],repartidor:['Repartidor',[]]};
+var gvRubrosDe={vendedor:Object.keys(GV_R).filter(function(r){return r!=='transporte';}),mayorista:['agro'],camionero:['transporte'],repartidor:['transporte']};
+window.GV_ROWS=Object.keys(GV_ROLES).flatMap(function(rol){return [[rol,'',GV_ROLES[rol][0]+' (todos)']].concat(gvRubrosDe[rol].map(function(r){return [rol,r,GV_ROLES[rol][0]+': '+GV_R[r][0]];}));});
+window.gvDefault=function(){
+  var m={};
+  Object.keys(GV_ROLES).forEach(function(rol){var rubros={};gvRubrosDe[rol].forEach(function(r){rubros[r]=GV_R[r][1].slice();});m[rol]={base:GV_ROLES[rol][1].slice(),rubros:rubros};});
+  return {enabled:false,visibilityMatrix:m,adminOverrides:{},supplierModules:{}};
+};
+/* Lo guardado en config/visibility manda; solo se completan roles y rubros que aún no existen */
+window.gvMerge=function(d){
+  var out=Object.assign(window.gvDefault(),d),saved=d.visibilityMatrix||{},def=window.gvDefault().visibilityMatrix,added=false;
+  out.visibilityMatrix=Object.assign({},saved);
+  Object.keys(def).forEach(function(rol){
+    var s=saved[rol]||{},rubros=Object.assign({},s.rubros);
+    if(!saved[rol]) added=true;
+    Object.keys(def[rol].rubros).forEach(function(r){if(!rubros[r]){rubros[r]=def[rol].rubros[r];added=true;}});
+    out.visibilityMatrix[rol]={base:s.base||def[rol].base,rubros:rubros};
+  });
+  return {cfg:out,added:added};
+};
 window.getAllowedModules=function(user,matrix){
   if(user.rol_base==='admin') return ['ALL'];
   if(user.rol_base==='cliente') return ['catalogo_publico'];
@@ -4479,10 +4533,10 @@ get applyTree() { return window.GOLOSA_TREE; },
 get applyTypes() { return [{ id: 'cliente', icon: '🛒', label: 'Cliente', desc: 'Compro y recibo pedidos', kind: 'cliente', grp: 'cliente' }].concat(window.GOLOSA_TREE.flatMap(g => g.items)); },
 get applyGroups() { const n = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = n(this.apply && this.apply.q).trim(); if (!q) return window.GOLOSA_TREE; return window.GOLOSA_TREE.map(g => ({ id: g.id, icon: g.icon, label: g.label, items: g.items.filter(t => g.id === 'otros' || n(t.label).includes(q) || n(g.label).includes(q)) })).filter(g => g.items.length); },
 appFields(type) { const t = this.appType(type); let f = (window.GOLOSA_KF && window.GOLOSA_KF[t.kind]) || []; if (type === 'otro') f = [{ k: 'cual', l: '¿Cuál es tu oficio o negocio?', t: 'text' }].concat(f); return f; },
-gvUserOf(m) { if (!m) return { rol_base: 'cliente' }; const rol = m.category === 'transportista' ? 'camionero' : (m.kind === 'wholesale' ? 'mayorista' : 'vendedor'); return { id: m.id, rol_base: rol, rubros: [window.GV_RUBRO[m.category]].filter(Boolean) }; },
+gvUserOf(m) { if (!m) return { rol_base: 'cliente' }; return { id: m.id, rol_base: window.gvRolBase(m), rubros: [window.GV_RUBRO[m.category]].filter(Boolean) }; },
 get gvMine() { return window.getAllowedModules(this.gvUserOf(this.sellerMerchantRec), this.gv); },
 gvCan(mod) { return !this.gv.enabled || this.role !== 'seller' || this.gvMine.includes(mod); },
-gvSupplierMods(m) { const t = (this.gv.supplierModules || {})[m.id]; return t || (m.category === 'finca' ? ['finqueros_locales'] : []); },
+gvSupplierMods(m) { const t = (this.gv.supplierModules || {})[m.id]; return t || (['finca','ganaderia-y-lacteos','avicola-y-huevos','apicultura-y-miel','cafe-y-cacao'].includes(m.category) ? ['finqueros_locales'] : (m.category === 'insumos-agricolas' ? ['insumos_agricolas'] : [])); },
 gvSeesSupplier(m) { return !this.gv.enabled || this.role !== 'seller' || this.gvSupplierMods(m).some(x => this.gvMine.includes(x)); },
 gvList(rol, rubro) { const c = this.gv.visibilityMatrix[rol] || { base: [], rubros: {} }; return (rubro ? (c.rubros || {})[rubro] : c.base) || []; },
 gvToggle(rol, rubro, mod, on) { const c = this.gv.visibilityMatrix[rol] || (this.gv.visibilityMatrix[rol] = { base: [], rubros: {} }); const l = this.gvList(rol, rubro).filter(x => x !== mod); if (on) l.push(mod); if (rubro) { if (!c.rubros) c.rubros = {}; c.rubros[rubro] = l; } else c.base = l; this.gvSave(); },
@@ -4993,7 +5047,7 @@ this.orders = this.v2OrdersFor(list);
 this.checkNewPending(list, added);
 }));
 if (window.FB) this.unsubs.push(window.FB.watchRiders(l => { this.riders = l; }));
-if (window.FB && window.FB.watchVisibility) this.unsubs.push(window.FB.watchVisibility(d => { this.gvLoaded = !!d.visibilityMatrix; this.gv = Object.assign(window.gvDefault(), d); this.gvSync(); this.gvWholesale(); }));
+if (window.FB && window.FB.watchVisibility) this.unsubs.push(window.FB.watchVisibility(d => { this.gvLoaded = !!d.visibilityMatrix; const g = window.gvMerge(d); this.gv = g.cfg; if (this.role === 'admin' && this.gvLoaded && g.added) window.FB.saveVisibility(JSON.parse(JSON.stringify(g.cfg))).catch(() => {}); this.gvSync(); this.gvWholesale(); }));
 if (this.role === 'admin' && window.FB && window.FB.watchApplications) this.unsubs.push(window.FB.watchApplications(l => { this.applications = l; }));
 if (this.role === 'seller' && window.FB && window.FB.watchWholesalers) {
 this.gvKey = ''; this.gvWholesale(); this.unsubs.push(() => this.gvStop());
