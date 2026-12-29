@@ -1,5 +1,5 @@
 /* Golosa PWA. Sube VERSION cuando cambies este archivo o los recursos precargados. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = 'golosa-shell-' + VERSION;
 const ASSETS = 'golosa-assets-' + VERSION;
 const PAGE = './index.html';
@@ -78,12 +78,27 @@ function asset(event, cacheName, refresh) {
   return result;
 }
 
+// El cerebro: red primero, para que los cambios se vean al abrir. Sin señal, usa la copia.
+async function fresh(req) {
+  const cache = await caches.open(SHELL);
+  try {
+    const r = await fetch(req.url, { cache: 'no-cache' });
+    if (r.ok) { await cache.put(req, r.clone()); return r; }
+    return (await cache.match(req, { ignoreVary: true })) || r;
+  } catch (e) {
+    const saved = await cache.match(req, { ignoreVary: true });
+    if (saved) return saved;
+    throw e;
+  }
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') event.respondWith(page(event));
+    else if (url.pathname.endsWith('/inteligencia/cerebro.js')) event.respondWith(fresh(req));
     else if (/\.(png|jpe?g|webp|svg|ico|json|webmanifest|css|js)$/i.test(url.pathname)) event.respondWith(asset(event, SHELL, true));
   } else if (HOSTS.includes(url.hostname)) {
     // Las hojas de Google Fonts cambian; el resto tiene versión en la URL.
