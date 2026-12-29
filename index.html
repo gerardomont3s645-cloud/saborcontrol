@@ -188,6 +188,40 @@ window.getAllowedModules=function(user,matrix){
   return Array.from(set);
 };
 </script>
+<script>
+window.gxPay = kind => ({
+  links: [], info: {}, typed: {}, err: '', off: null, done: {},
+  init() {
+    const id = kind === 'rider' ? this.riderId : window.FB.getScope().merchantId;
+    if (!id) return;
+    this.off = window.FB.payWatch(kind === 'rider' ? 'riderId' : 'merchantId', id, l => { this.links = l; l.forEach(x => this.load(x)); }, () => { this.err = 'No se pudieron cargar las cuentas'; });
+  },
+  destroy() { if (this.off) this.off(); },
+  sync() {
+    if (kind !== 'rider') return;
+    const acc = JSON.parse(JSON.stringify((this.riderDoc && this.riderDoc.accounts) || []));
+    [...this.riderAssigned, ...this.riderMine].forEach(o => {
+      const k = o.id + JSON.stringify(acc);
+      if (!o.merchantId || this.done[k]) return;
+      this.done[k] = true;
+      window.FB.payOpen(o, this.riderId, this.riderName, acc).catch(() => { delete this.done[k]; this.err = 'No se pudo compartir tu cuenta'; });
+    });
+  },
+  async load(l) {
+    try {
+      const code = await window.FB.payCode(l.id, kind === 'rider' ? 'rider_' + l.riderId : 'store');
+      this.info[l.id] = { code: code, accounts: await window.FB.payOther(l, kind) };
+    } catch (e) { this.err = 'No se pudieron cargar las cuentas'; }
+  },
+  mine(l) { return kind === 'rider' ? l.riderOk : l.storeOk; },
+  theirs(l) { return kind === 'rider' ? l.storeOk : l.riderOk; },
+  async settle(l, who, code) {
+    this.err = '';
+    try { await window.FB.paySettle(l.id, who, code); }
+    catch (e) { this.err = 'Código incorrecto o sin conexión'; }
+  }
+});
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <!-- Mapa del rastreo (Leaflet + OpenStreetMap/CARTO) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -1517,9 +1551,32 @@ body.admin-fullscreen > header {
 </div>
 <div x-show="apply.step === 3 && apply.type !== 'cliente'" class="space-y-3">
 <template x-if="apply.type === 'rider'"><div class="space-y-3">
-<p class="text-xl font-extrabold">Tu vehículo</p>
-<select x-model="apply.vehicle" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="moto">🏍️ Moto</option><option value="bici">🚲 Bicicleta</option><option value="carro">🚗 Carro</option><option value="pie">🚶 A pie</option></select>
-<textarea x-model="apply.what" rows="3" placeholder="Horarios que puedes y si tienes experiencia (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none"></textarea>
+<p class="text-xl font-extrabold">🛵 Registro de repartidor</p>
+<p class="text-sm font-extrabold pt-2">Fotografía de tu rostro</p>
+<input type="file" accept="image/*" aria-label="Fotografía de tu rostro" class="text-xs" @change="riderApplyPhoto($event)">
+<img x-show="apply.extra.photo" :src="apply.extra.photo || null" alt="Tu fotografía" class="w-24 h-24 rounded-full object-cover border-2 border-amber-400">
+<p class="text-sm font-extrabold pt-2">Identidad</p>
+<input type="text" x-model="apply.extra.dni" inputmode="numeric" placeholder="Número de DNI (13 dígitos)" aria-label="Número de DNI (13 dígitos)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<p class="text-sm font-extrabold pt-2">Transporte y vehículo</p>
+<select x-model="apply.vehicle" aria-label="Tipo de transporte" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none"><option value="moto">🏍️ Motocicleta</option><option value="bici">🚲 Bicicleta</option><option value="carro">🚗 Automóvil</option><option value="pie">🚶 A pie</option><option value="otro">Otro</option></select>
+<div x-show="apply.vehicle === 'otro'"><input type="text" x-model="apply.extra.otherVehicle" placeholder="¿Qué transporte usas?" aria-label="¿Qué transporte usas?" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+</div>
+<div x-show="apply.vehicle !== 'pie'" class="space-y-3">
+<input type="text" x-model="apply.extra.brand" placeholder="Marca" aria-label="Marca" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.model" placeholder="Modelo" aria-label="Modelo" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.color" placeholder="Color" aria-label="Color" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.plate" autocapitalize="characters" placeholder="Número de placa (si aplica)" aria-label="Número de placa (si aplica)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+</div>
+<p class="text-sm font-extrabold pt-2">Zona y disponibilidad</p>
+<input type="text" x-model="apply.extra.coverage" placeholder="Barrios, colonias y municipios que cubres" aria-label="Barrios, colonias y municipios que cubres" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.days" placeholder="Días que trabajas (ej. lunes a sábado)" aria-label="Días que trabajas (ej. lunes a sábado)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.hours" placeholder="Horario (ej. 8:00 a. m. a 6:00 p. m.)" aria-label="Horario (ej. 8:00 a. m. a 6:00 p. m.)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<textarea x-model="apply.what" rows="2" placeholder="Experiencia (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none"></textarea>
+<p class="text-sm font-extrabold pt-2">Cuenta bancaria (opcional, para transferencias)</p>
+<input type="text" x-model="apply.extra.bank" placeholder="Banco" aria-label="Banco" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.holder" placeholder="Titular de la cuenta" aria-label="Titular de la cuenta" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.extra.account" inputmode="numeric" placeholder="Número de cuenta" aria-label="Número de cuenta" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<p class="text-[11px] text-white/80">🔒 Tu DNI es solo para verificación interna. Tu cuenta bancaria es para pagos. Los clientes ven tu nombre, fotografía, celular y transporte durante la entrega.</p>
 </div></template>
 <template x-if="apply.type !== 'rider'"><div class="space-y-3">
 <p class="text-xl font-extrabold">Tu negocio</p>
@@ -2016,6 +2073,19 @@ body.admin-fullscreen > header {
 
     <!-- Inicio: panel GolosoDrive rediseñado -->
     <section x-show="riderTab === 'home'" class="rider-home space-y-4">
+<template x-if="role === 'rider'"><div x-data="gxPay('rider')" x-effect="sync()" class="space-y-2">
+<p x-show="err" x-text="err" class="text-xs font-bold text-rose-600"></p>
+<template x-for="l in links" :key="l.id"><div class="bg-white text-slate-800 border-2 border-violet-300 rounded-2xl p-3 space-y-2 text-xs">
+<p class="font-extrabold text-sm">💸 Cuentas de la entrega <span x-text="'#' + l.id.slice(-5)"></span></p>
+<p class="font-bold">Cuenta del comercio</p>
+<template x-for="(a, i) in ((info[l.id] || {}).accounts || [])" :key="i"><p class="bg-slate-50 border rounded-lg p-2" x-text="a.bank + ' · ' + a.holder + ' · ' + a.number"></p></template>
+<p x-show="info[l.id] && !info[l.id].accounts.length" class="text-rose-600">Aún no ha registrado una cuenta.</p>
+<div x-show="!mine(l)" class="bg-emerald-50 rounded-lg p-2 space-y-1"><p>Cuando recibas tu dinero, da este código a quien te pagó:</p><p class="text-xl font-black tracking-widest" x-text="(info[l.id] || {}).code"></p>
+<button type="button" @click="settle(l, 'rider')" class="underline font-bold">No me deben nada en esta entrega</button></div>
+<div x-show="!theirs(l)" class="flex gap-2"><input inputmode="numeric" maxlength="6" x-model="typed[l.id]" placeholder="Código de quien recibió tu pago" aria-label="Código de confirmación" class="flex-1 min-w-0 text-base p-2 border rounded-lg"><button type="button" @click="settle(l, 'store', String(typed[l.id] || '').trim())" class="bg-violet-700 text-white font-bold px-3 rounded-lg">Confirmar</button></div>
+</div></template>
+</div></template>
+
       <div class="rider-home-grid">
         <button @click="riderTab='avail'" class="rider-action-card rider-card-orders">
           <span class="rider-action-icon"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 55 38 26l31 16-27 25z" fill="#dce8f7" stroke="#94a3b8" stroke-width="2"/><path d="m12 55 30 12 27-25" fill="none" stroke="#64748b" stroke-width="2"/><path d="M40 12c-9 0-16 7-16 16 0 12 16 30 16 30s16-18 16-30c0-9-7-16-16-16z" fill="#f43f5e" stroke="#be123c" stroke-width="2"/><circle cx="40" cy="28" r="6" fill="#fff"/></svg></span>
@@ -2705,6 +2775,7 @@ body.admin-fullscreen > header {
 <template x-for="a in filteredApps" :key="a.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
 <div class="flex items-start gap-3"><span class="text-3xl" x-text="appType(a.type).icon"></span><div class="flex-1 min-w-0"><p class="font-extrabold text-sm text-slate-800" x-text="a.name"></p><p class="text-xs font-bold text-brand-700" x-text="appType(a.type).label"></p><p class="text-[11px] text-slate-500" x-text="new Date(a.createdAt).toLocaleDateString('es-HN') + ' · ' + (a.zone || '')"></p></div></div>
 <div class="text-xs text-slate-600 space-y-0.5"><p>📱 <span x-text="a.phone"></span><span x-show="a.email" x-text="' · ' + a.email"></span></p><p x-show="a.bizName">🏷️ <span x-text="a.bizName"></span></p><p x-show="a.address">📍 <span x-text="a.address"></span></p><p x-show="a.type === 'rider' && a.vehicle">🚦 Vehículo: <span x-text="a.vehicle"></span></p><p x-show="a.what" x-text="'📝 ' + a.what"></p><p x-show="a.volume" x-text="'📦 ' + a.volume"></p><p x-show="a.pack" x-text="'🚚 Empaque: ' + a.pack + ' · unidad: ' + (a.unit || '') + ' · entrega: ' + ({ seller: 'con su camión', pickup: 'retiran en bodega', both: 'entrega o retiro' }[a.delivery] || '') + ' · vende a: ' + ({ local: 'comercios del país', export: 'exportación', both: 'país y exportación' }[a.sellsTo] || '')"></p><p x-show="a.status === 'approved'" class="font-bold text-emerald-700" x-text="'✅ Usuario: ' + (a.username || '')"></p></div>
+<template x-if="a.type === 'rider' && a.extra"><div class="text-xs text-slate-600 space-y-0.5"><img x-show="a.extra.photo" :src="a.extra.photo || null" alt="Foto del solicitante" class="w-20 h-20 rounded-xl object-cover"><p x-show="a.extra.coverage">Zonas: <b x-text="a.extra.coverage"></b></p><p x-show="a.extra.days">Días: <b x-text="a.extra.days"></b></p><p x-show="a.extra.hours">Horario: <b x-text="a.extra.hours"></b></p><p x-show="a.extra.dni">DNI: <b x-text="a.extra.dni"></b></p><p x-show="a.extra.otherVehicle">Otro transporte: <b x-text="a.extra.otherVehicle"></b></p><p x-show="a.extra.brand">Marca: <b x-text="a.extra.brand"></b></p><p x-show="a.extra.model">Modelo: <b x-text="a.extra.model"></b></p><p x-show="a.extra.color">Color: <b x-text="a.extra.color"></b></p><p x-show="a.extra.plate">Placa: <b x-text="a.extra.plate"></b></p><p x-show="a.extra.bank">Banco: <b x-text="a.extra.bank"></b></p><p x-show="a.extra.holder">Titular: <b x-text="a.extra.holder"></b></p><p x-show="a.extra.account">Cuenta: <b x-text="a.extra.account"></b></p></div></template>
 <div x-show="a.status === 'pending'" class="flex gap-2"><button @click="approveApplication(a)" :disabled="v2Busy" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm disabled:opacity-50">Aprobar</button><button @click="rejectApplication(a)" class="px-4 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-sm">Rechazar</button></div>
 </div></template>
 <p x-show="!filteredApps.length" class="text-center text-sm text-slate-400 py-8">No hay solicitudes aquí por ahora.</p>
@@ -3109,6 +3180,18 @@ body.admin-fullscreen > header {
 <!-- CARTERA Y PEDIDOS REALIZADOS (vendedora/admin) -->
 <div x-show="activeTab === 'wallet'" x-cloak class="space-y-4">
 <h2 class="font-bold text-slate-800 text-base">💼 Cartera y pagos</h2>
+<template x-if="role === 'seller'"><div x-data="gxPay('store')" x-effect="sync()" class="space-y-2">
+<p x-show="err" x-text="err" class="text-xs font-bold text-rose-600"></p>
+<template x-for="l in links" :key="l.id"><div class="bg-white text-slate-800 border-2 border-violet-300 rounded-2xl p-3 space-y-2 text-xs">
+<p class="font-extrabold text-sm">💸 Cuentas de la entrega <span x-text="'#' + l.id.slice(-5)"></span></p>
+<p class="font-bold">Cuenta del repartidor</p>
+<template x-for="(a, i) in ((info[l.id] || {}).accounts || [])" :key="i"><p class="bg-slate-50 border rounded-lg p-2" x-text="a.bank + ' · ' + a.holder + ' · ' + a.number"></p></template>
+<p x-show="info[l.id] && !info[l.id].accounts.length" class="text-rose-600">Aún no ha registrado una cuenta.</p>
+<div x-show="!mine(l)" class="bg-emerald-50 rounded-lg p-2 space-y-1"><p>Cuando recibas tu dinero, da este código a quien te pagó:</p><p class="text-xl font-black tracking-widest" x-text="(info[l.id] || {}).code"></p>
+<button type="button" @click="settle(l, 'store')" class="underline font-bold">No me deben nada en esta entrega</button></div>
+<div x-show="!theirs(l)" class="flex gap-2"><input inputmode="numeric" maxlength="6" x-model="typed[l.id]" placeholder="Código de quien recibió tu pago" aria-label="Código de confirmación" class="flex-1 min-w-0 text-base p-2 border rounded-lg"><button type="button" @click="settle(l, 'rider', String(typed[l.id] || '').trim())" class="bg-violet-700 text-white font-bold px-3 rounded-lg">Confirmar</button></div>
+</div></template>
+</div></template>
 <div x-show="role === 'seller'"><div x-show="v2MyFee" class="rounded-2xl bg-white text-slate-800 border-2 border-violet-300 p-3 space-y-2 shadow-sm">
 <button type="button" @click="v2FeeOpen = !v2FeeOpen" class="w-full flex items-center justify-between gap-2 text-left"><span class="font-extrabold text-sm text-violet-900">💳 Tarifa a Golosa <span class="text-[11px] font-bold text-rose-600" x-text="v2MyFee ? ('· debes ' + formatMoney(v2MyFee.owed)) : ''"></span></span><span class="text-violet-700 font-black" x-text="v2FeeOpen ? '▲' : '▼'"></span></button>
 <div x-show="v2FeeOpen" x-cloak class="space-y-2" x-effect="v2MyFee">
@@ -4583,6 +4666,18 @@ apGps() {
     navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 });
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
 },
+async riderApplyPhoto(ev) { const f = ev.target.files && ev.target.files[0]; if (f) this.apply.extra.photo = await this.imgData(f, 320, 40000); },
+riderApplyError() {
+  const a = this.apply, x = a.extra || {}, v = k => String(x[k] || '').trim();
+  if (!x.photo) return 'Agrega una foto clara de tu rostro';
+  if (v('dni').replace(/[\s-]/g, '').length !== 13 || !/^[\d\s-]+$/.test(v('dni'))) return 'El DNI debe tener 13 dígitos';
+  if (a.vehicle === 'otro' && !v('otherVehicle')) return 'Escribe qué transporte usas';
+  if (['moto', 'carro'].includes(a.vehicle) && (!v('brand') || !v('model') || !v('color') || !v('plate'))) return 'Completa marca, modelo, color y placa';
+  if (!v('coverage') || !v('days') || !v('hours')) return 'Completa zonas, días y horario';
+  const bank = ['bank', 'holder', 'account'].filter(k => v(k)).length;
+  if (bank && bank < 3) return 'Completa banco, titular y número de cuenta, o deja los tres vacíos';
+  return '';
+},
 async apPhotos(e, f) {
   const files = Array.from(e.target.files || []).slice(0, 6 - (this.apply.extra[f.k] || []).length); e.target.value = '';
   for (const file of files) { const d = await this.imgData(file, 640, 70000); if (d) this.apply.extra[f.k] = (this.apply.extra[f.k] || []).concat(d).slice(0, 6); }
@@ -4661,6 +4756,7 @@ async applySubmit() {
   const a = this.apply; a.msg = '';
   if (a.type === 'cliente') return this.clientSubmit();
   if (a.type !== 'rider' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type === 'rider') { a.msg = this.riderApplyError(); if (a.msg) return; }
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
   try {
@@ -4677,6 +4773,10 @@ async applySubmit() {
     for (const f of this.appFields(a.type)) {
       const v = a.extra && a.extra[f.k];
       if (v !== undefined && v !== null && v !== '') safeExtra[f.k] = Array.isArray(v) ? v.slice(0, 6) : String(v);
+    }
+    if (a.type === 'rider') for (const k of ['photo', 'dni', 'otherVehicle', 'brand', 'model', 'color', 'plate', 'coverage', 'days', 'hours', 'bank', 'holder', 'account']) {
+      const v = String((a.extra && a.extra[k]) || '').trim();
+      if (v) safeExtra[k] = v;
     }
     const payload = {
       type: String(a.type), name: String(a.name || '').trim(), phone: String(a.phone || '').trim(),
@@ -4786,7 +4886,10 @@ async approveApplication(a) {
     let user = '', linkedId = '';
     if (a.type === 'rider') {
       const id = this.nextRiderId(); linkedId = id;
-      await window.FB.addRider({ id: id, name: a.name, phone: a.phone || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', vehicle: a.vehicle || '', online: false, active: true, createdAt: now, createdBy: 'solicitud' }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
+      const x = a.extra || {}, more = {};
+      ['photo', 'otherVehicle', 'brand', 'model', 'color', 'plate', 'coverage', 'days', 'hours'].forEach(k => { if (x[k]) more[k] = x[k]; });
+      if (x.account) more.accounts = [{ bank: x.bank, holder: x.holder, number: x.account }];
+      await window.FB.addRider({ ...more, id: id, name: a.name, phone: a.phone || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', vehicle: a.vehicle || '', online: false, active: true, createdAt: now, createdBy: 'solicitud' }, { hash: await this.riderHash(id, pass), mustChange: true, createdAt: now });
       user = await this.v2RiderAccess(id, a.name, pass);
     } else {
       const wholesale = ['finca', 'mayorista', 'exportador', 'transportista'].includes(a.type), id = 'merchant-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : (now + '-' + Math.random().toString(36).slice(2, 10))); linkedId = id;
@@ -7039,6 +7142,31 @@ F.addApplication = async a => {
   if (!u) { const e = new Error("No hay una sesión autenticada para enviar la solicitud"); e.code = "golosa/anonymous-auth-required"; throw e; }
   return addDoc(collection(db, "applications"), Object.assign({}, a, { applicantUid: u.uid, status: "pending", createdAt: Date.now() }));
 };
+// --- Cuentas temporales por entrega (payLinks) ---
+const PL = (id, ...p) => doc(db, "payLinks", id, ...p);
+const newCode = () => String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+F.payWatch = (field, id, cb, fail) => onSnapshot(query(collection(db, "payLinks"), where(field, "==", id), where("closed", "==", false)), s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), fail);
+F.payOpen = async (o, rid, name, accounts) => {
+  const s = await getDoc(PL(o.id));
+  if (!s.exists() || s.data().riderId !== rid) await setDoc(PL(o.id), { riderId: rid, riderName: name || "Repartidor", merchantId: o.merchantId, riderOk: false, storeOk: false, closed: false, at: Date.now() });
+  await setDoc(PL(o.id, "accounts", rid), { accounts: accounts || [] });
+};
+F.payCode = async (id, key) => {
+  const r = PL(id, "codes", key), s = await getDoc(r);
+  if (s.exists()) return s.data().code;
+  const code = newCode(); await setDoc(r, { code }); return code;
+};
+F.payOther = async (l, kind) => {
+  const s = await getDoc(kind === "rider" ? doc(db, "merchants", l.merchantId) : PL(l.id, "accounts", l.riderId));
+  return (s.exists() && s.data().accounts) || [];
+};
+// who = lado que queda saldado; code = código del que recibió el dinero
+F.paySettle = (id, who, code) => runTransaction(db, async t => {
+  const d = (await t.get(PL(id))).data(), f = { [who + "Ok"]: true };
+  f.closed = who === "rider" ? d.storeOk : d.riderOk;
+  if (code) f[who + "Try"] = code;
+  t.update(PL(id), f);
+});
 F.addChat = async m => {
   // La sesión autenticada y el comercio activo deben coincidir con el emisor.
   const u = auth.currentUser;
