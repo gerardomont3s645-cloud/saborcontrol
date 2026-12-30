@@ -8,7 +8,7 @@
   }
   if (!memoria.saber) memoria.saber = [];
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(memoria)); } catch (e) {} }
-  function app() { try { return window.Alpine.$data(document.body); } catch (e) { return null; } }
+  function app() { try { return window.Alpine.$data(document.getElementById('main') || document.body); } catch (e) { return null; } }
 
   // Cada arranque de la app cuenta, para saber si un fallo dejó de pasar
   var DIA = 86400000;
