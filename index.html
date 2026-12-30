@@ -224,7 +224,7 @@ window.gxChat = (mid, asMerchant, cname) => ({
   }
 });
 // Catálogo general de servicios de Golosa: [servicio, forma de cobro]
-window.GX_SERVICIOS = { carpintero: [['Fabricación de puertas', 'Por unidad'], ['Fabricación de ventanas', 'Por unidad'], ['Fabricación de roperos', 'Por unidad'], ['Fabricación de camas', 'Por unidad'], ['Fabricación de mesas', 'Por unidad'], ['Fabricación de sillas', 'Por unidad'], ['Fabricación de gabinetes', 'Por unidad'], ['Cocinas integrales', 'Por proyecto'], ['Closets personalizados', 'Por proyecto'], ['Instalación de puertas', 'Por unidad'], ['Reparación de muebles', 'Por trabajo'], ['Restauración de muebles', 'Por proyecto'], ['Fabricación de estantes', 'Por unidad'], ['Fabricación de escritorios', 'Por unidad'], ['Barnizado y lacado', 'Por m²'], ['Trabajos personalizados', 'Precio negociable']], soldador: [['Soldadura y reparación', 'Por trabajo'], ['Fabricación de portones', 'Por unidad'], ['Fabricación de puertas', 'Por unidad'], ['Fabricación de ventanas', 'Por unidad'], ['Fabricación de balcones', 'Por metro'], ['Fabricación de barandales', 'Por metro'], ['Fabricación de escaleras', 'Por proyecto'], ['Fabricación de estructuras', 'Por kg o proyecto'], ['Fabricación de techos metálicos', 'Por m²'], ['Fabricación de verjas', 'Por metro'], ['Reparación de maquinaria', 'Por hora o trabajo'], ['Fabricación de muebles metálicos', 'Por unidad'], ['Instalación de estructuras', 'Por trabajo'], ['Mantenimiento metálico', 'Por visita'], ['Trabajos personalizados', 'Precio negociable']] };
+window.GX_SERVICIOS = { 'tecnico-de-aire-acondicionado': [['Instalación de aire acondicionado', 'Por equipo'],['Mantenimiento preventivo', 'Por equipo'],['Limpieza de aire acondicionado', 'Por equipo'],['Reparación de aire acondicionado', 'Por trabajo'],['Recarga de refrigerante', 'Por equipo'],['Detección de fugas', 'Por visita'],['Reparación de compresores', 'Por trabajo'],['Reparación de tarjetas electrónicas', 'Por trabajo'],['Reparación de ventiladores', 'Por trabajo'],['Instalación de minisplit', 'Por equipo'],['Instalación de aire acondicionado central', 'Por proyecto completo'],['Mantenimiento de sistemas comerciales', 'Por contrato'],['Reparación de refrigeradoras', 'Por trabajo'],['Reparación de congeladores', 'Por trabajo'],['Reparación de vitrinas refrigeradas', 'Por equipo'],['Reparación de enfriadores de agua', 'Por trabajo'],['Reparación de cuartos fríos', 'Por proyecto completo'],['Instalación de sistemas de refrigeración', 'Por proyecto completo'],['Mantenimiento industrial', 'Por contrato'],['Diagnóstico técnico', 'Por visita']], carpintero: [['Fabricación de puertas', 'Por unidad'], ['Fabricación de ventanas', 'Por unidad'], ['Fabricación de roperos', 'Por unidad'], ['Fabricación de camas', 'Por unidad'], ['Fabricación de mesas', 'Por unidad'], ['Fabricación de sillas', 'Por unidad'], ['Fabricación de gabinetes', 'Por unidad'], ['Cocinas integrales', 'Por proyecto'], ['Closets personalizados', 'Por proyecto'], ['Instalación de puertas', 'Por unidad'], ['Reparación de muebles', 'Por trabajo'], ['Restauración de muebles', 'Por proyecto'], ['Fabricación de estantes', 'Por unidad'], ['Fabricación de escritorios', 'Por unidad'], ['Barnizado y lacado', 'Por m²'], ['Trabajos personalizados', 'Precio negociable']], soldador: [['Soldadura y reparación', 'Por trabajo'], ['Fabricación de portones', 'Por unidad'], ['Fabricación de puertas', 'Por unidad'], ['Fabricación de ventanas', 'Por unidad'], ['Fabricación de balcones', 'Por metro'], ['Fabricación de barandales', 'Por metro'], ['Fabricación de escaleras', 'Por proyecto'], ['Fabricación de estructuras', 'Por kg o proyecto'], ['Fabricación de techos metálicos', 'Por m²'], ['Fabricación de verjas', 'Por metro'], ['Reparación de maquinaria', 'Por hora o trabajo'], ['Fabricación de muebles metálicos', 'Por unidad'], ['Instalación de estructuras', 'Por trabajo'], ['Mantenimiento metálico', 'Por visita'], ['Trabajos personalizados', 'Precio negociable']] };
 window.gxPay = kind => ({
   links: [], info: {}, typed: {}, err: '', off: null, done: {},
   init() {
@@ -1581,10 +1581,10 @@ body.admin-fullscreen > header {
 <option>Atlántida</option><option>Choluteca</option><option>Colón</option><option>Comayagua</option><option>Copán</option><option>Cortés</option><option>El Paraíso</option><option>Francisco Morazán</option><option>Gracias a Dios</option><option>Intibucá</option><option>Islas de la Bahía</option><option>La Paz</option><option>Lempira</option><option>Ocotepeque</option><option>Olancho</option><option>Santa Bárbara</option><option>Valle</option><option>Yoro</option>
 </select>
 <label class="block text-xs font-bold text-white/85">Municipio</label>
-<template x-if="['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(apply.type)"><select x-model="apply.municipality" aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(apply.department)" :key="v"><option :value="v" x-text="v"></option></template></select></template>
-<template x-if="!['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(apply.type)"><input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800"></template>
-<label x-show="!['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(apply.type)" class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
-<input x-show="!['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(apply.type)" type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
+<template x-if="['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(apply.type)"><select x-model="apply.municipality" aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(apply.department)" :key="v"><option :value="v" x-text="v"></option></template></select></template>
+<template x-if="!['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(apply.type)"><input type="text" x-model="apply.municipality" placeholder="Ej. Distrito Central, Danlí, Catacamas..." class="w-full text-base p-3 rounded-xl text-slate-800"></template>
+<label x-show="!['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(apply.type)" class="block text-xs font-bold text-white/85">Zona, sector, barrio o colonia</label>
+<input x-show="!['mudanzas-y-fletes','mototaxi-y-taxi','albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(apply.type)" type="text" x-model="apply.zone" placeholder="Ej. Comayagüela, Centro, Kennedy..." class="w-full text-base p-3 rounded-xl text-slate-800">
 <input type="email" x-model="apply.email" placeholder="Correo (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 </div>
 <div x-show="apply.step === 3 && apply.type !== 'cliente'" class="space-y-3">
@@ -2108,7 +2108,76 @@ body.admin-fullscreen > header {
 <input type="text" min="0" x-model="apply.extra.account" placeholder="Número de cuenta" aria-label="Número de cuenta" class="w-full text-base p-3 rounded-xl text-slate-800">
 <p class="text-[11px] text-white/80">🔒 Tu DNI y cuenta bancaria son privados.</p>
 </div></template>
-<template x-if="apply.type !== 'rider' && apply.type !== 'transportista' && apply.type !== 'mudanzas-y-fletes' && apply.type !== 'mototaxi-y-taxi' && apply.type !== 'albanil-y-construccion' && apply.type !== 'electricista' && apply.type !== 'plomero' && apply.type !== 'pintor' && apply.type !== 'soldador' && apply.type !== 'carpintero'"><div class="space-y-3">
+<template x-if="apply.type === 'tecnico-de-aire-acondicionado'"><div class="space-y-3" x-data="gxPlaces()">
+<p class="text-xl font-extrabold">❄️ Registro de técnico en refrigeración y aire</p>
+<p class="text-sm font-extrabold pt-2">Tus datos</p>
+<label class="block text-xs font-bold">Fotografía de perfil<input type="file" accept="image/*" class="block mt-1 text-xs" @change="carrierPhoto($event, 'photo')"></label>
+<img x-show="apply.extra.photo" :src="apply.extra.photo || null" alt="Perfil" class="w-24 h-24 rounded-full object-cover">
+<input type="text" min="0" x-model="apply.extra.dni" placeholder="DNI (13 dígitos, verificación interna)" aria-label="DNI (13 dígitos, verificación interna)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="tel" min="0" x-model="apply.extra.whatsapp" placeholder="Número de WhatsApp" aria-label="Número de WhatsApp" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="number" min="0" x-model="apply.extra.years" placeholder="Años de experiencia" aria-label="Años de experiencia" class="w-full text-base p-3 rounded-xl text-slate-800">
+<label class="block text-xs font-bold">Fotos de trabajos realizados<input type="file" accept="image/*" multiple class="block mt-1 text-xs" @change="apPhotos($event, { k: 'works' })"></label>
+<div class="flex flex-wrap gap-1.5"><template x-for="(p, i) in (apply.extra.works || [])" :key="i"><img :src="p" alt="Trabajo" class="w-16 h-16 rounded-lg object-cover"></template></div>
+<p class="text-sm font-extrabold pt-2">Especialidades</p>
+<div class="flex flex-wrap gap-2"><template x-for="v in ['Aire acondicionado','Minisplit','Aire central','Refrigeración doméstica','Refrigeración comercial','Refrigeración industrial','Cuartos fríos','Diagnóstico de fallas']" :key="v"><button type="button" @click="flip('services', v)" :aria-pressed="(apply.extra.services || []).includes(v)" :class="(apply.extra.services || []).includes(v) ? 'bg-amber-400 text-slate-900' : 'bg-white/10'" class="border border-white/30 rounded-xl px-3 py-2 text-sm font-bold" x-text="v"></button></template></div>
+<p class="text-sm font-extrabold pt-2">Catálogo Golosa: marca tus servicios</p>
+<template x-for="c in window.GX_SERVICIOS['tecnico-de-aire-acondicionado']" :key="c[0]"><div class="bg-white/10 rounded-xl p-2 space-y-2">
+<label class="flex gap-2 text-sm font-bold"><input type="checkbox" :checked="!!(apply.extra.cat || {})[c[0]]" @change="const o = { ...(apply.extra.cat || {}) }; if ($event.target.checked) o[c[0]] = { p: '', u: c[1] }; else delete o[c[0]]; apply.extra.cat = o"><span x-text="c[0]"></span></label>
+<template x-if="(apply.extra.cat || {})[c[0]]"><div class="grid grid-cols-2 gap-2"><input type="number" min="0" x-model="apply.extra.cat[c[0]].p" placeholder="L. (opcional)" aria-label="Precio en lempiras" class="min-w-0 text-base p-2 rounded-xl text-slate-800"><select x-init="$nextTick(() => $el.value = apply.extra.cat[c[0]].u)" @change="apply.extra.cat[c[0]].u = $event.target.value" aria-label="Forma de cobro" class="min-w-0 text-sm p-2 rounded-xl text-slate-800"><template x-for="u in [...new Set([c[1], 'Por hora', 'Por día', 'Por visita', 'Por equipo', 'Por mantenimiento', 'Por reparación', 'Por trabajo', 'Por proyecto completo', 'Por contrato'])]" :key="u"><option :value="u" x-text="u"></option></template></select></div></template>
+</div></template>
+<p class="text-xs">Sin precio se publica como «consultar precio».</p>
+<p class="text-sm font-extrabold pt-2">Detalles de tus servicios</p>
+<input maxlength="150" x-model="apply.extra.equip" placeholder="Tipos de equipo" aria-label="Tipos de equipo" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input maxlength="150" x-model="apply.extra.brand" placeholder="Marcas que atiendes" aria-label="Marcas que atiendes" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input maxlength="150" x-model="apply.extra.btu" placeholder="Capacidad en BTU (ej. 12,000 a 60,000)" aria-label="Capacidad en BTU (ej. 12,000 a 60,000)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input maxlength="150" x-model="apply.extra.gas" placeholder="Tipos de refrigerante (ej. R410A, R32)" aria-label="Tipos de refrigerante (ej. R410A, R32)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<div class="flex flex-wrap gap-2"><template x-for="v in ['Residencial','Comercial','Industrial']" :key="v"><button type="button" @click="flip('segment', v)" :class="(apply.extra.segment || []).includes(v) ? 'bg-amber-400 text-slate-900' : 'bg-white/10'" class="border border-white/30 rounded-full px-3 py-2 text-xs font-bold" x-text="v"></button></template></div>
+<label class="block text-xs font-bold">¿Qué incluye tu precio?<select x-model="apply.extra.materials" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Solo mano de obra</option><option>Mano de obra y materiales</option></select></label>
+<label class="block text-xs font-bold">Repuestos<select x-model="apply.extra.parts" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Incluidos</option><option>Se cobran aparte</option></select></label>
+<label class="block text-xs font-bold">Transporte<select x-model="apply.extra.transport" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Incluido</option><option>Se cobra aparte</option><option>No ofrezco</option></select></label>
+<label class="block text-xs font-bold">¿Haces visita de diagnóstico?<select x-model="apply.extra.visits" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Sí</option><option>No</option></select></label>
+<label class="block text-xs font-bold">¿Atiendes a domicilio?<select x-model="apply.extra.home" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Sí</option><option>No</option></select></label>
+<label class="block text-xs font-bold">¿Atiendes en taller?<select x-model="apply.extra.workshop" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Sí</option><option>No</option></select></label>
+<label class="block text-xs font-bold">¿Atiendes emergencias?<select x-model="apply.extra.emergency" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Sí</option><option>No</option></select></label>
+<label class="block text-xs font-bold">¿Atiendes fuera de horario?<select x-model="apply.extra.after" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Selecciona</option><option>Sí</option><option>No</option></select></label>
+<input maxlength="150" x-model="apply.extra.duration" placeholder="Tiempo estimado de reparación" aria-label="Tiempo estimado de reparación" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input maxlength="150" x-model="apply.extra.warranty" placeholder="Garantía ofrecida (opcional)" aria-label="Garantía ofrecida (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input maxlength="150" x-model="apply.extra.params" placeholder="Otro parámetro (opcional)" aria-label="Otro parámetro (opcional)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<div class="space-y-2 bg-white/10 border border-white/25 rounded-xl p-3" x-data="{ n: '', t: '', u: '', p: '', m: '', h: '', c: '' }">
+<p class="text-sm font-extrabold">Agregar servicio personalizado</p>
+<input type="text" min="0" maxlength="150" x-model="n" placeholder="Nombre del servicio" aria-label="Nombre del servicio" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" min="0" maxlength="150" x-model="t" placeholder="Descripción" aria-label="Descripción" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" min="0" maxlength="150" x-model="u" placeholder="Unidad de cobro (ej. por tanque)" aria-label="Unidad de cobro (ej. por tanque)" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="number" min="0" maxlength="150" x-model="p" placeholder="Precio en lempiras" aria-label="Precio en lempiras" class="w-full text-base p-3 rounded-xl text-slate-800">
+<select x-model="m" aria-label="¿Incluye materiales?" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">¿Incluye materiales?</option><option>Con materiales</option><option>Sin materiales</option></select>
+<input type="text" min="0" maxlength="150" x-model="h" placeholder="Tiempo estimado" aria-label="Tiempo estimado" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" min="0" maxlength="150" x-model="c" placeholder="Condiciones del servicio" aria-label="Condiciones del servicio" class="w-full text-base p-3 rounded-xl text-slate-800">
+<button type="button" :disabled="!n.trim() || !u.trim() || !(Number(p) > 0)" @click="apply.extra.custom = (apply.extra.custom || []).concat([n.trim() + ': L ' + p + ' ' + u.trim(), t.trim(), m, h.trim(), c.trim()].filter(Boolean).join(' · ')); n = t = u = p = m = h = c = ''" class="w-full bg-amber-400 text-slate-900 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar servicio</button>
+<template x-for="(v, i) in (apply.extra.custom || [])" :key="i"><button type="button" @click="apply.extra.custom = apply.extra.custom.filter((_, j) => j !== i)" class="block text-left text-xs bg-white/10 rounded-lg px-2 py-1" x-text="v + ' ✕'"></button></template>
+</div>
+<p class="text-sm font-extrabold pt-2">Cobertura</p>
+<select x-model="dep" @change="mun = ''" aria-label="Departamento" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Departamento</option><template x-for="v in Object.keys(window.GX_HN)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="mun"  aria-label="Municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Municipio</option><template x-for="v in window.gxMunis(dep)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<button type="button" :disabled="!mun" @click="add('coverage', mun + ', ' + dep)" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar todo el municipio</button>
+<template x-for="t in ['Aldeas','Barrios','Colonias','Residenciales']" :key="t"><details x-show="mun" class="bg-white/10 rounded-xl p-2"><summary class="text-sm font-bold" x-text="t"></summary><p x-show="!list(t).length" class="text-xs text-amber-200">Lista aún no cargada. Solicita tu lugar abajo.</p><div class="max-h-40 overflow-y-auto"><template x-for="v in list(t)" :key="v"><label class="flex gap-2 py-1 text-sm"><input type="checkbox" :checked="has('coverage', v + ', ' + mun + ', ' + dep)" @change="flip('coverage', v + ', ' + mun + ', ' + dep)"><span x-text="v"></span></label></template></div></details></template>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.coverage || [])" :key="v"><button type="button" @click="flip('coverage', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+<p class="text-sm font-extrabold pt-2">Otros municipios o departamentos donde trabajas</p>
+<select x-model="tdep" @change="tmun = ''" aria-label="Otro departamento" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Otro departamento</option><template x-for="v in Object.keys(window.GX_HN)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<select x-model="tmun"  aria-label="Otro municipio" class="w-full text-base p-3 rounded-xl text-slate-800"><option value="">Otro municipio</option><template x-for="v in window.gxMunis(tdep)" :key="v"><option :value="v" x-text="v"></option></template></select>
+<button type="button" :disabled="!tmun" @click="add('dests', tmun + ', ' + tdep)" class="w-full bg-white/10 border border-white/30 rounded-xl py-2 text-sm font-bold disabled:opacity-40">Agregar zona</button>
+<div class="flex flex-wrap gap-1.5"><template x-for="v in (apply.extra.dests || [])" :key="v"><button type="button" @click="flip('dests', v)" class="bg-amber-400 text-slate-900 rounded-full px-3 py-1 text-xs font-bold" x-text="v + ' ✕'"></button></template></div>
+<input type="text" min="0" x-model="apply.extra.missing" placeholder="¿Falta una localidad? Pide que la agreguen" aria-label="¿Falta una localidad? Pide que la agreguen" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-sm font-extrabold pt-2">Días y horario</p>
+<div class="flex flex-wrap gap-2"><template x-for="v in ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']" :key="v"><button type="button" @click="carrierDay(v)" :aria-pressed="(apply.extra.dayList || []).includes(v)" :class="(apply.extra.dayList || []).includes(v) ? 'bg-amber-400 text-slate-900' : 'bg-white/10'" class="border border-white/30 rounded-xl px-3 py-2 text-sm font-bold" x-text="v"></button></template></div>
+<label class="block text-xs font-bold">Hora de inicio<input type="time" min="0" x-model="apply.extra.from" class="w-full text-base p-3 rounded-xl text-slate-800"></label>
+<label class="block text-xs font-bold">Hora de finalización<input type="time" min="0" x-model="apply.extra.to" class="w-full text-base p-3 rounded-xl text-slate-800"></label>
+<p class="text-sm font-extrabold pt-2">Datos bancarios (opcional)</p>
+<input type="text" min="0" x-model="apply.extra.bank" placeholder="Banco" aria-label="Banco" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" min="0" x-model="apply.extra.holder" placeholder="Titular" aria-label="Titular" class="w-full text-base p-3 rounded-xl text-slate-800">
+<input type="text" min="0" x-model="apply.extra.account" placeholder="Número de cuenta" aria-label="Número de cuenta" class="w-full text-base p-3 rounded-xl text-slate-800">
+<p class="text-[11px] text-white/80">🔒 Tu DNI y cuenta bancaria son privados.</p>
+</div></template>
+<template x-if="apply.type !== 'rider' && apply.type !== 'transportista' && apply.type !== 'mudanzas-y-fletes' && apply.type !== 'mototaxi-y-taxi' && apply.type !== 'albanil-y-construccion' && apply.type !== 'electricista' && apply.type !== 'plomero' && apply.type !== 'pintor' && apply.type !== 'soldador' && apply.type !== 'carpintero' && apply.type !== 'tecnico-de-aire-acondicionado'"><div class="space-y-3">
 <p class="text-xl font-extrabold">Tu negocio</p>
 <input type="text" x-model="apply.bizName" :placeholder="apply.type === 'finca' ? 'Nombre de la finca' : (apply.type === 'cocina' ? 'Nombre de tu cocina' : 'Nombre del negocio o empresa')" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="text" x-model="apply.address" placeholder="Dirección o ubicación" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
@@ -2327,7 +2396,7 @@ body.admin-fullscreen > header {
           <div class="min-w-0 flex-1">
             <p class="font-extrabold text-ink text-sm truncate" x-text="m.name"></p>
             <p class="text-[11px] text-mutedink line-clamp-2 mt-0.5" x-text="m.description || m.address || 'Negocio disponible en Golosa'"></p>
-            <p class="text-[10px] text-brand-600 font-bold mt-1" x-text="(m.zone || 'Disponible') + (['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(m.category) ? ' · Ver perfil' : ' · Ver catálogo')"></p>
+            <p class="text-[10px] text-brand-600 font-bold mt-1" x-text="(m.zone || 'Disponible') + (['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(m.category) ? ' · Ver perfil' : ' · Ver catálogo')"></p>
           </div>
           <span class="text-xl text-brand-600">›</span>
         </button>
@@ -2336,7 +2405,7 @@ body.admin-fullscreen > header {
   </section>
 
   <!-- NIVEL 3: CATÁLOGO DEL NEGOCIO SELECCIONADO -->
-  <section x-show="customerView === 'catalog'" class="space-y-4" :class="customerSelectedMerchant && ['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(customerSelectedMerchant.category) ? 'gx-service' : ''">
+  <section x-show="customerView === 'catalog'" class="space-y-4" :class="customerSelectedMerchant && ['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(customerSelectedMerchant.category) ? 'gx-service' : ''">
     <div class="flex items-center gap-3">
       <button type="button" @click="customerBackToStores()" class="w-10 h-10 shrink-0 rounded-full bg-white border border-line text-xl">‹</button>
       <div class="min-w-0 flex-1">
@@ -2346,12 +2415,12 @@ body.admin-fullscreen > header {
       </div>
     </div>
 
-    <template x-for="m in (customerSelectedMerchant && ['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(customerSelectedMerchant.category) ? [customerSelectedMerchant] : [])" :key="m.id"><div class="gx-keep space-y-3" x-data="gxChat(m.id, false, cust && cust.name)">
+    <template x-for="m in (customerSelectedMerchant && ['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(customerSelectedMerchant.category) ? [customerSelectedMerchant] : [])" :key="m.id"><div class="gx-keep space-y-3" x-data="gxChat(m.id, false, cust && cust.name)">
 <div class="flex gap-2 overflow-x-auto"><template x-for="(w, i) in (m.works || [])" :key="i"><img :src="w" alt="Trabajo realizado" class="w-32 h-28 rounded-xl object-cover"></template></div>
 <p class="text-sm text-ink" x-text="m.description" style="white-space:pre-line"></p>
 <button type="button" x-show="!open" @click="start()" class="w-full bg-violet-700 text-white font-bold py-3 rounded-xl">💬 Contactar por chat</button>
 <div x-show="open" class="space-y-2 bg-white border border-line rounded-2xl p-3"><div class="space-y-1 max-h-64 overflow-y-auto"><template x-for="m in thread" :key="m.id"><div class="rounded-xl px-3 py-2 text-sm w-fit max-w-[85%] break-words" :class="m.from === ('customer') ? 'ml-auto bg-violet-700 text-white' : 'bg-slate-100 text-slate-900'"><img x-show="m.image" :src="m.image || null" alt="Foto enviada" class="rounded-lg max-w-full"><span x-show="!m.image" x-text="m.text"></span></div></template></div>
-<label x-show="cuid && ['plomero','pintor','soldador','carpintero'].includes(m.category)" class="block text-xs font-bold text-slate-700">📷 Enviar foto<input type="file" accept="image/*" @change="photo($event)" class="block mt-1 text-xs"></label>
+<label x-show="cuid && ['plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(m.category)" class="block text-xs font-bold text-slate-700">📷 Enviar foto<input type="file" accept="image/*" @change="photo($event)" class="block mt-1 text-xs"></label>
 <div class="flex gap-2" x-show="cuid"><input x-model="text" @keydown.enter="send()" maxlength="500" placeholder="Explica qué necesitas" aria-label="Mensaje" class="flex-1 min-w-0 text-base p-2.5 border rounded-xl text-slate-900"><button type="button" @click="send()" :disabled="busy" class="px-4 bg-violet-700 text-white font-bold rounded-xl disabled:opacity-50">Enviar</button></div>
 <p class="text-xs text-red-600" x-text="err"></p></div></div></template>
 <div x-show="customerSelectedMerchant && (customerSelectedMerchant.cover || customerSelectedMerchant.tempCover)" class="w-full h-36 rounded-2xl overflow-hidden bg-brand-50">
@@ -2968,12 +3037,12 @@ body.admin-fullscreen > header {
 </header>
 
 <main x-show="role === 'seller' || role === 'admin'" x-cloak class="flex-1 overflow-y-auto pb-28 p-4 space-y-5">
-<template x-if="role === 'seller' && sellerMerchantRec && ['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(sellerMerchantRec.category)"><div class="bg-white border rounded-2xl p-3 space-y-2" x-data="gxChat(sellerMerchantRec.id, true)" x-init="start()">
+<template x-if="role === 'seller' && sellerMerchantRec && ['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(sellerMerchantRec.category)"><div class="bg-white border rounded-2xl p-3 space-y-2" x-data="gxChat(sellerMerchantRec.id, true)" x-init="start()">
 <p class="font-extrabold text-sm text-slate-900">💬 Mensajes de clientes</p>
 <p x-show="!people.length" class="text-xs text-slate-500">Cuando un cliente te escriba, aparecerá aquí.</p>
 <div class="flex flex-wrap gap-2"><template x-for="p in people" :key="p[0]"><button type="button" @click="cuid = p[0]" class="border rounded-full px-3 py-1 text-xs font-bold" :class="cuid === p[0] ? 'bg-amber-400 text-slate-900' : 'text-slate-700'" x-text="p[1]"></button></template></div>
 <div class="space-y-1 max-h-64 overflow-y-auto"><template x-for="m in thread" :key="m.id"><div class="rounded-xl px-3 py-2 text-sm w-fit max-w-[85%] break-words" :class="m.from === ('merchant') ? 'ml-auto bg-violet-700 text-white' : 'bg-slate-100 text-slate-900'"><img x-show="m.image" :src="m.image || null" alt="Foto enviada" class="rounded-lg max-w-full"><span x-show="!m.image" x-text="m.text"></span></div></template></div>
-<label x-show="cuid && ['plomero','pintor','soldador','carpintero'].includes(sellerMerchantRec.category)" class="block text-xs font-bold text-slate-700">📷 Enviar foto<input type="file" accept="image/*" @change="photo($event)" class="block mt-1 text-xs"></label>
+<label x-show="cuid && ['plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(sellerMerchantRec.category)" class="block text-xs font-bold text-slate-700">📷 Enviar foto<input type="file" accept="image/*" @change="photo($event)" class="block mt-1 text-xs"></label>
 <div class="flex gap-2" x-show="cuid"><input x-model="text" @keydown.enter="send()" maxlength="500" placeholder="Explica qué necesitas" aria-label="Mensaje" class="flex-1 min-w-0 text-base p-2.5 border rounded-xl text-slate-900"><button type="button" @click="send()" :disabled="busy" class="px-4 bg-violet-700 text-white font-bold rounded-xl disabled:opacity-50">Enviar</button></div>
 <p class="text-xs text-red-600" x-text="err"></p></div></template>
 
@@ -5217,6 +5286,20 @@ apGps() {
 },
 async carrierPhoto(ev, k) { const f = ev.target.files && ev.target.files[0]; if (f) this.apply.extra[k] = await this.imgData(f, k === 'photo' ? 320 : 900, k === 'photo' ? 40000 : 90000); },
 carrierDay(d) { const l = this.apply.extra.dayList || []; this.apply.extra.dayList = l.includes(d) ? l.filter(x => x !== d) : l.concat(d); },
+coolingError() {
+  const x = this.apply.extra || {}, v = k => String(x[k] || '').trim();
+  if (!x.photo) return 'Agrega tu fotografía de perfil';
+  if (!/^\d{13}$/.test(v('dni').replace(/[\s-]/g, ''))) return 'El DNI debe tener 13 dígitos';
+  if (v('whatsapp').replace(/\D/g, '').length < 8) return 'Escribe tu número de WhatsApp';
+  if (!(x.works || []).length) return 'Agrega fotos de tus trabajos';
+  if (v('years') === '') return 'Indica tus años de experiencia';
+  if (!(x.services || []).length) return 'Elige al menos una especialidad';
+  if (!Object.keys(x.cat || {}).length && !(x.custom || []).length) return 'Marca o agrega al menos un servicio';
+  if (!x.materials || !x.parts || !x.transport || !x.visits || !x.home || !x.workshop || !x.emergency || !x.after) return 'Completa los detalles de tus servicios';
+  if (!(x.coverage || []).length) return 'Agrega al menos una zona de cobertura';
+  if (!(x.dayList || []).length || !x.from || !x.to) return 'Indica tus días y horario';
+  return '';
+},
 carpenterError() {
   const x = this.apply.extra || {}, v = k => String(x[k] || '').trim();
   if (!x.photo) return 'Agrega tu fotografía de perfil';
@@ -5430,7 +5513,7 @@ async applySubmit() {
   const a = this.apply; a.msg = '';
   if (a.type === 'cliente') return this.clientSubmit();
   if (a.type === 'transportista' || a.type === 'mudanzas-y-fletes') { a.msg = this.carrierError(); if (a.msg) return; }
-  if (a.type !== 'rider' && a.type !== 'transportista' && a.type !== 'mudanzas-y-fletes' && a.type !== 'mototaxi-y-taxi' && a.type !== 'albanil-y-construccion' && a.type !== 'electricista' && a.type !== 'plomero' && a.type !== 'pintor' && a.type !== 'soldador' && a.type !== 'carpintero' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type !== 'rider' && a.type !== 'transportista' && a.type !== 'mudanzas-y-fletes' && a.type !== 'mototaxi-y-taxi' && a.type !== 'albanil-y-construccion' && a.type !== 'electricista' && a.type !== 'plomero' && a.type !== 'pintor' && a.type !== 'soldador' && a.type !== 'carpintero' && a.type !== 'tecnico-de-aire-acondicionado' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
   if (a.type === 'mototaxi-y-taxi') { a.msg = this.taxiError(); if (a.msg) return; }
   if (a.type === 'albanil-y-construccion') { a.msg = this.masonError(); if (a.msg) return; }
   if (a.type === 'electricista') { a.msg = this.electricError(); if (a.msg) return; }
@@ -5438,6 +5521,7 @@ async applySubmit() {
   if (a.type === 'pintor') { a.msg = this.painterError(); if (a.msg) return; }
   if (a.type === 'soldador') { a.msg = this.welderError(); if (a.msg) return; }
   if (a.type === 'carpintero') { a.msg = this.carpenterError(); if (a.msg) return; }
+      if (a.type === 'tecnico-de-aire-acondicionado') { a.msg = this.coolingError(); if (a.msg) return; }
   if (a.type === 'rider') { a.msg = this.riderApplyError(); if (a.msg) return; }
   if (!window.FB) { a.msg = 'La app no está lista. Recarga la página'; return; }
   a.busy = true;
@@ -5543,6 +5627,18 @@ async applySubmit() {
       a.bizName = String(a.name).trim(); a.zone = a.municipality;
       a.what = ['Servicios publicados:', ...list, 'Trabajo: ' + x.place + '. Visitas para medir: ' + x.measure + '. ' + x.materials, x.wood ? 'Madera: ' + x.wood : '', 'Materiales: ' + (x.mats || []).concat(x.otherMat || []).join(', '), x.sizes ? 'Medidas: ' + x.sizes : '', x.finish ? 'Color y acabado: ' + x.finish : '', x.varnish ? 'Barniz o pintura: ' + x.varnish : '', 'Transporte: ' + x.transport + '. Instalación: ' + x.install, x.params ? 'Otros: ' + x.params : '', x.duration ? 'Tiempo estimado: ' + x.duration : '', x.warranty ? 'Garantía: ' + x.warranty : '', 'Cobertura: ' + safeExtra.coverage + (safeExtra.dests ? '; ' + safeExtra.dests : ''), 'Atiende: ' + safeExtra.days + ', ' + x.from + ' a ' + x.to].filter(Boolean).join('\n');
     }
+      if (a.type === 'tecnico-de-aire-acondicionado') {
+        const x = a.extra;
+        for (const k of ['photo','dni','whatsapp','years','equip','brand','btu','gas','materials','parts','transport','visits','home','workshop','emergency','after','duration','warranty','params','from','to','missing','bank','holder','account']) if (x[k]) safeExtra[k] = String(x[k]).trim();
+        for (const k of ['services','segment','coverage','dests','custom']) safeExtra[k] = (x[k] || []).join('; ');
+        safeExtra.works = (x.works || []).slice(0, 6);
+        safeExtra.days = (x.dayList || []).join(', ');
+        const list = Object.entries(x.cat || {}).map(([n, v]) => '• ' + n + ': ' + (Number(v.p) > 0 ? 'L ' + v.p + ' (' + v.u.toLowerCase() + ')' : 'consultar precio')).concat((x.custom || []).map(c => '• ' + c));
+        safeExtra.catalog = JSON.stringify(x.cat || {});
+        a.bizName = String(a.name).trim(); a.zone = a.municipality;
+        const d = [['Equipos', x.equip], ['Marcas', x.brand], ['BTU', x.btu], ['Refrigerantes', x.gas], ['Tipo de servicio', safeExtra.segment], ['Precio incluye', x.materials], ['Repuestos', x.parts], ['Transporte', x.transport], ['Visita de diagnóstico', x.visits], ['A domicilio', x.home], ['En taller', x.workshop], ['Emergencias', x.emergency], ['Fuera de horario', x.after], ['Tiempo estimado', x.duration], ['Garantía', x.warranty], ['Otros', x.params]].filter(r => r[1]).map(r => r[0] + ': ' + r[1]);
+        a.what = ['Servicios publicados:', ...list, ...d, 'Cobertura: ' + safeExtra.coverage + (safeExtra.dests ? '; ' + safeExtra.dests : ''), 'Atiende: ' + safeExtra.days + ', ' + x.from + ' a ' + x.to].join('\n');
+      }
     const payload = {
       type: String(a.type), name: String(a.name || '').trim(), phone: String(a.phone || '').trim(),
       department: String(a.department || '').trim(), municipality: String(a.municipality || '').trim(),
@@ -5669,7 +5765,7 @@ async approveApplication(a) {
       // Documento público: solo información comercial que puede ver un cliente.
       // Los datos personales y campos específicos de la afiliación quedan aislados
       // en merchantPrivate, accesible únicamente al admin y al dueño autenticado.
-      await window.FB.saveMerchant(id, { works: (['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero'].includes(a.type) && a.extra && a.extra.works) || [], id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', category: a.type, kind: wholesale ? 'wholesale' : 'retail', activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', updatedAt: now, coverProtected: true, ...((a.type === 'transportista' || a.type === 'mudanzas-y-fletes') && a.extra && a.extra.photo ? { services: a.extra.services || '', priceFrom: a.extra.price || '', coverage: a.extra.coverage || '', dests: a.extra.dests || '', photo: a.extra.photo, phone: a.phone || '', driverName: a.name, vehicleType: a.extra.tipo || '', capacity: (a.extra.cap || '') + ' ' + (a.extra.capUnit || '') } : {}) });
+      await window.FB.saveMerchant(id, { works: (['albanil-y-construccion','electricista','plomero','pintor','soldador','carpintero','tecnico-de-aire-acondicionado'].includes(a.type) && a.extra && a.extra.works) || [], id: id, name: String(a.bizName || a.name).trim(), description: a.what || '', address: a.address || '', department: a.department || '', municipality: a.municipality || '', zone: a.zone || 'Comayagüela', shipFee: 0, commissionPct: 0, cover: '', status: 'published', visibility: 'all', category: a.type, kind: wholesale ? 'wholesale' : 'retail', activities: a.type === 'transportista' ? ['freight_transport'] : [], freightEnabled: a.type === 'transportista', audience: wholesale ? 'merchants' : 'public', updatedAt: now, coverProtected: true, ...((a.type === 'transportista' || a.type === 'mudanzas-y-fletes') && a.extra && a.extra.photo ? { services: a.extra.services || '', priceFrom: a.extra.price || '', coverage: a.extra.coverage || '', dests: a.extra.dests || '', photo: a.extra.photo, phone: a.phone || '', driverName: a.name, vehicleType: a.extra.tipo || '', capacity: (a.extra.cap || '') + ' ' + (a.extra.capUnit || '') } : {}) });
       await window.FB.saveMerchantPrivate(id, { sellerName: user, ownerName: a.name || '', ownerPhone: a.phone || '', ownerEmail: a.email || '', applicantUid: a.applicantUid || '', applicationId: a.id || '', profile: a.extra || {}, supply: { unit: a.unit || '', pack: a.pack || '', delivery: a.delivery || '', sellsTo: a.sellsTo || '', volume: a.volume || '' }, createdAt: now });
       await window.FB.bindRole(uid, { role: 'merchant', merchantId: id, username: user });
     }
