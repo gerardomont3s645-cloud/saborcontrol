@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_VERSION = "golosa-v1";
+const CACHE_VERSION = "golosa-v2";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const OFFLINE_URL = new URL("./offline.html", self.location.href).toString();
 const APP_SHELL = [
