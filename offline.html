@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Sin conexión - Golosa</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1c1528; background: #fcfafc; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+    main { max-width: 28rem; text-align: center; }
+    h1 { color: #6324ab; }
+    button { border: 0; border-radius: 999px; padding: 12px 20px; color: white; background: #6324ab; font: inherit; font-weight: 700; cursor: pointer; }
+    :focus-visible { outline: 3px solid #6324ab; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Estás sin conexión</h1>
+    <p>Revisa tu conexión a internet y vuelve a intentar.</p>
+    <button type="button" onclick="location.href='./index.html'">Reintentar</button>
+  </main>
+</body>
+</html>
