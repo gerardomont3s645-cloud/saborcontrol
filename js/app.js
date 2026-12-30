@@ -698,7 +698,7 @@ openWallet() { this.cfgForm = { shipFee: this.cfg.shipFee || 0, riderPay: this.c
 async saveCfg() { try { await window.FB.setConfig({ shipFee: Math.max(0, Number(this.cfgForm.shipFee) || 0), riderPay: Math.max(0, Number(this.cfgForm.riderPay) || 0) }); this.showNotification('Costos guardados'); } catch (e) { this.showNotification('No se pudo guardar. Revisa Internet'); } },
 async setRiderPay(o, v) { try { await window.FB.updateOrder(o.id, { riderPay: Math.max(0, Number(v) || 0) }); this.showNotification('Pago del repartidor actualizado'); } catch (e) { this.showNotification('No se pudo cambiar'); } },
 imgData(file, max, maxChars) {
-return window.gxPhoto.upload(file).catch(e => { this.showNotification(e.message); return ''; });
+return window.golosaPhoto(file, { max: max, maxChars: maxChars }).catch(e => { this.showNotification(e.message); return ''; });
 },
 async pickReceipt(ev, target) { const f = ev.target.files && ev.target.files[0]; if (f) target.receipt = await this.imgData(f, 900, 110000); },
 async savePayment(rid, rname, type, form) {
@@ -1853,7 +1853,7 @@ escrowPick(ev) {
   const f = ev.target.files && ev.target.files[0], F = this.escrowForm; F.msg = ''; F.data = ''; F.name = '';
   if (!f) return;
   if (!f.type.startsWith('image/')) { F.msg = 'Sube una imagen del comprobante'; return; }
-  window.gxPhoto.upload(f, 'proofs').then(url => { F.data = url; F.name = f.name; }).catch(e => { F.msg = e.message; });
+  window.golosaPhoto(f, { max: 900, maxChars: 110000 }).then(data => { F.data = data; F.name = f.name; }).catch(error => { F.msg = error.message; });
 },
 async escrowPay() {
   const F = this.escrowForm, o = F.o; if (!o) return;
@@ -2289,7 +2289,7 @@ async rejectBuild(m) { if (this.role !== 'admin') return; try { await window.FB.
 get sellerProducts() { return (this.merchantProducts || []).filter(p => p.merchantId === this.selectedMerchantId).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); },
 resetProductForm() { this.productForm=Object.assign({id:'',name:'',price:0,desc:'',category:this.biz.cats[0],attrs:{},images:[],comps:[],available:true},this.wsDefaults()); this.productEditing=false; },
 editMerchantProduct(p) { this.productForm={attrs:Object.assign({},p.attrs),id:p.id,name:p.name||'',price:Number(p.price)||0,desc:p.desc||'',category:p.category||'Platos',images:(p.images||[]).slice(0,6),comps:JSON.parse(JSON.stringify(p.comps||[])),available:p.available!==false,unit:p.unit||'libra',levels:JSON.parse(JSON.stringify((p.levels&&p.levels.length)?p.levels:[{name:'Unidad',qty:1,price:Number(p.price)||0,min:1}])),avail:p.avail||'now',leadDays:(p.leadDays==null?1:p.leadDays),delivery:p.delivery||'both',origin:p.origin||'',season:p.season||'',cold:!!p.cold}; this.productEditing=true; this.activeTab='catalog'; },
-async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;try{const url=await window.gxPhoto.upload(f);this.productForm.images.push(url);}catch(e){this.showNotification('No se pudo procesar una de las fotos');}}ev.target.value=''; },
+async readProductImages(ev) { const files=Array.from(ev.target.files||[]); const room=Math.max(0,6-(this.productForm.images||[]).length); if(files.length>room){this.showNotification('Máximo 6 fotografías por producto');} for(const f of files.slice(0,room)){if(!f.type.startsWith('image/'))continue;const data=await this.imgData(f,800,110000);if(data)this.productForm.images.push(data);}ev.target.value=''; },
 async saveMerchantProduct() { const m=this.merchants.find(x=>x.id===this.selectedMerchantId)||this.merchants[0]; if(!m){this.showNotification('Tu cuenta todavía no está vinculada a un comercio');return;} const f=this.productForm;if(!f.name.trim()||Number(f.price)<0){this.showNotification('Revisa el nombre y precio');return;}if(m.kind==='wholesale'){const lv=this.wsCleanLevels(f.levels);if(!lv.length){this.showNotification('Pon al menos un precio (por unidad, caja, camión…)');return;}f.price=lv[0].price;}const id=f.id||('prod-'+Date.now());const data={...(m.kind==='wholesale'?this.wsProductExtras(f):{}),id,merchantId:m.id,merchantName:m.name,wholesale:m.kind==='wholesale',audience:(m.kind==='wholesale'?(m.audience||'merchants'):'public'),name:f.name.trim(),price:Number(f.price)||0,desc:f.desc||'',category:(m.kind==='wholesale'||this.biz.cats.includes(f.category))?f.category:this.biz.cats[0],attrs:Object.assign({},f.attrs),images:(f.images||[]).slice(0,6),image:(f.images||[])[0]||'',available:f.available!==false,comps:(f.comps||[]).filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),price:Number(c.price)||0})),priceBy:'seller',sellerPrice:null,updatedAt:Date.now()};const old=(this.merchantProducts||[]).find(x=>x.id===id);const same=old&&this.prodSig(old)===this.prodSig(data);data.approval=same?(old.approval||'approved'):'pending';if(!same){data.submittedAt=Date.now();data.rejectNote='';}try{await window.FB.saveMerchantProduct(id,data);this.resetProductForm();this.showNotification(data.approval==='pending'?'Enviado al administrador para aprobación':'Producto guardado en el catálogo');}catch(e){this.showNotification(this.fbErr(e,'No se pudo guardar el producto'));}},
 async toggleMerchantProduct(p) { try{await window.FB.saveMerchantProduct(p.id,{available:p.available===false});}catch(e){this.showNotification(this.fbErr(e));} },
 async deleteMerchantProduct(p) { if(!confirm('¿Eliminar '+p.name+' del catálogo?'))return;try{await window.FB.deleteMerchantProduct(p.id);this.showNotification('Producto eliminado');}catch(e){this.showNotification(this.fbErr(e));} },
@@ -2320,7 +2320,7 @@ const f = ev.target.files && ev.target.files[0];
 this.checkoutMsg = ''; this.proofData = ''; this.proofName = '';
 if (!f) return;
 if (!f.type.startsWith('image/')) { this.checkoutMsg = 'Sube una imagen del comprobante'; return; }
-window.gxPhoto.upload(f, 'proofs').then(url => { this.proofData = url; this.proofName = f.name; }).catch(e => { this.checkoutMsg = e.message; });
+window.golosaPhoto(f, { max: 900, maxChars: 110000 }).then(data => { this.proofData = data; this.proofName = f.name; }).catch(error => { this.checkoutMsg = error.message; });
 },
 async sendOrder() {
 if (!this.checkoutValid || this.busy) return;
@@ -2594,8 +2594,9 @@ return Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24));
 
 pickDishPhoto(ev) {
   const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
   if (!f) return;
-  window.gxPhoto.upload(f).then(url => { this.dishForm.image = url; this.showNotification('Foto cargada con éxito'); }).catch(e => this.showNotification(e.message));
+  window.golosaPhoto(f, { max: 700, maxChars: 90000 }).then(data => { this.dishForm.image = data; this.showNotification('Foto cargada con éxito'); }).catch(e => this.showNotification(e.message));
 },
 openDishModal() {
 this.editingDishId = null;
@@ -3492,7 +3493,7 @@ async v2ThemePhoto(id, ev) {
   const sp = id === 'splash', W = sp ? 720 : 900, H = sp ? 1560 : 340, lim = sp ? 230000 : 130000, nm = sp ? 'la pantalla de carga' : '«' + G_THEMES[id].name + '»';
   this.themeBusy = true;
   try {
-    const url = await window.gxPhoto.upload(f);
+    const url = await window.golosaPhoto(f, { w: W, h: H, maxChars: lim });
     const others = Object.keys(this.themePhotos || {}).filter(k2 => k2 !== id && typeof this.themePhotos[k2] === 'string' && this.themePhotos[k2].indexOf('data:') === 0).reduce((s, k2) => s + this.themePhotos[k2].length, 0);
     if (url.length + others > 900000) { this.showNotification('Demasiadas fotos guardadas. Quita alguna primero'); this.themeBusy = false; return; }
     await window.FB.saveThemePhotos({ [id]: url, updatedAt: Date.now() });

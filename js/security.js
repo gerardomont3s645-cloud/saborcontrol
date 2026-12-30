@@ -7,6 +7,13 @@
   window.gxSafeText = function (value, maxLength) {
     return window.gxSanitize(String(value == null ? "" : value).slice(0, maxLength || 500));
   };
+  window.gxSafeImageData = function (value, maxLength) {
+    var data = String(value == null ? "" : value);
+    if (data.length > (maxLength || 150000) || !/^data:image\/jpeg;base64,(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$/.test(data)) {
+      throw new Error("La imagen no es válida o supera el límite permitido");
+    }
+    return data;
+  };
   window.gxValidate = function (type, value) {
     var text = String(value == null ? "" : value).trim();
     var checks = {

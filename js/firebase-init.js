@@ -90,7 +90,7 @@ window.FB = {
     tx.update(ref, f);
   }),
   addProof: async (url, name, merchantId) => {
-    if (typeof url !== "string" || /^data:/i.test(url)) throw new Error("El comprobante debe estar guardado en Firebase Storage");
+    if (typeof url !== "string" || (!/^https:\/\//i.test(url) && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(url))) throw new Error("El comprobante debe ser una imagen JPEG válida");
     return (await addDoc(collection(db, "proofs"), { data: url, name: window.gxSafeText(name, 120), merchantId: merchantId || "", uid: getAuth(app).currentUser?.uid || "", createdAt: Date.now() })).id;
   },
   getProof: async id => { const s = await getDoc(doc(db, "proofs", id)); return s.exists() ? s.data() : null; },
@@ -654,15 +654,18 @@ Object.keys(F).forEach(k => {
 });
 
 const FB = window.FB;
-function sanitizeInput(value) {
+function sanitizeInput(value, field) {
   if (typeof value === "string") {
-    if (/^data:/i.test(value)) throw new Error("Las imágenes deben almacenarse en Firebase Storage");
+    if (/^data:/i.test(value)) {
+      if (!["photo", "photoUrl", "cover", "tempCover", "image", "images", "receipt", "data", "custPhoto", "sellerPhoto", "splash", "photos", "themePhoto", "license", "vehicleDoc", "vehiclePhoto", "works", "fotos"].includes(field)) throw new Error("Las imágenes solo se permiten en campos de imagen");
+      return window.gxSafeImageData(value, field === "splash" || field === "themePhoto" ? 250000 : 150000);
+    }
     if (/^https?:\/\//i.test(value)) return value;
     return window.gxSafeText(value, 10000);
   }
-  if (Array.isArray(value)) return value.map(sanitizeInput);
+  if (Array.isArray(value)) return value.map(item => sanitizeInput(item, field));
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, sanitizeInput(item)]));
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, sanitizeInput(item, field === "themePhotos" ? "themePhoto" : key)]));
   }
   return value;
 }
@@ -715,7 +718,7 @@ FB.savePushSubscription = async subscription => {
 ].forEach(name => {
   const original = FB[name];
   if (typeof original !== "function") return;
-  FB[name] = (...args) => original(...args.map(sanitizeInput));
+  FB[name] = (...args) => original(...args.map((argument, index) => sanitizeInput(argument, name === "addProof" && index === 0 ? "data" : name === "saveThemePhotos" ? "themePhotos" : "")));
 });
 if (typeof FB.addChat === "function") {
   const sendChat = FB.addChat;

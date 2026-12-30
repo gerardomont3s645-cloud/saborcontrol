@@ -174,7 +174,7 @@ window.gxPart = () => ({
     const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
     this.perr = '';
     if ((list || []).filter(i => i.photo).length >= 8) { this.perr = 'Máximo 8 piezas con foto'; return; }
-    try { this.f.photo = await window.gxPhoto.upload(file); } catch (x) { this.perr = x.message; }
+    try { this.f.photo = await window.golosaPhoto(file, { max: 600, maxChars: 35000 }); } catch (x) { this.perr = x.message; }
   },
   device(list) { const b = this.db.trim(), m = this.dm.trim(); if (!b || !m) return list || []; this.db = this.dm = ''; return (list || []).concat([b + ': ' + m]); }
 });
