@@ -1,0 +1,49 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+        (request.auth.token.admin == true ||
+          firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function validImage() {
+      return request.resource != null &&
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /photos/{userId}/{fileName=**} {
+      allow read: if true;
+      allow write: if signedInAs(userId) && validImage();
+    }
+
+    match /fotos/{userId}/{fileName=**} {
+      allow read: if true;
+      allow write: if signedInAs(userId) && validImage();
+    }
+
+    match /kyc/{userId}/{fileName=**} {
+      allow read: if isAdmin() || signedInAs(userId);
+      allow write: if signedInAs(userId) && validImage();
+    }
+
+    match /chat/{userId}/{fileName=**} {
+      allow read: if request.auth != null;
+      allow write: if signedInAs(userId) && validImage();
+    }
+
+    match /proofs/{userId}/{fileName=**} {
+      allow read: if request.auth != null;
+      allow write: if signedInAs(userId) && validImage();
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

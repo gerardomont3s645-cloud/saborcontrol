@@ -1,0 +1,141 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        (request.auth.token.admin == true ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function validPhone(phone) {
+      return phone is string && phone.matches('^\\+?504[0-9]{8}$');
+    }
+
+    function safeText(value, maxLength) {
+      return value is string &&
+        value.size() <= maxLength &&
+        !value.matches('(?s).*<[^>]*>.*') &&
+        !value.matches('(?s).*javascript:.*');
+    }
+
+    function ownsMerchant(merchantId) {
+      return signedIn() &&
+        get(/databases/$(database)/documents/merchants/$(merchantId)).data.ownerUid == request.auth.uid;
+    }
+
+    function canAccessPayLink(data) {
+      return signedIn() &&
+        (data.riderUid == request.auth.uid ||
+          data.merchantUid == request.auth.uid ||
+          ownsMerchant(data.merchantId) ||
+          isAdmin());
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn() && request.auth.uid == userId &&
+        validPhone(request.resource.data.phone) &&
+        request.resource.data.phoneVerified == true &&
+        request.auth.token.phone_number == request.resource.data.phone &&
+        (!('role' in request.resource.data) || request.resource.data.role == 'customer') &&
+        (!('rol_base' in request.resource.data) ||
+          request.resource.data.rol_base in ['cliente', 'vendedor', 'mayorista', 'camionero', 'repartidor']) &&
+        (request.resource.data.rol_base == 'cliente' &&
+          request.resource.data.kycStatus == 'not_required') ||
+        (request.resource.data.rol_base != 'cliente' &&
+          request.resource.data.kycStatus == 'pending');
+      allow update: if signedIn() && (request.auth.uid == userId || isAdmin()) &&
+        (!('phone' in request.resource.data) || validPhone(request.resource.data.phone)) &&
+        request.resource.data.phoneVerified == resource.data.phoneVerified &&
+        request.resource.data.phone == resource.data.phone &&
+        (isAdmin() ||
+          (((!('role' in request.resource.data)) ||
+              (('role' in resource.data) && request.resource.data.role == resource.data.role) ||
+              (!('role' in resource.data) && request.resource.data.role == 'customer')) &&
+            ((!('rol_base' in request.resource.data)) ||
+              (('rol_base' in resource.data) && request.resource.data.rol_base == resource.data.rol_base) ||
+              (!('rol_base' in resource.data) &&
+                request.resource.data.rol_base in ['cliente', 'vendedor', 'mayorista', 'camionero', 'repartidor'])) &&
+            (!('kycStatus' in request.resource.data) || request.resource.data.kycStatus == resource.data.kycStatus ||
+              request.resource.data.kycStatus == 'pending')));
+      allow delete: if isAdmin();
+    }
+
+    match /merchants/{merchantId} {
+      allow read: if resource.data.status == 'published' || resource.data.audience == 'public' ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid) || isAdmin();
+      allow create: if signedIn() &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.ownerUid is string;
+      allow update: if signedIn() &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin()) &&
+        request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    match /serviceMessages/{messageId} {
+      allow read: if signedIn() &&
+        (resource.data.customerUid == request.auth.uid ||
+          resource.data.merchantUid == request.auth.uid ||
+          resource.data.senderUid == request.auth.uid ||
+          isAdmin());
+      allow create: if signedIn() &&
+        request.resource.data.senderUid == request.auth.uid &&
+        request.resource.data.merchantUid ==
+          get(/databases/$(database)/documents/merchants/$(request.resource.data.merchantId)).data.ownerUid &&
+        request.auth.uid in [request.resource.data.customerUid, request.resource.data.merchantUid] &&
+        request.resource.data.customerUid is string &&
+        request.resource.data.merchantId is string &&
+        safeText(request.resource.data.text, 500) &&
+        safeText(request.resource.data.customerName, 80) &&
+        (!('photoUrl' in request.resource.data) ||
+          request.resource.data.photoUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*$'));
+      allow update, delete: if isAdmin();
+    }
+
+    match /proofs/{proofId} {
+      allow read: if signedIn() &&
+        (resource.data.uid == request.auth.uid ||
+          ownsMerchant(resource.data.merchantId) || isAdmin());
+      allow create: if signedIn() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.merchantId is string &&
+        request.resource.data.data is string &&
+        request.resource.data.data.matches('^https://firebasestorage\\.googleapis\\.com/.*$') &&
+        safeText(request.resource.data.name, 120);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /payLinks/{linkId} {
+      allow read: if canAccessPayLink(resource.data);
+      allow create: if signedIn() &&
+        (request.resource.data.riderUid == request.auth.uid ||
+          request.resource.data.merchantUid == request.auth.uid ||
+          ownsMerchant(request.resource.data.merchantId));
+      allow update: if canAccessPayLink(resource.data) &&
+        request.resource.data.riderUid == resource.data.riderUid &&
+        request.resource.data.merchantUid == resource.data.merchantUid;
+      allow delete: if isAdmin();
+
+      match /{subcollection}/{itemId} {
+        allow read, write: if canAccessPayLink(
+          get(/databases/$(database)/documents/payLinks/$(linkId)).data
+        );
+      }
+    }
+
+    match /config/{configId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
