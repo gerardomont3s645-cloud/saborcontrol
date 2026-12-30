@@ -1625,7 +1625,8 @@ body.admin-fullscreen > header {
 <div x-show="apply.step === 2 && apply.type !== 'cliente'" class="space-y-3">
 <p class="text-xl font-extrabold" x-text="appType(apply.type).icon + ' ' + appType(apply.type).label"></p>
 <p class="text-sm text-white/70">Cuéntanos quién eres</p>
-<input type="text" x-model="apply.name" placeholder="Nombre completo" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-show="!(apply.type === 'tecnico-de-electrodomesticos')" x-model="apply.name" placeholder="Nombre completo" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-show="apply.type === 'tecnico-de-electrodomesticos'" x-model="apply.bizName" autocomplete="organization" placeholder="Nombre del negocio" aria-label="Nombre del negocio" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="tel" inputmode="tel" x-model="apply.phone" placeholder="Celular / WhatsApp" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <label class="block text-xs font-bold text-white/85">Departamento</label>
 <select x-model="apply.department" class="w-full text-base p-3 rounded-xl text-slate-800">
@@ -2390,7 +2391,12 @@ body.admin-fullscreen > header {
 </div></template>
 <template x-if="apply.type !== 'rider' && apply.type !== 'transportista' && apply.type !== 'mudanzas-y-fletes' && apply.type !== 'mototaxi-y-taxi' && apply.type !== 'albanil-y-construccion' && apply.type !== 'electricista' && apply.type !== 'plomero' && apply.type !== 'pintor' && apply.type !== 'soldador' && apply.type !== 'carpintero' && apply.type !== 'tecnico-de-aire-acondicionado' && apply.type !== 'tecnico-en-computadoras-y-soporte' && apply.type !== 'reparacion-de-celulares'"><div class="space-y-3">
 <p class="text-xl font-extrabold">Tu negocio</p>
-<input type="text" x-model="apply.bizName" :placeholder="apply.type === 'finca' ? 'Nombre de la finca' : (apply.type === 'cocina' ? 'Nombre de tu cocina' : 'Nombre del negocio o empresa')" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<template x-if="apply.type === 'tecnico-de-electrodomesticos'"><div class="space-y-3">
+<input type="text" x-model="apply.extra.dni" inputmode="numeric" placeholder="Número de DNI (13 dígitos)" aria-label="Número de DNI (13 dígitos)" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<input type="text" x-model="apply.name" autocomplete="name" placeholder="Nombre completo" aria-label="Nombre completo" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
+<p class="text-[11px] text-white/80">🔒 Tu DNI es privado, los clientes no lo ven.</p>
+</div></template>
+<input type="text" x-show="!(apply.type === 'tecnico-de-electrodomesticos')" x-model="apply.bizName" :placeholder="apply.type === 'finca' ? 'Nombre de la finca' : (apply.type === 'cocina' ? 'Nombre de tu cocina' : 'Nombre del negocio o empresa')" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <input type="text" x-model="apply.address" placeholder="Dirección o ubicación" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none">
 <textarea x-model="apply.what" rows="3" placeholder="¿Qué vendes, cocinas o produces?" class="w-full text-base p-3 rounded-xl text-slate-800 focus:outline-none"></textarea>
 <p class="text-[11px] text-white/70">🔒 Tu perfil es privado: solo lo ve el administrador. Tus publicaciones las ven los clientes.</p>
@@ -3644,6 +3650,7 @@ body.admin-fullscreen > header {
 <template x-for="a in filteredApps" :key="a.id"><div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2 shadow-sm">
 <div class="flex items-start gap-3"><span class="text-3xl" x-text="appType(a.type).icon"></span><div class="flex-1 min-w-0"><p class="font-extrabold text-sm text-slate-800" x-text="a.name"></p><p class="text-xs font-bold text-brand-700" x-text="appType(a.type).label"></p><p class="text-[11px] text-slate-500" x-text="new Date(a.createdAt).toLocaleDateString('es-HN') + ' · ' + (a.zone || '')"></p></div></div>
 <div class="text-xs text-slate-600 space-y-0.5"><p>📱 <span x-text="a.phone"></span><span x-show="a.email" x-text="' · ' + a.email"></span></p><p x-show="a.bizName">🏷️ <span x-text="a.bizName"></span></p><p x-show="a.address">📍 <span x-text="a.address"></span></p><p x-show="a.type === 'rider' && a.vehicle">🚦 Vehículo: <span x-text="a.vehicle"></span></p><p x-show="a.what" x-text="'📝 ' + a.what"></p><p x-show="a.volume" x-text="'📦 ' + a.volume"></p><p x-show="a.pack" x-text="'🚚 Empaque: ' + a.pack + ' · unidad: ' + (a.unit || '') + ' · entrega: ' + ({ seller: 'con su camión', pickup: 'retiran en bodega', both: 'entrega o retiro' }[a.delivery] || '') + ' · vende a: ' + ({ local: 'comercios del país', export: 'exportación', both: 'país y exportación' }[a.sellsTo] || '')"></p><p x-show="a.status === 'approved'" class="font-bold text-emerald-700" x-text="'✅ Usuario: ' + (a.username || '')"></p></div>
+<template x-if="a.type === 'tecnico-de-electrodomesticos' && a.extra"><p class="text-xs text-slate-600">DNI: <b x-text="a.extra.dni"></b></p></template>
 <template x-if="a.type === 'rider' && a.extra"><div class="text-xs text-slate-600 space-y-0.5"><img x-show="a.extra.photo" :src="a.extra.photo || null" alt="Foto del solicitante" class="w-20 h-20 rounded-xl object-cover"><p x-show="a.extra.coverage">Zonas: <b x-text="a.extra.coverage"></b></p><p x-show="a.extra.days">Días: <b x-text="a.extra.days"></b></p><p x-show="a.extra.hours">Horario: <b x-text="a.extra.hours"></b></p><p x-show="a.extra.dni">DNI: <b x-text="a.extra.dni"></b></p><p x-show="a.extra.otherVehicle">Otro transporte: <b x-text="a.extra.otherVehicle"></b></p><p x-show="a.extra.brand">Marca: <b x-text="a.extra.brand"></b></p><p x-show="a.extra.model">Modelo: <b x-text="a.extra.model"></b></p><p x-show="a.extra.color">Color: <b x-text="a.extra.color"></b></p><p x-show="a.extra.plate">Placa: <b x-text="a.extra.plate"></b></p><p x-show="a.extra.bank">Banco: <b x-text="a.extra.bank"></b></p><p x-show="a.extra.holder">Titular: <b x-text="a.extra.holder"></b></p><p x-show="a.extra.account">Cuenta: <b x-text="a.extra.account"></b></p></div></template>
 <template x-if="(a.type === 'transportista' || a.type === 'mudanzas-y-fletes') && a.extra"><div class="text-xs text-slate-600 space-y-1"><div class="flex flex-wrap gap-2"><img x-show="a.extra.photo" :src="a.extra.photo || null" alt="Conductor" class="w-full max-w-[9rem] rounded-lg"><img x-show="a.extra.license" :src="a.extra.license || null" alt="Licencia" class="w-full max-w-[9rem] rounded-lg"><img x-show="a.extra.vehicleDoc" :src="a.extra.vehicleDoc || null" alt="Documentación" class="w-full max-w-[9rem] rounded-lg"></div><p x-show="a.extra.services">Servicios: <b x-text="a.extra.services"></b></p><p x-show="a.extra.price">Tarifa desde: <b x-text="a.extra.price"></b></p><p x-show="a.extra.coverage">Cobertura: <b x-text="a.extra.coverage"></b></p><p x-show="a.extra.dests">Destinos: <b x-text="a.extra.dests"></b></p><p x-show="a.extra.missing">Pide agregar: <b x-text="a.extra.missing"></b></p><p x-show="a.extra.dni">DNI: <b x-text="a.extra.dni"></b></p><p x-show="a.extra.tipo">Vehículo: <b x-text="a.extra.tipo"></b></p><p x-show="a.extra.brand">Marca: <b x-text="a.extra.brand"></b></p><p x-show="a.extra.model">Modelo: <b x-text="a.extra.model"></b></p><p x-show="a.extra.year">Año: <b x-text="a.extra.year"></b></p><p x-show="a.extra.color">Color: <b x-text="a.extra.color"></b></p><p x-show="a.extra.placa">Placa: <b x-text="a.extra.placa"></b></p><p x-show="a.extra.cap">Capacidad: <b x-text="a.extra.cap"></b></p><p x-show="a.extra.capUnit">Unidad: <b x-text="a.extra.capUnit"></b></p><p x-show="a.extra.licenseUntil">Licencia vence: <b x-text="a.extra.licenseUntil"></b></p><p x-show="a.extra.deps">Departamentos: <b x-text="a.extra.deps"></b></p><p x-show="a.extra.rutas">Zonas: <b x-text="a.extra.rutas"></b></p><p x-show="a.extra.days">Días: <b x-text="a.extra.days"></b></p><p x-show="a.extra.from">Desde: <b x-text="a.extra.from"></b></p><p x-show="a.extra.to">Hasta: <b x-text="a.extra.to"></b></p><p x-show="a.extra.bank">Banco: <b x-text="a.extra.bank"></b></p><p x-show="a.extra.holder">Titular: <b x-text="a.extra.holder"></b></p><p x-show="a.extra.account">Cuenta: <b x-text="a.extra.account"></b></p></div></template>
 <div x-show="a.status === 'pending'" class="flex gap-2"><button @click="approveApplication(a)" :disabled="v2Busy" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm disabled:opacity-50">Aprobar</button><button @click="rejectApplication(a)" class="px-4 bg-white border border-rose-300 text-rose-700 font-bold rounded-xl text-sm">Rechazar</button></div>
@@ -5786,7 +5793,8 @@ applyNext() {
   if (a.step === 2) {
     if (a.type === 'albanil-y-construccion') a.zone = a.municipality;
     if (a.type === 'mototaxi-y-taxi') a.zone = a.municipality;
-    if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; }
+    if (a.type === 'tecnico-de-electrodomesticos') { if (!a.bizName.trim()) { a.msg = 'Escribe el nombre del negocio'; return; } }
+    else if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; }
     if (String(a.phone).replace(/\D/g, '').length < 8) { a.msg = 'Escribe un celular válido (8 números)'; return; }
     if (!String(a.department || '').trim() || !String(a.municipality || '').trim() || !String(a.zone || '').trim()) { a.msg = 'Completa departamento, municipio y zona'; return; }
   }
@@ -5797,6 +5805,10 @@ async applySubmit() {
   if (a.type === 'cliente') return this.clientSubmit();
   if (a.type === 'transportista' || a.type === 'mudanzas-y-fletes') { a.msg = this.carrierError(); if (a.msg) return; }
   if (a.type !== 'rider' && a.type !== 'transportista' && a.type !== 'mudanzas-y-fletes' && a.type !== 'mototaxi-y-taxi' && a.type !== 'albanil-y-construccion' && a.type !== 'electricista' && a.type !== 'plomero' && a.type !== 'pintor' && a.type !== 'soldador' && a.type !== 'carpintero' && a.type !== 'tecnico-de-aire-acondicionado' && a.type !== 'tecnico-en-computadoras-y-soporte' && a.type !== 'reparacion-de-celulares' && (!String(a.bizName || '').trim() || !String(a.what || '').trim())) { a.msg = 'Cuéntanos el nombre de tu negocio y qué vendes'; return; }
+  if (a.type === 'tecnico-de-electrodomesticos') {
+    if (!/^\d{13}$/.test(String(a.extra.dni || '').replace(/[\s-]/g, ''))) { a.msg = 'El DNI debe tener 13 dígitos'; return; }
+    if (!a.name.trim()) { a.msg = 'Escribe tu nombre completo'; return; }
+  }
   if (a.type === 'mototaxi-y-taxi') { a.msg = this.taxiError(); if (a.msg) return; }
   if (a.type === 'albanil-y-construccion') { a.msg = this.masonError(); if (a.msg) return; }
   if (a.type === 'electricista') { a.msg = this.electricError(); if (a.msg) return; }
@@ -5825,6 +5837,7 @@ async applySubmit() {
       const v = a.extra && a.extra[f.k];
       if (v !== undefined && v !== null && v !== '') safeExtra[f.k] = Array.isArray(v) ? v.slice(0, 6) : String(v);
     }
+    if (a.type === 'tecnico-de-electrodomesticos') safeExtra.dni = String(a.extra.dni).trim();
     if (a.type === 'rider') for (const k of ['photo', 'dni', 'otherVehicle', 'brand', 'model', 'color', 'plate', 'coverage', 'days', 'hours', 'bank', 'holder', 'account']) {
       const v = String((a.extra && a.extra[k]) || '').trim();
       if (v) safeExtra[k] = v;
