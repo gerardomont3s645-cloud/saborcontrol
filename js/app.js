@@ -149,7 +149,7 @@ const VEHICLE_LIST = [
   { key: 'pie',   icon: '🚶', label: 'Caminando', verb: 'va caminando', kmh: 4.5, color: '#a855f7' }
 ];
 const RIDER = { watchId: null, last: null, wake: null, seen: null, cprev: null, visBound: false, devKey: 'golosa_rider_dev' };
-const TRK = { map: null, marker: null, trail: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
+const TRK = { map: null, marker: null, trail: null, pickup: null, dest: null, routeLine: null, routeCase: null, routeBusy: false, routeAt: 0, routeFrom: null, pts: [], anim: null, follow: true, vehicle: null, unsub: null, timer: null, fitted: false };
 // ================= GOLOSA V2: alarmas, flujo comercio→repartidor→cliente, soporte =================
 const LEGACY_LOGIN = false; // ← pon false cuando todos los comercios y repartidores ya tengan su cuenta segura
 // =====================================================================
@@ -740,7 +740,7 @@ riders: [], riderForm: { name: '', phone: '', id: '', pass: '', zone:'Comayagüe
 riderUser: '', riderDev: null, riderPin: '', riderPinTries: 0, riderPending: null, riderNew1: '', riderNew2: '', riderOld: '', riderPinNew: '', riderSecMsg: '', showRiderSec: false,
 riderId: '', riderName: '', riderPhone: '', riderVehicle: 'moto', riderTab: 'home', riderOnline: true, riderBusy: false, riderPos: null, riderGpsErr: '',
 custGps: null, custGpsMsg: '', custOutOfZone: false, custDistKm: 0,
-showTrack: false, trackInline: false, trackDestMode: 'customer', merchantLocText: '', merchantGpsBusy: false, trackMode: 'customer', trackOrder: null, trackMe: null, trackFollow: true, trackRoute: null,
+showTrack: false, trackInline: false, trackDestMode: 'customer', merchantLocText: '', merchantGpsBusy: false, trackMode: 'customer', trackOrder: null, trackMe: null, trackFollow: true, trackRoute: null, trackSheetExpanded: false, trackDetailsOpen: false, trackAddressOpen: false, trackAddressDraft: '', trackRefsDraft: '', trackAddressBusy: false,
 vehicleByKey(k) { return VEHICLE_LIST.find(v => v.key === k) || VEHICLE_LIST[0]; },
 vehicleOf(o) { return this.vehicleByKey(o && o.vehicle); },
 vehIcon(o) { return o && o.vehicle ? this.vehicleByKey(o.vehicle).icon : '🛵'; },
@@ -963,6 +963,72 @@ custCheckCoverage() {
   this.custDistKm = Math.round(d * 10) / 10; this.custOutOfZone = d > cv.km;
 },
 get trackableOrder() { return this.myOrders.find(o => o.status === 'on_the_way' || (o.status === 'confirmed' && o.riderId)) || null; },
+trackStage(o) {
+  if (!o) return { step: 0, label: 'Sin pedido', message: '' };
+  if (o.status === 'pending') return { step: 1, label: 'Enviado', message: 'El comercio recibió tu pedido y pronto lo confirmará.' };
+  if (o.status === 'confirmed' && !o.riderId) return { step: 2, label: 'Preparando', message: 'El comercio confirmó tu pedido y lo está preparando.' };
+  if (o.status === 'confirmed' && o.riderId) return { step: 3, label: 'Recogiendo', message: 'Tu repartidor fue asignado y se dirige al comercio.' };
+  if (o.status === 'on_the_way' && o.v2 && !o.pickedAt) {
+    return { step: 3, label: 'Recogiendo', message: o.atMerchantAt ? 'Tu repartidor llegó al comercio y está esperando el pedido.' : 'Tu repartidor va al comercio para recoger el pedido.' };
+  }
+  if (o.status === 'on_the_way') return { step: 4, label: 'En camino', message: 'Tu pedido salió del comercio y va hacia ti.' };
+  if (o.status === 'delivered') return { step: 5, label: 'Entregado', message: 'El pedido fue marcado como entregado. ¡Buen provecho!' };
+  if (o.status === 'rejected') return { step: 0, label: 'No aceptado', message: 'El comercio no pudo aceptar este pedido.' };
+  return { step: 0, label: this.statusLabel(o.status) || 'Estado actualizado', message: 'El estado de tu pedido cambió.' };
+},
+trackEtaText(o) {
+  if (!o || o.status === 'delivered' || o.status === 'rejected') return '';
+  let etaAt = Number(o.etaAt);
+  if (o.status === 'on_the_way' && this.trackHasPos && this.v2Picked(o)) {
+    const eta = this.trackEtaInfo();
+    if (eta && Number.isFinite(eta.mins)) etaAt = this.nowTs + eta.mins * 60000;
+  }
+  if (!Number.isFinite(etaAt) || etaAt <= this.nowTs) return 'Hora estimada no disponible';
+  return 'Llegada aproximada · ' + new Date(etaAt).toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' });
+},
+trackCanChangeAddress(o) {
+  return !!o && !o.pickedAt && (o.status === 'pending' || o.status === 'confirmed' ||
+    (o.status === 'on_the_way' && o.v2 && !o.pickedAt));
+},
+editTrackAddress(o) {
+  if (!this.trackCanChangeAddress(o)) return;
+  this.trackAddressDraft = String(o.address || '');
+  this.trackRefsDraft = String(o.refs || '');
+  this.trackAddressOpen = true;
+},
+async saveTrackAddress(o) {
+  const address = String(this.trackAddressDraft || '').trim();
+  if (!address) { this.showNotification('Escribe una dirección válida'); return; }
+  if (!this.trackCanChangeAddress(o)) { this.trackAddressOpen = false; this.showNotification('El pedido ya salió del comercio; no se puede cambiar la dirección'); return; }
+  if (!o.id || !window.FB || !window.FB.updateOrder) { this.showNotification('No se pudo actualizar la dirección del pedido'); return; }
+  this.trackAddressBusy = true;
+  try {
+    await window.FB.updateOrder(o.id, { address: address, refs: String(this.trackRefsDraft || '').trim() });
+    this.trackAddressOpen = false;
+    this.showNotification('Dirección del pedido actualizada');
+  } catch (e) {
+    this.showNotification(this.fbErr(e, 'No se pudo actualizar la dirección'));
+  } finally { this.trackAddressBusy = false; }
+},
+trackHelp() {
+  window.open(this.waUrl(this.WA, 'Hola, necesito ayuda con un pedido en Golosa.'), '_blank', 'noopener');
+},
+async shareTracking() {
+  const url = window.location.origin + window.location.pathname;
+  const data = { title: 'Seguimiento de pedido · Golosa', text: 'Abre Golosa para consultar tu pedido. Este enlace no incluye información personal ni detalles del pedido.', url: url };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+    await navigator.clipboard.writeText(url);
+    this.showNotification('Enlace de Golosa copiado');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    this.showNotification('No se pudo compartir el enlace');
+  }
+},
+toggleTrackSheet() {
+  this.trackSheetExpanded = !this.trackSheetExpanded;
+  setTimeout(() => { if (TRK.map) TRK.map.invalidateSize(); }, 300);
+},
 custNotifyRider(list) {
 const prev = RIDER.cprev;
 if (prev) list.forEach(o => {
@@ -972,7 +1038,7 @@ else if (o.status === 'confirmed' && o.riderId && !b.r) { this.showNotification(
 });
 RIDER.cprev = {}; list.forEach(o => { RIDER.cprev[o.id] = { s: o.status, r: o.riderId || '' }; });
 },
-get trackHasPos() { const o = this.trackOrder; return !!o && Number.isFinite(o.riderLat) && Number.isFinite(o.riderLng); },
+get trackHasPos() { const o = this.trackOrder; return !!o && !!o.riderId && Number.isFinite(this.numOrNaN(o.riderLat)) && Number.isFinite(this.numOrNaN(o.riderLng)); },
 get trackWaitText() {
 if (this.trackMode === 'rider') return '📡 Esperando tu señal GPS...';
 const o = this.trackOrder; return o && o.status === 'confirmed' ? '⏳ El repartidor aún no sale. Verás su recorrido aquí.' : '📡 Esperando la señal GPS del repartidor...';
@@ -981,7 +1047,8 @@ get trackStatusText() { const o = this.trackOrder; if (!o) return ''; if (this.t
 get trackRiderLine() { const o = this.trackOrder; if (!o) return ''; if (o.status === 'delivered') return '¡Tu pedido fue entregado!'; return (o.riderName || 'Tu repartidor') + (o.vehicle ? ' ' + this.vehVerb(o) : ' · asignado'); },
 trackDestLL(o) {
 if (this.trackMode === 'rider' && this.trackDestMode === 'pickup') return this.pickupLL(o);
-if (o && Number.isFinite(o.custLat) && Number.isFinite(o.custLng)) return [o.custLat, o.custLng];
+if (o && Number.isFinite(this.numOrNaN(o.custLat)) && Number.isFinite(this.numOrNaN(o.custLng))) return [Number(o.custLat), Number(o.custLng)];
+if (o && Number.isFinite(this.numOrNaN(o.lat)) && Number.isFinite(this.numOrNaN(o.lng))) return [Number(o.lat), Number(o.lng)];
 if (this.trackMode === 'customer' && this.trackMe) return [this.trackMe.lat, this.trackMe.lng];
 return null;
 },
@@ -1050,7 +1117,7 @@ this.trackApply(o);
 },
 trackBuildMap() {
 const el = document.getElementById(this.trackInline ? 'trkMapInline' : 'trkMap'); if (!el) return;
-TRK.map = L.map(el, { zoomControl: false, attributionControl: true }).setView([14.0723, -87.1921], 13);
+TRK.map = L.map(el, { zoomControl: false, attributionControl: true }).setView([0, 0], 2);
 const base = {
 '🌈 Colorido': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }),
 '🌙 Nocturno': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }),
@@ -1068,20 +1135,29 @@ setTimeout(() => { if (TRK.map) TRK.map.invalidateSize(); }, 150);
 },
 trackSyncDest(o) {
 const d = this.trackDestLL(o);
-if (!d || !TRK.map) return;
+if (!TRK.map) return;
+if (!d) { if (TRK.dest) TRK.dest.remove(); TRK.dest = null; return; }
 if (!TRK.dest) { TRK.dest = L.marker(d, { icon: this.destIcon(this.trackMode === 'rider' && this.trackDestMode === 'pickup' ? '🏪' : '🏠'), keyboard: false, zIndexOffset: 500 }).addTo(TRK.map).bindTooltip(this.trackMode === 'rider' ? (this.trackDestMode === 'pickup' ? 'Comercio' : 'Cliente') : 'Aquí te entregamos', { permanent: true, direction: 'top', offset: [0, -48] }); }
 else TRK.dest.setLatLng(d);
 },
+trackSyncPickup(o) {
+const d = this.pickupLL(o);
+if (!TRK.map) return;
+if (!d) { if (TRK.pickup) TRK.pickup.remove(); TRK.pickup = null; return; }
+if (!TRK.pickup) TRK.pickup = L.marker(d, { icon: this.destIcon('🏪'), keyboard: false, zIndexOffset: 400 }).addTo(TRK.map).bindTooltip('Comercio', { permanent: true, direction: 'top', offset: [0, -48] });
+else TRK.pickup.setLatLng(d);
+},
 trackFitOnce(ll) {
 if (!TRK.map || TRK.fitted) return false;
-const d = TRK.dest ? TRK.dest.getLatLng() : null;
-if (ll && d) { TRK.fitted = true; TRK.map.fitBounds(L.latLngBounds([ll, [d.lat, d.lng]]), { padding: [80, 80], maxZoom: 17 }); return true; }
-if (!ll && d) { TRK.map.setView([d.lat, d.lng], 15); }
+const points = [TRK.pickup, TRK.dest, TRK.marker].filter(Boolean).map(m => m.getLatLng());
+if (ll && !points.some(p => p.lat === ll[0] && p.lng === ll[1])) points.push(L.latLng(ll[0], ll[1]));
+if (points.length > 1) { TRK.fitted = true; TRK.map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 16 }); return true; }
+if (points.length === 1) { TRK.fitted = true; TRK.map.setView(points[0], 15); return true; }
 return false;
 },
 async trackFetchRoute(o) {
 const d = this.trackDestLL(o);
-if (!d || !TRK.map || !TRK.routeLine || TRK.routeBusy) return;
+if (!d || !TRK.map || !TRK.routeLine || TRK.routeBusy || (this.trackMode === 'customer' && !this.v2Picked(o))) return;
 const from = [o.riderLat, o.riderLng], now = Date.now();
 if (TRK.routeFrom && now - TRK.routeAt < 12000 && this.distM(TRK.routeFrom[0], TRK.routeFrom[1], from[0], from[1]) < 60) return;
 TRK.routeBusy = true; TRK.routeAt = now; TRK.routeFrom = from;
@@ -1102,7 +1178,9 @@ TRK.routeBusy = false;
 },
 trackRecenter() {
 TRK.follow = true; this.trackFollow = true;
-if (TRK.marker && TRK.map) TRK.map.setView(TRK.marker.getLatLng(), Math.max(TRK.map.getZoom(), 16), { animate: true });
+if (!TRK.map) return;
+TRK.fitted = false;
+if (!this.trackFitOnce() && TRK.map.getZoom() < 2) TRK.map.setView([0, 0], 2);
 },
 trackLocateMe() {
 if (!navigator.geolocation) return;
@@ -2168,7 +2246,7 @@ async shareCashClose() {
 // ---------- Mapa en vivo dentro de la pestaña Pedido (cliente) ----------
 bindInlineTrack() {
   this.$watch('inlineTrackKey', k => {
-    if (k) { const o = this.trackableOrder; this.$nextTick(() => setTimeout(() => { if (this.inlineTrackKey === k && o) this.openTrackInline(o); }, 60)); }
+    if (k) { const o = this.currentOrder; this.$nextTick(() => setTimeout(() => { if (this.inlineTrackKey === k && o) this.openTrackInline(o); }, 60)); }
     else if (this.trackInline) this.closeTrack();
   });
 },
@@ -2182,7 +2260,6 @@ openTrackInline(o) {
     if (!this.showTrack || !this.trackInline) return;
     if (!document.getElementById('trkMapInline')) { this.closeTrack(); return; }
     this.trackBuildMap(); this.trackApply(o);
-    if (!Number.isFinite(o.custLat)) this.trackLocateMe();
     if (window.FB) TRK.unsub = window.FB.watchOrder(o.id, d => { if (d) this.trackApply(d); });
   }, 120);
 },
@@ -2339,7 +2416,7 @@ const slow = setTimeout(() => { this.checkoutMsg = 'La conexión está lenta. Se
 try {
 if (this.payMethod === 'transfer') { order.proofId = await window.FB.addProof(this.proofData, this.proofName, order.merchantId); }
 const _ref = await window.FB.addOrder(order); if (_ref && _ref.id) order.id = _ref.id;
-this.orderSent = order; this.rememberOrder(order); this.watchLiveOrder(order.id); this.cart = {}; this.tip = 0; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.checkoutMsg = ''; this.startThanks();
+this.orderSent = order; this.rememberOrder(order); this.watchLiveOrder(order.id); this.cart = {}; this.tip = 0; this.customCart = []; this.orderNote = ''; this.itemNotes = {}; this.showCheckout = false; this.custTab = 'status'; this.checkoutMsg = ''; this.showThanks = false; this.startClock();
 } catch (e) { console.error('sendOrder', e); this.checkoutMsg = this.fbErr(e, 'No se pudo enviar. Revisa Internet e intenta de nuevo.'); }
 clearTimeout(slow);
 this.busy = false;
@@ -2914,8 +2991,8 @@ riderOnPos(p) {
   this.riderMine.forEach(o => { window.FB.updateOrder(o.id, f).catch(() => {}); });
 },
 
-// ---------- Visor del cliente: sin parpadeo y solo después de recoger el pedido ----------
-get inlineTrackKey() { const o = this.trackableOrder; return (this.role === 'customer' && this.custTab === 'status' && !(this.showTrack && !this.trackInline) && o && this.v2Picked(o)) ? o.id : ''; },
+// ---------- Visor del cliente: seguimiento del pedido ----------
+get inlineTrackKey() { const o = this.currentOrder; return (this.role === 'customer' && this.custTab === 'status' && !(this.showTrack && !this.trackInline) && o && o.id) ? o.id : ''; },
 trackMove(to) {
   const m = TRK.marker; if (!m || !TRK.map) return;
   const from = m.getLatLng(), t0 = performance.now(), now = Date.now();
@@ -2942,15 +3019,23 @@ trackApply(o) {
   if (this.trackMode === 'customer' && o.status === 'delivered' && prevStatus && prevStatus !== 'delivered') { this.showNotification('🎉 ¡Tu pedido fue entregado!'); }
   if (!TRK.map) return;
   this.trackSyncDest(o);
-  const hidden = this.trackMode === 'customer' && !this.v2Picked(o);
-  if (hidden || !Number.isFinite(o.riderLat) || !Number.isFinite(o.riderLng)) { this.trackFitOnce(null); return; }
+  this.trackSyncPickup(o);
+  if (!this.trackHasPos) {
+    if (TRK.marker) TRK.marker.remove();
+    TRK.marker = null; TRK.vehicle = null; TRK.pts = [];
+    if (TRK.trail) TRK.trail.setLatLngs([]);
+    if (TRK.routeLine) TRK.routeLine.setLatLngs([]);
+    if (TRK.routeCase) TRK.routeCase.setLatLngs([]);
+    this.trackFitOnce(null);
+    return;
+  }
   if (TRK.lastTs && o.riderUpdatedAt && o.riderUpdatedAt < TRK.lastTs) return;
   if (o.riderUpdatedAt) TRK.lastTs = o.riderUpdatedAt;
   const ll = [o.riderLat, o.riderLng], v = this.vehicleByKey(o.vehicle);
   if (!TRK.marker) {
     TRK.marker = L.marker(ll, { icon: this.riderIcon(o.vehicle), zIndexOffset: 1000, keyboard: false }).addTo(TRK.map);
     TRK.vehicle = o.vehicle; TRK.pts = [ll]; TRK.trail.setLatLngs(TRK.pts); TRK.trail.setStyle({ color: v.color });
-    if (!this.trackFitOnce(ll)) TRK.map.setView(ll, 16);
+    TRK.fitted = false; this.trackFitOnce(ll);
   } else {
     if (TRK.vehicle !== o.vehicle && o.vehicle) { TRK.marker.setIcon(this.riderIcon(o.vehicle)); TRK.vehicle = o.vehicle; TRK.trail.setStyle({ color: v.color }); }
     const last = TRK.pts[TRK.pts.length - 1];
@@ -2964,8 +3049,8 @@ closeTrack() {
   if (TRK.timer) { clearInterval(TRK.timer); TRK.timer = null; }
   if (TRK.anim) { cancelAnimationFrame(TRK.anim); TRK.anim = null; }
   try { if (TRK.map) TRK.map.remove(); } catch (e) {}
-  TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.dest = null; TRK.routeLine = null; TRK.routeCase = null; TRK.routeBusy = false; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true; TRK.lastTs = 0; TRK.lastMoveAt = 0;
-  this.showTrack = false; this.trackInline = false; this.trackDestMode = 'customer'; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer';
+  TRK.map = null; TRK.marker = null; TRK.trail = null; TRK.pickup = null; TRK.dest = null; TRK.routeLine = null; TRK.routeCase = null; TRK.routeBusy = false; TRK.pts = []; TRK.vehicle = null; TRK.fitted = false; TRK.follow = true; TRK.lastTs = 0; TRK.lastMoveAt = 0;
+  this.showTrack = false; this.trackInline = false; this.trackDestMode = 'customer'; this.trackOrder = null; this.trackMe = null; this.trackFollow = true; this.trackRoute = null; this.trackMode = 'customer'; this.trackSheetExpanded = false;
 },
 
 // ---------- Ubicación del comercio (vendedor y administrador) ----------

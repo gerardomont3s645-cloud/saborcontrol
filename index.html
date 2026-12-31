@@ -1728,66 +1728,94 @@
 </div>
 
 <!-- TAB 2: MI PEDIDO / ESTADO (CLIENTE) -->
-<div x-show="custTab === 'status'" class="p-5 space-y-4 flex-1">
-<h2 class="font-bold text-slate-800 text-base">Estado de tu Pedido</h2>
-<div x-show="cfg.sellerPhoto || cfg.sellerDisplay" class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><img loading="lazy" decoding="async" x-show="cfg.sellerPhoto" :src="(cfg.sellerPhoto) || null" class="w-10 h-10 rounded-full object-cover" alt=""><p class="text-xs text-slate-700">Te atiende <b x-text="cfg.sellerDisplay || 'la vendedora'"></b> 👩‍🍳</p></div>
-<template x-if="trackableOrder && !v2Picked(trackableOrder)"><div class="rounded-2xl border border-sky-200 bg-white p-4 space-y-3 shadow-sm">
-<p class="font-extrabold text-sm text-slate-800" x-text="v2CustStage(trackableOrder).t"></p>
-<p class="text-xs text-slate-600" x-text="v2CustStage(trackableOrder).s"></p>
-<div class="grid grid-cols-4 gap-1 text-center text-[9px] font-bold">
-<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">📌 Asignado</div>
-<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">🛵 Al comercio</div>
-<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">🏪 En el comercio</div>
-<div class="rounded-lg py-1.5" :class="v2CustStage(trackableOrder).n >= 4 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'">📦 Entregado a él</div>
+<div x-show="custTab === 'status' && !currentOrder" class="p-5 flex-1">
+  <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-200 space-y-2">
+    <span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p>
+    <p class="text-xs text-slate-400">Explora los negocios desde Inicio</p>
+    <button @click="custTab = 'menu'; customerView = 'categories'; customerCategory = ''; menuQuery = ''" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button>
+  </div>
 </div>
-<p class="text-[11px] text-slate-500">Cuando el repartidor reciba tu pedido podrás ver su ubicación, su nombre y su celular.</p>
-</div></template>
-<template x-if="trackableOrder && v2Picked(trackableOrder)"><div class="rounded-2xl overflow-hidden border border-sky-200 shadow-sm bg-white">
-<div class="relative" style="height:min(62vh,500px)">
-<div id="trkMapInline" class="absolute inset-0" style="isolation:isolate"></div>
-<div x-show="trackInline && !trackHasPos" class="absolute left-3 right-14 top-3 z-10 bg-white/95 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 shadow-lg text-center" x-text="trackWaitText"></div>
-<button x-show="trackInline && !trackFollow && trackHasPos" @click="trackRecenter()" class="absolute right-3 bottom-3 z-10 bg-white text-sky-700 font-bold text-xs px-3 py-2 rounded-xl shadow-lg border border-slate-200 active:scale-95 transition">🎯 Seguir repartidor</button>
-<div x-show="!trackInline" class="absolute inset-0 z-20 bg-slate-50 flex flex-col items-center justify-center gap-2 p-4 text-center"><p class="text-xs font-bold text-slate-600">⏳ Cargando el mapa en vivo...</p><button @click="openTrack(trackableOrder)" class="bg-sky-600 text-white font-bold text-xs px-4 py-2 rounded-xl">📍 Abrir mapa en pantalla completa</button></div>
-</div>
-<div class="p-3 flex items-center gap-3 border-t border-slate-100">
-<img loading="lazy" decoding="async" x-show="trackableOrder.riderPhoto" :src="(trackableOrder.riderPhoto || '') || null" class="w-12 h-12 rounded-full object-cover border-2 border-sky-400 shrink-0" alt="Repartidor"><div x-show="!trackableOrder.riderPhoto" class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-2xl shrink-0" x-text="vehIcon(trackableOrder)"></div>
-<div class="min-w-0 flex-1"><p class="font-extrabold text-sm text-slate-800" x-text="trackableOrder.status === 'on_the_way' ? '¡Tu pedido va en camino!' : 'Tu pedido ya tiene repartidor'"></p><p class="text-xs text-slate-600" x-text="(trackableOrder.riderName || 'Tu repartidor') + (trackableOrder.status === 'on_the_way' ? ' · ' + vehVerb(trackableOrder) : ' · saldrá en cuanto acepte')"></p><p class="text-[11px] text-slate-500" x-text="trackInline ? trackSubLine : 'Conectando con el mapa...'"></p></div>
-<div x-show="trackableOrder.riderPhone" class="flex flex-col gap-1 shrink-0"><a :href="'tel:' + (trackableOrder.riderPhone || '')" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl text-center">📞 Llamar</a><a :href="waUrl(trackableOrder.riderPhone, 'Hola ' + (trackableOrder.riderName || '') + ', soy ' + (cust && cust.name ? cust.name : 'tu cliente') + ' de Golosa, ¿cómo vas con mi pedido?')" target="_blank" rel="noopener" class="bg-green-100 text-green-700 font-bold text-xs px-3 py-2 rounded-xl text-center">💬 WhatsApp</a></div>
-</div>
-</div></template>
-<template x-if="trackableOrder && v2Picked(trackableOrder)"><div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-center space-y-1">
-<p class="text-xs font-bold text-amber-800">🔐 Tu código de seguridad de entrega</p>
-<p class="text-4xl font-black tracking-[.35em] text-amber-900" x-text="v2CodeOf(trackableOrder) || '····'"></p>
-<p class="text-[11px] text-slate-600">Dáselo al repartidor solo cuando esté frente a ti. Sin este código no puede entregarte el pedido.</p>
-<button type="button" x-show="!v2CodeOf(trackableOrder)" @click="v2NewCode(trackableOrder)" class="mt-1 bg-amber-500 text-white font-bold text-xs px-4 py-2 rounded-xl">Ver / generar mi código</button>
-<div x-show="trackableOrder.arrivedAt" class="bg-emerald-600 text-white rounded-xl p-2 text-xs font-extrabold">🛵 ¡Tu repartidor ya llegó! Sal a recibirlo.</div>
-</div></template>
-<template x-if="!currentOrder"><div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2"><span class="text-4xl block">🍳</span><p class="text-sm font-bold text-slate-700">No tienes pedidos en curso</p><p class="text-xs text-slate-400">Explora los negocios desde Inicio</p><button @click="custTab = 'menu'; customerView = 'categories'; customerCategory = ''; menuQuery = ''" class="mt-2 bg-brand-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Ir al Menú</button></div></template>
-<template x-if="currentOrder">
-<div class="space-y-4">
-<div class="bg-gradient-to-b from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6 text-center space-y-4 shadow-sm">
-<div class="relative h-28 flex items-center justify-center"><span class="chef">👩‍🍳</span><span class="pan">🍳</span><span class="steam s1">♨️</span><span class="steam s2">♨️</span></div>
-<div>
-<p class="text-lg font-extrabold text-slate-800">Golosa</p>
-<p class="text-xs text-slate-600" x-text="orderStatus === 'on_the_way' ? 'ya va en camino con tu pedido' : 'está preparando tu comida con amor'"></p>
-</div>
-<div class="bg-white rounded-2xl p-4 shadow-sm space-y-2 border border-amber-100">
-<p class="text-xs text-slate-500 font-bold" x-text="remainingSecs > 0 ? 'Tiempo estimado: ' + etaMinutes + ' minutos' : timerMsg"></p>
-<p class="text-4xl font-extrabold text-brand-700 tabular-nums" x-text="timerText"></p>
-<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all duration-500" :style="'width:' + prepPct + '%'"></div></div>
-</div>
-<div class="inline-block px-3 py-1 rounded-full text-xs font-bold" :class="orderStatus === 'confirmed' ? 'bg-emerald-100 text-emerald-700' : (orderStatus === 'on_the_way' ? 'bg-sky-100 text-sky-700' : (orderStatus === 'delivered' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-800'))" x-text="orderStatus === 'confirmed' ? '✅ En preparación' : (orderStatus === 'on_the_way' ? '🛵 En camino' : (orderStatus === 'delivered' ? '🎉 ¡Entregado!' : '⏳ Pendiente de confirmación'))"></div>
-</div>
-
-<div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
-<div class="flex justify-between items-center border-b pb-2"><span class="font-bold text-slate-700">Detalles del pedido</span><span class="text-slate-400" x-text="formatDateTime(new Date(currentOrder.createdAt).toISOString())"></span></div>
-<p><strong>Destino: </strong><span x-text="currentOrder.address || 'Sin dirección'"></span></p>
-<p><strong>Productos: </strong><span x-text="itemsText(currentOrder)"></span></p>
-<div class="flex justify-between pt-1 border-t text-sm font-bold"><span class="text-slate-700">Total:</span><span class="text-brand-700" x-text="formatMoney(currentOrder.total)"></span></div>
-</div>
-<a :href="waLink(currentOrder)" target="_blank" class="block bg-green-500 text-white font-bold py-3 rounded-xl text-xs text-center shadow-sm">📲 Consultar por WhatsApp</a>
-</div>
-</template>
+<div x-show="custTab === 'status' && currentOrder" x-cloak class="golosa-track-screen">
+  <div id="trkMapInline" class="golosa-track-map" style="isolation:isolate"></div>
+  <div class="golosa-track-top">
+    <button type="button" @click="custTab='menu'; customerView='categories'; customerCategory=''; menuQuery=''" class="golosa-track-icon" aria-label="Cerrar seguimiento">✕</button>
+    <div class="flex gap-2">
+      <button type="button" @click="shareTracking()" class="golosa-track-icon" aria-label="Compartir enlace seguro">↗</button>
+      <button type="button" @click="trackHelp()" class="golosa-track-help">♧ <span>Ayuda</span></button>
+    </div>
+  </div>
+  <section class="golosa-track-status" aria-live="polite">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="golosa-track-state" :class="trackStage(currentOrder).step === 0 ? 'is-alert' : ''" x-text="trackStage(currentOrder).label"></p>
+        <p class="golosa-track-eta" x-show="trackEtaText(currentOrder)" x-text="trackEtaText(currentOrder)"></p>
+        <p class="golosa-track-eta" x-show="trackStage(currentOrder).step === 5">Pedido completado</p>
+      </div>
+      <span class="text-3xl" x-text="trackStage(currentOrder).step === 5 ? '🎉' : (trackStage(currentOrder).step === 0 ? '⚠️' : '🛍️')"></span>
+    </div>
+    <div class="golosa-track-progress" role="img" :aria-label="'Progreso del pedido: ' + trackStage(currentOrder).label">
+      <span :class="trackStage(currentOrder).step >= 1 ? 'is-done' : ''"></span>
+      <span :class="trackStage(currentOrder).step >= 2 ? 'is-done' : ''"></span>
+      <span :class="trackStage(currentOrder).step >= 3 ? 'is-done' : ''"></span>
+      <span :class="trackStage(currentOrder).step >= 4 ? 'is-done' : ''"></span>
+      <span :class="trackStage(currentOrder).step >= 5 ? 'is-done' : ''"></span>
+    </div>
+    <p class="golosa-track-message" x-text="trackStage(currentOrder).message"></p>
+  </section>
+  <div class="golosa-track-map-note" x-show="!trackHasPos">
+    <span x-text="trackOrder && trackOrder.riderId ? 'Esperando una ubicación GPS compartida por el repartidor.' : 'El repartidor aparecerá en el mapa cuando esté asignado y comparta GPS.'"></span>
+  </div>
+  <button type="button" @click="trackRecenter()" :style="'bottom:calc(' + (trackSheetExpanded ? '78dvh' : '43dvh') + ' + 14px)'" class="golosa-track-center" aria-label="Centrar mapa">◎</button>
+  <section class="golosa-track-sheet" :class="trackSheetExpanded ? 'is-expanded' : ''">
+    <button type="button" @click="toggleTrackSheet()" class="golosa-track-handle" :aria-expanded="trackSheetExpanded" aria-label="Expandir o contraer detalles">
+      <span></span><b x-text="trackSheetExpanded ? 'Contraer' : 'Ver pedido'"></b>
+    </button>
+    <div class="golosa-track-sheet-content">
+      <h2>Pedido</h2>
+      <div class="golosa-track-merchant">
+        <div class="golosa-track-logo">
+          <img x-show="merchantOf(currentOrder) && (merchantOf(currentOrder).cover || merchantOf(currentOrder).tempCover || merchantOf(currentOrder).logo)" :src="merchantOf(currentOrder) ? (merchantOf(currentOrder).cover || merchantOf(currentOrder).tempCover || merchantOf(currentOrder).logo) : ''" alt="" loading="lazy">
+          <span x-show="!(merchantOf(currentOrder) && (merchantOf(currentOrder).cover || merchantOf(currentOrder).tempCover || merchantOf(currentOrder).logo))">🏪</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="golosa-track-merchant-name" x-text="(merchantOf(currentOrder) && merchantOf(currentOrder).name) || currentOrder.merchantName || 'Comercio'"></p>
+          <p class="text-sm text-slate-500" x-text="(currentOrder.items || []).length + ((currentOrder.items || []).length === 1 ? ' producto' : ' productos')"></p>
+        </div>
+        <button type="button" @click="trackDetailsOpen = !trackDetailsOpen" class="golosa-track-link" x-text="trackDetailsOpen ? 'Ocultar detalles' : 'Ver detalles'"></button>
+      </div>
+      <div x-show="trackDetailsOpen" class="golosa-track-detail-list">
+        <template x-for="(item, index) in (currentOrder.items || [])" :key="currentOrder.id + '-item-' + index">
+          <div class="flex justify-between gap-3"><span><b x-text="item.qty + ' × '"></b><span x-text="item.name"></span><small x-show="item.note" class="block text-slate-500" x-text="item.note"></small></span><span class="font-bold" x-text="formatMoney(Number(item.price || 0) * Number(item.qty || 1))"></span></div>
+        </template>
+      </div>
+      <div class="golosa-track-payment">
+        <span>Pago · <b x-text="payLabel(currentOrder)"></b></span>
+        <strong x-text="formatMoney(currentOrder.grandTotal !== undefined ? currentOrder.grandTotal : (Number(currentOrder.total || 0) + Number(currentOrder.shipFee || 0) + Number(currentOrder.tip || 0)))"></strong>
+      </div>
+      <div class="golosa-track-address">
+        <div class="min-w-0 flex-1">
+          <span class="golosa-track-label">Entrega</span>
+          <p x-text="currentOrder.address || 'Sin dirección registrada'"></p>
+          <span class="golosa-track-label mt-3">Instrucciones</span>
+          <p x-text="currentOrder.refs || currentOrder.note || 'Sin instrucciones'"></p>
+        </div>
+        <button type="button" x-show="trackCanChangeAddress(currentOrder)" @click="editTrackAddress(currentOrder)" class="golosa-track-link shrink-0">Cambiar</button>
+      </div>
+      <div x-show="currentOrder.status === 'on_the_way' && currentOrder.v2 && currentOrder.pickedAt && currentOrder.status !== 'delivered'" class="golosa-track-code">
+        <b>🔐 Código de entrega</b><span x-text="v2CodeOf(currentOrder) || '····'"></span>
+        <small>Compártelo con el repartidor solo cuando llegue.</small>
+      </div>
+      <div x-show="trackAddressOpen" class="golosa-track-edit">
+        <label>Dirección de entrega<input type="text" maxlength="300" x-model="trackAddressDraft" autocomplete="street-address"></label>
+        <label>Instrucciones<textarea rows="2" maxlength="300" x-model="trackRefsDraft"></textarea></label>
+        <p x-show="!trackCanChangeAddress(currentOrder)" class="text-xs text-rose-700">El pedido ya salió del comercio.</p>
+        <div class="flex gap-2">
+          <button type="button" @click="trackAddressOpen=false" class="golosa-track-cancel">Cancelar</button>
+          <button type="button" @click="saveTrackAddress(currentOrder)" :disabled="trackAddressBusy || !trackCanChangeAddress(currentOrder)" class="golosa-track-save" x-text="trackAddressBusy ? 'Guardando…' : 'Guardar dirección'"></button>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- TAB 3: HISTORIAL DE COMPRAS (CLIENTE) -->
